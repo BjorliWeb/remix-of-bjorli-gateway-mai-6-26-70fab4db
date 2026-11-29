@@ -33,6 +33,8 @@ import diningImg from '@/assets/photos/bank/04-servering/bjorli-fjellkafe-pizza-
 import diningImg800 from '@/assets/photos/bank/04-servering/bjorli-fjellkafe-pizza-dining-experience-800w.webp';
 import loungeImg from '@/assets/photos/bank/04-servering/bjorli-fjellkafe-lounge-fireplace.webp';
 import loungeImg800 from '@/assets/photos/bank/04-servering/bjorli-fjellkafe-lounge-fireplace-800w.webp';
+import fjellbuaImg from '@/assets/photos/bank/04-servering/bjorli-winter-fjellbua-fjellheisen-boarding.webp';
+import fjellbuaImg800 from '@/assets/photos/bank/04-servering/bjorli-winter-fjellbua-fjellheisen-boarding-800w.webp';
 
 type Copy = {
   introBefore: string;
@@ -53,6 +55,7 @@ type Copy = {
   localFoodBeforeBunnpris: string;
   localFoodBetween: string;
   localFoodAfter: string;
+  localFoodHandelLink: string;
   eyebrow: string;
   skiTitle: string;
   skiIntro: string;
@@ -99,6 +102,7 @@ const COPY: Record<Locale, Copy> = {
     localFoodBeforeBunnpris: 'Vil du lage maten selv på hytta? Dagligvarer får du på ',
     localFoodBetween: ' og ',
     localFoodAfter: '. YX Bjorli har også et utvalg gjennom døgnet.',
+    localFoodHandelLink: 'Se butikker og handel på Bjorli',
     eyebrow: 'I skisesongen, når heisene går',
     skiTitle: "Bjorli Fjellkafe, Heiskroa og Fjellbua",
     skiIntro: "I Bjorli Skisenter finner du Bjorli Fjellkafe og Heiskroa. Ved Fjellheisen ligger også Fjellbua – Bjorli, som åpner når forholdene tilsier det. Her finner du steder for en rask pause, varm drikke, lunsj og hyggelige stunder gjennom skidagen.",
@@ -154,6 +158,7 @@ const COPY: Record<Locale, Copy> = {
     localFoodBeforeBunnpris: 'Want to cook at the cabin? Pick up groceries at ',
     localFoodBetween: ' and ',
     localFoodAfter: '. YX Bjorli also has a small selection around the clock.',
+    localFoodHandelLink: 'See shops and shopping in Bjorli',
     eyebrow: 'During the ski season, when the lifts are running',
     skiTitle: "Bjorli Fjellkafe, Heiskroa and Fjellbua",
     skiIntro: "At Bjorli Skisenter you’ll find Bjorli Fjellkafe and Heiskroa. Up by Fjellheisen there’s also Fjellbua – Bjorli, which opens when conditions allow. Together they cover a quick break, a hot drink, lunch and a good time through the ski day.",
@@ -209,6 +214,7 @@ const COPY: Record<Locale, Copy> = {
     localFoodBeforeBunnpris: 'Möchten Sie in der Hütte selbst kochen? Lebensmittel finden Sie bei ',
     localFoodBetween: ' und ',
     localFoodAfter: '. YX Bjorli führt rund um die Uhr eine kleine Auswahl.',
+    localFoodHandelLink: 'Geschäfte und Einkaufen in Bjorli ansehen',
     eyebrow: 'Während der Skisaison, wenn die Lifte laufen',
     skiTitle: "Bjorli Fjellkafe, Heiskroa und Fjellbua",
     skiIntro: "Im Bjorli Skisenter gibt es Bjorli Fjellkafe und Heiskroa. Am Fjellheisen liegt außerdem Fjellbua – Bjorli, die öffnet, wenn die Bedingungen es zulassen. Hier finden Sie Orte für eine kurze Pause, ein warmes Getränk, Mittagessen und gemütliche Momente über den Skitag.",
@@ -264,6 +270,7 @@ const COPY: Record<Locale, Copy> = {
     localFoodBeforeBunnpris: 'Wil je zelf in de hut koken? Boodschappen haal je bij ',
     localFoodBetween: ' en ',
     localFoodAfter: '. YX Bjorli heeft daarnaast dag en nacht een kleine selectie.',
+    localFoodHandelLink: 'Bekijk winkels en boodschappen in Bjorli',
     eyebrow: 'Tijdens het skiseizoen, als de liften draaien',
     skiTitle: "Bjorli Fjellkafe, Heiskroa en Fjellbua",
     skiIntro: "In Bjorli Skisenter vind je Bjorli Fjellkafe en Heiskroa. Bij Fjellheisen ligt ook Fjellbua – Bjorli, dat opengaat wanneer de omstandigheden het toelaten. Hier kun je terecht voor een snelle pauze, een warm drankje, lunch en gezellige momenten tijdens de skidag.",
@@ -319,6 +326,7 @@ const COPY: Record<Locale, Copy> = {
     localFoodBeforeBunnpris: 'Vil du selv lave maden i hytten? Dagligvarer får du på ',
     localFoodBetween: ' og ',
     localFoodAfter: '. YX Bjorli har desuden et udvalg døgnet rundt.',
+    localFoodHandelLink: 'Se butikker og handel på Bjorli',
     eyebrow: 'I skisæsonen, når liftene kører',
     skiTitle: "Bjorli Fjellkafe, Heiskroa og Fjellbua",
     skiIntro: "I Bjorli Skisenter finder du Bjorli Fjellkafe og Heiskroa. Ved Fjellheisen ligger også Fjellbua – Bjorli, som åbner, når forholdene tillader det. Her er der steder til en hurtig pause, en varm drik, frokost og hyggelige stunder gennem skidagen.",
@@ -374,6 +382,7 @@ const COPY: Record<Locale, Copy> = {
     localFoodBeforeBunnpris: 'Vill du laga maten själv i stugan? Livsmedel handlar du på ',
     localFoodBetween: ' och ',
     localFoodAfter: '. YX Bjorli har dessutom ett utbud dygnet runt.',
+    localFoodHandelLink: 'Se butiker och handel på Bjorli',
     eyebrow: 'Under skidsäsongen, när liftarna går',
     skiTitle: "Bjorli Fjellkafe, Heiskroa och Fjellbua",
     skiIntro: "I Bjorli Skisenter hittar du Bjorli Fjellkafe och Heiskroa. Vid Fjellheisen ligger också Fjellbua – Bjorli, som öppnar när förhållandena tillåter. Här finns ställen för en snabb paus, varm dryck, lunch och trevliga stunder under skiddagen.",
@@ -717,8 +726,20 @@ const FoodDrink = () => {
                 <p className="text-muted-foreground leading-relaxed max-w-[60ch] text-pretty">{c.heiskroaText}</p>
               </div>
             </article>
-            <article className="grid gap-6 pt-8 sm:grid-cols-[minmax(0,14rem)_1fr] md:gap-10">
-              <div className="sm:col-start-2">
+            <article className="grid gap-6 pt-8 sm:grid-cols-[minmax(0,14rem)_1fr] sm:items-center md:gap-10">
+              {/* Full motif (building + sign), natural ~1:1 ratio — never cropped. */}
+              <img
+                src={fjellbuaImg}
+                srcSet={`${fjellbuaImg800} 800w, ${fjellbuaImg} 1612w`}
+                sizes="(min-width: 640px) 14rem, 100vw"
+                width={1612}
+                height={1608}
+                alt={fk.alt.fjellbua}
+                loading="lazy"
+                decoding="async"
+                className="w-full h-auto rounded-xl"
+              />
+              <div>
                 <h3 className="font-display text-2xl font-bold mb-2">Fjellbua – Bjorli</h3>
                 <p className="text-muted-foreground leading-relaxed max-w-[60ch] text-pretty">{c.fjellbuaText}</p>
               </div>
@@ -884,6 +905,12 @@ const FoodDrink = () => {
                   <strong className="text-foreground font-medium">Nærbutikken Lesjaverk</strong>
                   {c.localFoodAfter}
                 </p>
+                <Link
+                  to={lp('/handel')}
+                  className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-secondary hover:underline"
+                >
+                  {c.localFoodHandelLink} <ArrowRight className="h-4 w-4" aria-hidden />
+                </Link>
               </div>
             </div>
           </div>

@@ -63,6 +63,7 @@ export interface FjellkafeCopy {
     lounge: string;
     cafe: string;
     heiskroa: string;
+    fjellbua: string;
     menu: string;
   };
   pizzas: PizzaCopy[];
@@ -107,6 +108,7 @@ export const FJELLKAFE_COPY: Record<Locale, FjellkafeCopy> = {
       lounge: 'Loungen på Bjorli Fjellkafe med gule fløyelsstoler rundt langbordet og peisovn.',
       cafe: 'Kafeen på Bjorli Fjellkafe med langbord og lykter.',
       heiskroa: 'Heiskroa ved skibakken på Bjorli med gjester på solterrassen.',
+      fjellbua: 'Fjellbua ved påstigningen til Fjellheisen på Bjorli',
       menu: 'Pizzameny for Bjorli Fjellkafe – åpne menyen som PDF.',
     },
     pizzas: pizzas([
@@ -152,6 +154,7 @@ export const FJELLKAFE_COPY: Record<Locale, FjellkafeCopy> = {
       lounge: 'The lounge at Bjorli Fjellkafe with yellow velvet chairs around a long table and a wood stove.',
       cafe: 'The café at Bjorli Fjellkafe with long tables and lanterns.',
       heiskroa: 'Heiskroa by the ski slope in Bjorli, with guests on the sunny terrace.',
+      fjellbua: 'Fjellbua at the boarding point for Fjellheisen in Bjorli',
       menu: 'Pizza menu for Bjorli Fjellkafe – open the menu as a PDF.',
     },
     pizzas: pizzas([
@@ -197,6 +200,7 @@ export const FJELLKAFE_COPY: Record<Locale, FjellkafeCopy> = {
       lounge: 'Die Lounge der Bjorli Fjellkafe mit gelben Samtsesseln um einen langen Tisch und einem Kaminofen.',
       cafe: 'Das Café der Bjorli Fjellkafe mit langen Tischen und Laternen.',
       heiskroa: 'Heiskroa an der Skipiste in Bjorli mit Gästen auf der sonnigen Terrasse.',
+      fjellbua: 'Fjellbua an der Einstiegsstelle des Fjellheisen in Bjorli',
       menu: 'Pizzakarte der Bjorli Fjellkafe – Karte als PDF öffnen.',
     },
     pizzas: pizzas([
@@ -242,6 +246,7 @@ export const FJELLKAFE_COPY: Record<Locale, FjellkafeCopy> = {
       lounge: 'De lounge van Bjorli Fjellkafe met gele fluwelen stoelen rond een lange tafel en een houtkachel.',
       cafe: 'Het café van Bjorli Fjellkafe met lange tafels en lantaarns.',
       heiskroa: 'Heiskroa bij de skipiste in Bjorli, met gasten op het zonnige terras.',
+      fjellbua: 'Fjellbua bij het instappunt van de Fjellheisen in Bjorli',
       menu: 'Pizzakaart van Bjorli Fjellkafe – open de kaart als pdf.',
     },
     pizzas: pizzas([
@@ -287,6 +292,7 @@ export const FJELLKAFE_COPY: Record<Locale, FjellkafeCopy> = {
       lounge: 'Loungen på Bjorli Fjellkafe med gule velourstole omkring et langbord og en brændeovn.',
       cafe: 'Caféen på Bjorli Fjellkafe med langborde og lanterner.',
       heiskroa: 'Heiskroa ved skipisten på Bjorli med gæster på den solrige terrasse.',
+      fjellbua: 'Fjellbua ved påstigningen til Fjellheisen på Bjorli',
       menu: 'Pizzamenu for Bjorli Fjellkafe – åbn menuen som PDF.',
     },
     pizzas: pizzas([
@@ -332,6 +338,7 @@ export const FJELLKAFE_COPY: Record<Locale, FjellkafeCopy> = {
       lounge: 'Loungen på Bjorli Fjellkafe med gula sammetsfåtöljer runt ett långbord och en braskamin.',
       cafe: 'Kaféet på Bjorli Fjellkafe med långbord och lyktor.',
       heiskroa: 'Heiskroa vid skidbacken i Bjorli med gäster på den soliga terrassen.',
+      fjellbua: 'Fjellbua vid påstigningen till Fjellheisen i Bjorli',
       menu: 'Pizzameny för Bjorli Fjellkafe – öppna menyn som PDF.',
     },
     pizzas: pizzas([

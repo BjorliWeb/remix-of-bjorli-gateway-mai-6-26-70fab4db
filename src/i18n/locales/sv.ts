@@ -267,6 +267,7 @@ const sv: Dictionary = {
       { label: 'Boende', href: '/overnatting' },
       { label: 'Hitta hit', href: '/reisen-hit' },
       { label: 'Mat och dryck', href: '/mat-og-drikke' },
+      { label: 'Handel', href: '/handel' },
       { label: 'Parkering', href: '/parkering' },
       { label: 'På gång', href: '/arrangementer' },
       { label: 'Inspiration', href: '/tips' },
