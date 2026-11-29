@@ -286,6 +286,7 @@ const en: Dictionary = {
       { label: 'Where to stay', href: '/overnatting' },
       { label: 'Getting here', href: '/reisen-hit' },
       { label: 'Food & drink', href: '/mat-og-drikke' },
+      { label: 'Shopping', href: '/handel' },
       { label: 'Parking', href: '/parkering' },
       { label: 'What’s on', href: '/arrangementer' },
       { label: 'Inspiration', href: '/tips' },

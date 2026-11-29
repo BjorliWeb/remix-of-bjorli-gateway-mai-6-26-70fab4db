@@ -195,6 +195,7 @@ New photos follow the bank standard: English, lowercase, hyphenated, `bjorli-` p
 | IMG_6726-1-scaled.jpeg (was `bjorli-winter-heiskroa-afterski-base-area.jpg`) | `bjorli-fjellkafe-lounge-fireplace.webp` (+ `-800w`) | `images.foodDrink`, `FoodDrink.tsx` — selskap | Yes |
 | Heiskroa photo (supplied Nov 2026, 714×550) | `bjorli-winter-heiskroa-sunny-afterski-terrace.webp` | `images.heiskroa`, `images.restaurantEvening`, `FoodDrink.tsx` | Yes |
 | `src/assets/photos/bjorli-restaurant-interior-lanterne.jpg` | `bjorli-fjellkafe-cafe-interior-lanterns.webp` (+ `-800w`) | `images.restaurantInterior` — Mat og drikke hero, summer food card | Yes |
+| Fjellbua photo (supplied Nov 2026, 1612×1608) | `bjorli-winter-fjellbua-fjellheisen-boarding.webp` (+ `-800w`) | `FoodDrink.tsx` — Fjellbua (full motif, never cropped; the handwritten sign is not a source for opening hours) | Yes |
 
 **Corrections (owner, Nov 2026):** the photo filed as Heiskroa is the lounge (Loungen) inside Bjorli Fjellkafe, and the lantern interior is the café (Kafeen). Both renamed with corrected alt texts; old JPGs removed.
 
