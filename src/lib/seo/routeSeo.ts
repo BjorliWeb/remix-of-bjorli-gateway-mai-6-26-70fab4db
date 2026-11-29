@@ -192,12 +192,12 @@ export const ROUTE_SEO: RouteSeoMap = {
   },
 
   'mat-og-drikke': {
-    no: { title: 'Mat og drikke på Bjorli – spisesteder og lokale smaker', description: 'Finn spisesteder, kafeer og lokale smaker på Bjorli og i Lesja. Se hvor du kan spise, handle dagligvarer og oppleve kortreist mat fra fjellbygdene.' },
-    en: { title: 'Food & drink in Bjorli | Places to eat and local food', description: 'Find restaurants, cafés and local food in Bjorli and Lesja. See where to eat, where to buy groceries and where to try food from the mountain villages.' },
-    de: { title: 'Essen und Trinken in Bjorli – Lokale und regionale Küche', description: 'Restaurants, Cafés und regionale Küche in Bjorli und Lesja. Sehen Sie, wo Sie essen und einkaufen können und wo es Produkte aus den Bergdörfern gibt.' },
-    nl: { title: 'Eten en drinken in Bjorli – restaurants en lokale smaken', description: 'Vind restaurants, cafés en lokale smaken in Bjorli en Lesja. Zie waar je kunt eten, boodschappen doen en streekproducten uit de bergdorpen kunt proeven.' },
-    da: { title: 'Mad og drikke på Bjorli – spisesteder og lokale smage', description: 'Find spisesteder, caféer og lokale smage på Bjorli og i Lesja. Se hvor du kan spise, købe dagligvarer og opleve lokal mad fra fjeldbygderne.' },
-    sv: { title: 'Mat och dryck på Bjorli – matställen och lokala smaker', description: 'Hitta matställen, kaféer och lokala smaker på Bjorli och i Lesja. Se var du kan äta, handla mat och uppleva närproducerat från fjällbygderna.' },
+    no: { title: 'Bjorli Fjellkafe – pizza i skisenteret | Mat og drikke på Bjorli', description: 'Hjemmelaget napolitansk-inspirert pizza på Bjorli Fjellkafe fredag–søndag fra kl. 12. Take-away på 418 87 607, selskap og catering. Se også flere spisesteder.' },
+    en: { title: 'Bjorli Fjellkafe – pizza at the ski resort | Food & drink in Bjorli', description: 'Homemade Neapolitan-inspired pizza at Bjorli Fjellkafe, Friday–Sunday from 12:00. Takeaway on +47 418 87 607, private parties and catering. More places to eat.' },
+    de: { title: 'Bjorli Fjellkafe – Pizza im Skigebiet | Essen und Trinken in Bjorli', description: 'Hausgemachte Pizza nach neapolitanischer Art in der Bjorli Fjellkafe, Fr.–So. ab 12 Uhr. Zum Mitnehmen: +47 418 87 607. Feiern, Catering und weitere Lokale.' },
+    nl: { title: 'Bjorli Fjellkafe – pizza in het skigebied | Eten en drinken in Bjorli', description: 'Huisgemaakte pizza in Napolitaanse stijl bij Bjorli Fjellkafe, vr–zo vanaf 12.00 uur. Afhalen: +47 418 87 607. Feesten, catering en meer eetgelegenheden.' },
+    da: { title: 'Bjorli Fjellkafe – pizza i skicentret | Mad og drikke på Bjorli', description: 'Hjemmelavet pizza i napolitansk stil på Bjorli Fjellkafe fredag–søndag fra kl. 12. Takeaway på +47 418 87 607, selskaber og catering. Se flere spisesteder.' },
+    sv: { title: 'Bjorli Fjellkafe – pizza i skidbacken | Mat och dryck på Bjorli', description: 'Hemlagad pizza i napolitansk stil på Bjorli Fjellkafe fredag–söndag från kl. 12. Avhämtning på +47 418 87 607, fest och catering. Se fler matställen.' },
   },
 
   skiskole: {
@@ -391,6 +391,8 @@ const ROUTE_OG_IMAGES: Partial<Record<string, string>> = {
   skisenter: '/og/skisenter.jpg',
   overnatting: '/og/overnatting.jpg',
   'vaer-og-webkamera': '/og/vaer-og-webkamera.jpg',
+  // Bjorli Fjellkafe — pizza around the table (bank/04-servering, DSC03486).
+  'mat-og-drikke': '/og/mat-og-drikke.jpg',
 };
 
 /** Resolve canonical (NO) path → OG image path (same lookup rules as SEO). */
