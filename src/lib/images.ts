@@ -70,7 +70,10 @@ import f_familyNord   from '@/assets/photos/bank/03-family/bjorli-nordloypa-fami
 import f_pauseSun     from '@/assets/photos/bank/03-family/bjorli-pause-i-sola-hoyfjell-underside.jpg';
 
 // 04 – Servering / food / after-ski
-import r_heiskroa     from '@/assets/photos/bank/04-servering/bjorli-winter-heiskroa-afterski-base-area.jpg';
+// NB: the photo formerly filed as "heiskroa-afterski-base-area" is the lounge
+// inside Bjorli Fjellkafe (confirmed by owner, Nov 2026) — renamed accordingly.
+import r_fjellkafeLounge from '@/assets/photos/bank/04-servering/bjorli-fjellkafe-lounge-fireplace.webp';
+import r_heiskroa     from '@/assets/photos/bank/04-servering/bjorli-winter-heiskroa-sunny-afterski-terrace.webp';
 
 // 05 – Heis / chairlifts / stations
 import l_liftGuests   from '@/assets/photos/bank/05-heis/bjorli-stolheis-fjellutsikt-gjester-underside.jpg';
@@ -117,7 +120,8 @@ import s_valleyView   from '@/assets/photos/bjorli-sommer-dal-fjellutsikt.jpg';
 import s_hikingView   from '@/assets/photos/bjorli-sommer-fjelltur-utsikt.jpg';
 import s_familyFarm   from '@/assets/photos/bjorli-sommer-familie-gardsopplevelse.jpg';
 import s_fishingLocal from '@/assets/photos/bjorli-sommer-elv-fiske.jpg';
-import s_restaurantInterior from '@/assets/photos/bjorli-restaurant-interior-lanterne.jpg';
+// Café (Kafeen) inside Bjorli Fjellkafe (confirmed by owner, Nov 2026).
+import s_restaurantInterior from '@/assets/photos/bank/04-servering/bjorli-fjellkafe-cafe-interior-lanterns.webp';
 import s_fishingHero  from '@/assets/photos/02_summer_destination/bjorli-fiske-stvmlaks-hero.jpg';
 import s_fishingMountain from '@/assets/photos/02_summer_destination/bjorli-fiske-lesjafjella-mattisolav.jpg';
 import a_vetlegrenda  from '@/assets/photos/03_accommodation/bjorli-overnatting-hytte-vetlegrenda-fra-vg-10-og-mot-skisen.jpg';
@@ -166,7 +170,8 @@ export const images = {
   accommodation:  { src: a_vetlegrenda,   alt: 'Vetlegrenda hytter på Bjorli med utsikt mot skisenteret.', wpField: 'accommodation_image',  placeholder: false },
 
   // ── FOOD & DRINK ──────────────────────────────────────────────────────
-  foodDrink:      { src: r_heiskroa,      alt: 'Heiskroa ved bunnstasjonen på Bjorli – mat og afterski.',  wpField: 'food_drink_image',     placeholder: false },
+  foodDrink:      { src: r_fjellkafeLounge, alt: 'Loungen på Bjorli Fjellkafe med peisovn og langbord.',   wpField: 'food_drink_image',     placeholder: false },
+  heiskroa:       { src: r_heiskroa,      alt: 'Heiskroa ved skibakken på Bjorli med gjester på solterrassen.', wpField: 'heiskroa_image', placeholder: false },
 
   // ── EDITORIAL / NEWS / EVENTS / TIPS ──────────────────────────────────
   event:          { src: u_topSign,       alt: 'Toppskilt med vidstrakt fjellutsikt på Bjorli.',           wpField: 'event_image',          placeholder: false },
@@ -194,7 +199,7 @@ export const images = {
   resortEntrance: { src: l_fjellheis,     alt: 'Fjellheisen og åpent vinterlandskap ved Bjorli.',           wpField: 'resort_entrance_image', placeholder: false },
   parking:        { src: p_sign,          alt: 'Velkomstskilt på Bjorli – praktisk informasjon.',           wpField: 'parking_image',        placeholder: false },
   dish:           { src: f_dish,          alt: 'Servering fra restaurant på Bjorli.',                       wpField: 'dish_image',           placeholder: false },
-  restaurantEvening: { src: r_heiskroa,   alt: 'Afterski-stemning ved bunnstasjonen på Bjorli.',            wpField: 'restaurant_evening_image', placeholder: false },
+  restaurantEvening: { src: r_heiskroa,   alt: 'Heiskroa ved skibakken på Bjorli med gjester på solterrassen.',            wpField: 'restaurant_evening_image', placeholder: false },
 
   // ── ADDITIONAL REAL PHOTOS available for future sections ──────────────
   bjorliSign:    { src: p_signAlt,        alt: 'Bjorli destinasjonsskilt.',                                  wpField: 'bjorli_sign_image',    placeholder: false },
@@ -202,7 +207,7 @@ export const images = {
   flyFishing:    { src: s_flyFishing,     alt: 'Fluefiske i en fjellelv nær Bjorli.',                        wpField: 'fly_fishing_image',    placeholder: false },
   riverFishing:  { src: s_fishingRiver,   alt: 'Fiske i en fjellelv nær Bjorli.',                            wpField: 'river_fishing_image',  placeholder: false },
   localFishing:  { src: s_fishingLocal,   alt: 'Fisker krysser en klar sommerelv nær Bjorli.',               wpField: 'local_fishing_image',  placeholder: false },
-  restaurantInterior: { src: s_restaurantInterior, alt: 'Interiør med bord og lykter — servering og møteplass på Bjorli.', wpField: 'restaurant_interior_image', placeholder: false },
+  restaurantInterior: { src: s_restaurantInterior, alt: 'Kafeen på Bjorli Fjellkafe med langbord og lykter.', wpField: 'restaurant_interior_image', placeholder: false },
   tkrokenCollage: {
     src: tkrokenCollage,
     alt: 'Stemningsbilder fra Bjorli Fjellkafe og Heiskroa i Bjorli Skisenter med kafé, lounge, peis, bakst og vinterstemning.',
@@ -335,8 +340,8 @@ export const images = {
  *                 snow in the rendered crop and must not be used publicly.
  *  WINTER-ONLY  : heroWinter, skiCenter, skiSlopes, liftArea, snowConditions,
  *                 skiSchool, skiRental, crossCountry, cabinEvening,
- *                 accommodation (snowy Vetlegrenda), foodDrink (Heiskroa
- *                 winter), event/news/tipPlanning/tipFamily, mountainTop,
+ *                 accommodation (snowy Vetlegrenda), foodDrink (Fjellkafe
+ *                 lounge), heiskroa, event/news/tipPlanning/tipFamily, mountainTop,
  *                 powder, snowboard, eveningLift, resortEntrance, parking,
  *                 restaurantEvening, bjorliSign, pisteMap, eventEaster,
  *                 moodScenic, signMountain, all hero* / liftChair* / kidsView /

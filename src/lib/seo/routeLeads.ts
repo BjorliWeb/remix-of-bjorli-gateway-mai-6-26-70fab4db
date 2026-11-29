@@ -444,32 +444,32 @@ export const ROUTE_LEADS: RouteLeadMap = {
   'mat-og-drikke': {
     no: {
       h1: 'Mat og drikke på Bjorli',
-      lead: 'Heiskroa ved bunnstasjonen i skisenteret er det naturlige stoppet for fjellmat og afterski om vinteren. I tillegg finner du kafeer og spisesteder på og rundt Bjorli – og i Lesja er kortreist mat fra fjellgårdene en del av opplevelsen.',
+      lead: 'I Bjorli Skisenter lager Bjorli Fjellkafe hjemmelaget pizza fredag til søndag, og Heiskroa er varmestue når du trenger en pause. I tillegg finner du kafeer og spisesteder på og rundt Bjorli – og i Lesja er kortreist mat fra fjellgårdene en del av opplevelsen.',
       supporting: 'Skal du lage maten selv, finner du dagligvarer og det praktiske på handelssiden.',
     },
     en: {
       h1: 'Food & drink in Bjorli',
-      lead: 'In winter, Heiskroa at the base station is the place for lunch on the mountain and après-ski. There are also cafés and places to eat in and around Bjorli, and in Lesja you can try local food from the mountain farms.',
+      lead: 'At Bjorli Ski Resort, Bjorli Fjellkafe makes homemade pizza Friday to Sunday, and Heiskroa is the warming hut when you need a break. There are also cafés and places to eat in and around Bjorli, and in Lesja you can try local food from the mountain farms.',
       supporting: 'Self-catering? There are grocery shops and other useful services nearby.',
     },
     de: {
       h1: 'Essen und Trinken in Bjorli',
-      lead: 'Das Heiskroa an der Talstation ist im Winter der natürliche Stopp für Bergküche und Après-Ski. Dazu kommen Cafés und Lokale in und um Bjorli – und in Lesja gehört regionale Küche von den Bergbauernhöfen zum Erlebnis.',
+      lead: 'Im Bjorli Skisenter backt die Bjorli Fjellkafe freitags bis sonntags hausgemachte Pizza, und das Heiskroa ist Aufwärmstube für die Pause zwischendurch. Dazu kommen Cafés und Lokale in und um Bjorli – und in Lesja gehört regionale Küche von den Bergbauernhöfen zum Erlebnis.',
       supporting: 'Wer selbst kocht: Lebensmittelgeschäfte und alles Praktische liegen in der Nähe.',
     },
     nl: {
       h1: 'Eten en drinken in Bjorli',
-      lead: 'Heiskroa bij het basisstation is in de winter dé stop voor bergkost en après-ski. Daarnaast vind je cafés en eetgelegenheden in en rond Bjorli – en in Lesja hoort streeketen van de bergboerderijen bij de ervaring.',
+      lead: 'In Bjorli Skisenter maakt Bjorli Fjellkafe van vrijdag tot zondag huisgemaakte pizza, en Heiskroa is de opwarmruimte voor een pauze. Daarnaast vind je cafés en eetgelegenheden in en rond Bjorli – en in Lesja hoort streeketen van de bergboerderijen bij de ervaring.',
       supporting: 'Kook je zelf? Supermarkt en praktische winkels zijn vlakbij.',
     },
     da: {
       h1: 'Mad og drikke på Bjorli',
-      lead: 'Heiskroa ved bundstationen er om vinteren det naturlige stop for fjeldmad og afterski. Derudover finder du caféer og spisesteder på og omkring Bjorli – og i Lesja er lokal mad fra fjeldgårdene en del af oplevelsen.',
+      lead: 'I Bjorli Skisenter laver Bjorli Fjellkafe hjemmelavet pizza fredag til søndag, og Heiskroa er varmestue, når du trænger til en pause. Derudover finder du caféer og spisesteder på og omkring Bjorli – og i Lesja er lokal mad fra fjeldgårdene en del af oplevelsen.',
       supporting: 'Laver du selv maden, ligger dagligvarer og det praktiske lige i nærheden.',
     },
     sv: {
       h1: 'Mat och dryck på Bjorli',
-      lead: 'Heiskroa vid bottenstationen är vinterns självklara stopp för fjällmat och afterski. Utöver det finns kaféer och matställen på och runt Bjorli – och i Lesja är närproducerat från fjällgårdarna en del av upplevelsen.',
+      lead: 'I Bjorli Skisenter bakar Bjorli Fjellkafe hemlagad pizza fredag till söndag, och Heiskroa är värmestuga när du behöver en paus. Utöver det finns kaféer och matställen på och runt Bjorli – och i Lesja är närproducerat från fjällgårdarna en del av upplevelsen.',
       supporting: 'Lagar du maten själv finns livsmedel och det praktiska nära till hands.',
     },
   },

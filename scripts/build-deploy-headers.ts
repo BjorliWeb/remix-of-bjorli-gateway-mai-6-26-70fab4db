@@ -84,6 +84,11 @@ const productionHeaders = `# Cloudflare Pages headers — production (indexable)
   X-Robots-Tag: noindex, nofollow
 /wp-includes/*
   X-Robots-Tag: noindex, nofollow
+
+# Downloadable menus (PDF) and their preview images, incl. responsive
+# variants, stay out of search results. Ordinary photos stay indexable.
+/meny/*
+  X-Robots-Tag: noindex, nofollow, noimageindex
 `;
 
 const previewHeaders = `# Cloudflare Pages headers — preview/staging (NOT indexable).

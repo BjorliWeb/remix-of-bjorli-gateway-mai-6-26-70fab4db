@@ -179,3 +179,30 @@ These look like genuine destination photography (lodges, mood, snow, summer, por
 2. **Quarantine candidates**: every file under "Likely poster / social-graphic / screenshot" should be moved out of the editorial bank (e.g. into `photos/_posters/`) so it cannot be picked accidentally.
 3. **Folder hygiene**: `photos/06_events_atmosphere/` is mis-named — it actually contains lodging, portraits, maps, posters, and atmosphere mixed together. A future cleanup should split this into `accommodation/`, `people/`, `posters/`, `social/`, `mood/`.
 4. **Near-duplicates**: the two `orionsbelte3-low-*.jpg` files appear to be near-duplicates; pick one.
+
+---
+
+## Bjorli Fjellkafe (added Nov 2026)
+
+New photos follow the bank standard: English, lowercase, hyphenated, `bjorli-` prefix, **WebP**, plus one `-800w` responsive variant. No EXIF/GPS metadata is shipped. Rows appended to `src/assets/photos/bank/manifest-part-2.csv`.
+
+| Original | Production file (`src/assets/photos/bank/04-servering/`) | Used in | Indexable |
+|---|---|---|---|
+| DSC03331.jpg | `bjorli-winter-fjellkafe-ski-slopes.webp` (+ `-800w`) | `FoodDrink.tsx` — selskap/catering | Yes |
+| DSC03347.jpg | `bjorli-fjellkafe-homemade-neapolitan-pizza.webp` (+ `-800w`) | `FoodDrink.tsx` — Fjellkafe | Yes |
+| DSC03556.jpg | `bjorli-fjellkafe-guest-enjoying-pizza.webp` (+ `-800w`) | `FoodDrink.tsx` — Fjellkafe | Yes |
+| DSC03486.jpg | `bjorli-fjellkafe-pizza-dining-experience.webp` (+ `-800w`) | `FoodDrink.tsx` — menu band; `public/og/mat-og-drikke.jpg` | Yes |
+| IMG_6726-1-scaled.jpeg (was `bjorli-winter-heiskroa-afterski-base-area.jpg`) | `bjorli-fjellkafe-lounge-fireplace.webp` (+ `-800w`) | `images.foodDrink`, `FoodDrink.tsx` — selskap | Yes |
+| Heiskroa photo (supplied Nov 2026, 714×550) | `bjorli-winter-heiskroa-sunny-afterski-terrace.webp` | `images.heiskroa`, `images.restaurantEvening`, `FoodDrink.tsx` | Yes |
+| `src/assets/photos/bjorli-restaurant-interior-lanterne.jpg` | `bjorli-fjellkafe-cafe-interior-lanterns.webp` (+ `-800w`) | `images.restaurantInterior` — Mat og drikke hero, summer food card | Yes |
+
+**Corrections (owner, Nov 2026):** the photo filed as Heiskroa is the lounge (Loungen) inside Bjorli Fjellkafe, and the lantern interior is the café (Kafeen). Both renamed with corrected alt texts; old JPGs removed.
+
+Menu (served from `public/meny/`, `X-Robots-Tag: noindex` emitted by `scripts/build-deploy-headers.ts` in production; previews are noindex everywhere):
+
+| Original | Production file | Indexable |
+|---|---|---|
+| Fjellkafe meny - med pommes frites.pdf | `/meny/bjorli-fjellkafe-pizza-menu.pdf` (author metadata cleaned) | No |
+| (generated preview) | `/meny/bjorli-fjellkafe-pizza-menu.webp`, `/meny/bjorli-fjellkafe-pizza-menu-640w.webp` | No |
+
+Alt texts for all six languages live in `src/lib/fjellkafe/fjellkafeCopy.ts`.

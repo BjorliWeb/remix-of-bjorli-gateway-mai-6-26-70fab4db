@@ -14,6 +14,7 @@ import { getSubPageData } from '../cms/subpageData';
 import { LOCALE_PREFIX, type Locale } from '../../i18n/locales/types';
 import { slugForCanonical } from '../../i18n/routes';
 import { absoluteUrl, CANONICAL_ORIGIN } from '../url/normalizeInternalPath';
+import { FJELLKAFE_COPY, FJELLKAFE_MENU_PDF, FJELLKAFE_PHONE_E164 } from '../fjellkafe/fjellkafeCopy';
 
 /**
  * The business behind Bjorli Skisenter (legal name Nye Bjorli Skisenter AS).
@@ -48,6 +49,8 @@ export const SCHEMA_IDS = {
   skiResort: 'jsonld-ski-resort',
   /** FAQPage — routes that render an FAQ block. */
   faq: 'jsonld-faq',
+  /** Restaurant — Bjorli Fjellkafe on /mat-og-drikke. */
+  restaurant: 'jsonld-restaurant',
 } as const;
 
 /** Ids managed by SEOHead, in emission order. */
@@ -56,6 +59,7 @@ export const MANAGED_SCHEMA_IDS: readonly string[] = [
   SCHEMA_IDS.touristDestination,
   SCHEMA_IDS.skiResort,
   SCHEMA_IDS.faq,
+  SCHEMA_IDS.restaurant,
 ];
 
 export interface RouteSchema {
@@ -125,5 +129,33 @@ export const buildRouteSchemas = (o: RouteSchemaInput): RouteSchema[] => {
     if (faq?.length) out.push({ id: SCHEMA_IDS.faq, data: buildFaqPage([...faq]) });
   }
 
+  if (o.canonical === 'mat-og-drikke') {
+    out.push({ id: SCHEMA_IDS.restaurant, data: buildFjellkafeLd(o.url, o.locale) });
+  }
+
   return out;
 };
+
+/**
+ * Bjorli Fjellkafe as a Restaurant inside the ski resort. Facts only from
+ * the owner-supplied menu and owner confirmation (see fjellkafeCopy.ts).
+ * No openingHoursSpecification: the menu gives a start time, not a close.
+ */
+export const buildFjellkafeLd = (pageUrl: string, locale: Locale): Record<string, unknown> => ({
+  '@context': 'https://schema.org',
+  '@type': 'Restaurant',
+  name: 'Bjorli Fjellkafe',
+  description: FJELLKAFE_COPY[locale].lede,
+  url: `${pageUrl}#fjellkafe`,
+  telephone: FJELLKAFE_PHONE_E164.replace(/\s+/g, ''),
+  servesCuisine: ['Pizza'],
+  hasMenu: `${CANONICAL_ORIGIN}${FJELLKAFE_MENU_PDF}`,
+  image: `${CANONICAL_ORIGIN}/og/mat-og-drikke.jpg`,
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Bjorli',
+    postalCode: '2669',
+    addressCountry: 'NO',
+  },
+  containedInPlace: businessRef(),
+});

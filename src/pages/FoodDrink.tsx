@@ -1,7 +1,7 @@
 import { useLanguage } from '@/i18n/LanguageContext';
 import PageHero from '@/components/PageHero';
 import { images } from '@/lib/images';
-import { Coffee, Flame, ExternalLink, MapPin, Fuel, Utensils, ShoppingBag, ArrowRight, Instagram, Mountain } from 'lucide-react';
+import { ExternalLink, MapPin, Fuel, Utensils, ShoppingBag, ArrowRight, Instagram, FileText, Phone } from 'lucide-react';
 import spisestedeneLogo from '@/assets/logos/bjorli-mat-og-drikke-spisestedene-logo.jpg';
 import { SPISESTEDENE_INSTAGRAM_HANDLE, SPISESTEDENE_INSTAGRAM_URL } from '@/lib/cms/winterProgram2026';
 import { motion } from 'framer-motion';
@@ -14,6 +14,25 @@ import type { Locale } from '@/i18n/locales/types';
 import { trackExternalPartnerClick } from '@/lib/analytics';
 import { fjellkafeNovemberActive, fjellkafeNovemberRows, openingHoursCopy } from '@/lib/openingHours/seasonView';
 import { osloToday } from '@/lib/openingHours/season';
+import {
+  FJELLKAFE_COPY,
+  FJELLKAFE_MENU_PDF,
+  FJELLKAFE_MENU_PREVIEW,
+  FJELLKAFE_MENU_PREVIEW_LG,
+  FJELLKAFE_PHONE_DISPLAY,
+  FJELLKAFE_PHONE_HREF,
+} from '@/lib/fjellkafe/fjellkafeCopy';
+// Bjorli Fjellkafe photography (bank/04-servering, WebP + 800w variant).
+import slopesImg from '@/assets/photos/bank/04-servering/bjorli-winter-fjellkafe-ski-slopes.webp';
+import slopesImg800 from '@/assets/photos/bank/04-servering/bjorli-winter-fjellkafe-ski-slopes-800w.webp';
+import pizzaImg from '@/assets/photos/bank/04-servering/bjorli-fjellkafe-homemade-neapolitan-pizza.webp';
+import pizzaImg800 from '@/assets/photos/bank/04-servering/bjorli-fjellkafe-homemade-neapolitan-pizza-800w.webp';
+import guestImg from '@/assets/photos/bank/04-servering/bjorli-fjellkafe-guest-enjoying-pizza.webp';
+import guestImg800 from '@/assets/photos/bank/04-servering/bjorli-fjellkafe-guest-enjoying-pizza-800w.webp';
+import diningImg from '@/assets/photos/bank/04-servering/bjorli-fjellkafe-pizza-dining-experience.webp';
+import diningImg800 from '@/assets/photos/bank/04-servering/bjorli-fjellkafe-pizza-dining-experience-800w.webp';
+import loungeImg from '@/assets/photos/bank/04-servering/bjorli-fjellkafe-lounge-fireplace.webp';
+import loungeImg800 from '@/assets/photos/bank/04-servering/bjorli-fjellkafe-lounge-fireplace-800w.webp';
 
 type Copy = {
   introBefore: string;
@@ -395,6 +414,10 @@ const COPY: Record<Locale, Copy> = {
 
 const foodDrinkImg = images.restaurantInterior.src;
 
+const portraitSrcSet = (small: string, full: string) => `${small} 800w, ${full} 1333w`;
+const focusRing =
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2';
+
 const FoodDrink = () => {
   const { t, locale } = useLanguage();
   const s = t.foodDrinkPage;
@@ -402,11 +425,13 @@ const FoodDrink = () => {
   const oh = openingHoursCopy(locale);
   const today = osloToday();
   const c = usePageCopy(COPY);
-  const faqItems = c.faq;
+  const fk = usePageCopy(FJELLKAFE_COPY);
+  // Fjellkafe questions sit right after the two about the ski-resort venues.
+  const faqItems = [...c.faq.slice(0, 2), ...fk.faq, ...c.faq.slice(2)];
 
   return (
     <div>
-      <PageHero title={s.title} subtitle={s.subtitle} image={foodDrinkImg} />
+      <PageHero title={s.title} subtitle={s.subtitle} image={foodDrinkImg} alt={fk.alt.cafe} />
 
       {/* Intro */}
       <section className="py-16 md:py-24 px-4">
@@ -429,9 +454,9 @@ const FoodDrink = () => {
       </section>
 
       {/* Ski centre food & drink (Bjorli Spisestedene) — first after the intro */}
-      <section aria-labelledby="skisenter-servering" className="py-16 md:py-24 px-4 bg-muted/30 border-t border-border">
+      <section aria-labelledby="skisenter-servering" className="pt-16 md:pt-24 pb-4 px-4 bg-muted/30 border-t border-border">
         <div className="container mx-auto max-w-4xl">
-          <div className="mb-10">
+          <div>
             <p className="text-secondary text-xs font-semibold tracking-[0.22em] uppercase mb-3">{c.eyebrow}</p>
             <h2 id="skisenter-servering" className="font-display text-3xl md:text-4xl font-bold mb-4">{c.skiTitle}</h2>
             <p className="text-lg md:text-xl text-foreground/90 leading-relaxed mb-6">{c.skiIntro}</p>
@@ -451,63 +476,262 @@ const FoodDrink = () => {
             </div>
           </div>
 
-          <div className="mb-10">
+        </div>
+      </section>
+
+      {/* ── Bjorli Fjellkafe: pizza, opening info, call / menu ───────── */}
+      <section id="fjellkafe" aria-labelledby="fjellkafe-heading" className="scroll-mt-28 px-4 pt-16 pb-20 md:pt-24 md:pb-28 bg-muted/30">
+        <div className="container mx-auto max-w-6xl grid gap-y-10 lg:grid-cols-12 lg:gap-x-16 lg:gap-y-8">
+          <header className="lg:col-span-5 lg:row-start-1 lg:self-end">
+            <h2 id="fjellkafe-heading" className="font-display text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.02] text-balance">
+              {fk.heading}
+            </h2>
+            <p className="mt-6 text-xl md:text-[1.375rem] leading-relaxed text-foreground/85 max-w-[34ch] text-pretty">{fk.lede}</p>
+          </header>
+
+          {/* Pizza leads; the guest overlaps it, offset down — one scene, not two cards. */}
+          <div className="lg:col-span-7 lg:col-start-6 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-28 lg:self-start">
+            <div className="grid grid-cols-12 pb-10 md:pb-16">
+              <img
+                src={pizzaImg}
+                srcSet={portraitSrcSet(pizzaImg800, pizzaImg)}
+                sizes="(min-width: 1024px) 38vw, 75vw"
+                width={1333}
+                height={2000}
+                alt={fk.alt.pizza}
+                loading="lazy"
+                decoding="async"
+                className="col-start-1 col-end-10 lg:col-end-9 row-start-1 w-full aspect-[4/5] object-cover object-[50%_78%] rounded-2xl shadow-[0_18px_40px_-20px_hsl(var(--foreground)/0.45)]"
+              />
+              <img
+                src={guestImg}
+                srcSet={portraitSrcSet(guestImg800, guestImg)}
+                sizes="(min-width: 1024px) 24vw, 50vw"
+                width={1333}
+                height={2000}
+                alt={fk.alt.guest}
+                loading="lazy"
+                decoding="async"
+                className="col-start-7 col-end-13 row-start-1 self-end -mb-10 md:-mb-16 w-full aspect-[3/4] object-cover object-[30%_40%] rounded-2xl border-[6px] md:border-8 border-background shadow-[0_18px_40px_-20px_hsl(var(--foreground)/0.5)]"
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-col lg:col-span-5 lg:row-start-2 lg:self-start">
+            <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 border-y border-border py-5 text-base">
+              <dt className="font-display font-semibold">{fk.servingLabel}</dt>
+              <dd className="text-foreground/80">{fk.servingValue}</dd>
+              <dt className="font-display font-semibold">{fk.takeawayLabel}</dt>
+              <dd>
+                <a href={FJELLKAFE_PHONE_HREF} className={`font-semibold tabular-nums underline underline-offset-4 decoration-secondary decoration-2 hover:decoration-foreground rounded-sm ${focusRing}`}>
+                  {FJELLKAFE_PHONE_DISPLAY}
+                </a>
+              </dd>
+            </dl>
+
+            <div className="mt-8 flex flex-col sm:flex-row sm:flex-wrap gap-3">
+              <a
+                href={FJELLKAFE_PHONE_HREF}
+                className={`inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 ${focusRing}`}
+              >
+                <Phone className="h-4 w-4 shrink-0" aria-hidden />
+                <span>{fk.ctaCall}</span>
+              </a>
+              <a
+                href={FJELLKAFE_MENU_PDF}
+                type="application/pdf"
+                className={`inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full border border-foreground/20 bg-card px-6 py-3 font-semibold text-foreground transition-colors hover:border-foreground/40 hover:bg-muted ${focusRing}`}
+              >
+                <FileText className="h-4 w-4 shrink-0" aria-hidden />
+                <span>{fk.ctaMenu}</span>
+                <span className="sr-only">({fk.menuFileNote})</span>
+              </a>
+            </div>
+
+            <p className="mt-8 text-lg leading-relaxed text-foreground/75 max-w-[60ch] text-pretty">{fk.body}</p>
+            <p className="mt-4 text-base leading-relaxed text-muted-foreground max-w-[60ch] text-pretty">{c.fjellkafeText}</p>
+            {/* Owner-confirmed opening info (src/lib/openingHours). */}
+            <p className="mt-4 text-base leading-relaxed text-foreground max-w-[60ch] text-pretty" data-fjellkafe-hours>
+              {oh.fjellkafe} {oh.loungen}
+            </p>
+            {fjellkafeNovemberActive(today) && (
+              <div className="mt-6 rounded-lg bg-secondary/10 p-4" data-fjellkafe-november>
+                <h3 className="font-display text-lg font-bold mb-2">{oh.fjellkafeNovemberTitle}</h3>
+                <ul className="space-y-1 text-foreground">
+                  {fjellkafeNovemberRows(locale).map((r) => (
+                    <li key={r.label}><span className="font-semibold">{r.label}:</span> {r.text}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* ── The menu: a social table, then the food itself ───────────── */}
+      <section
+        aria-labelledby="fjellkafe-menu-heading"
+        className="px-4 pb-20 md:pb-28 bg-[linear-gradient(to_bottom,hsl(var(--muted)/0.3)_6rem,hsl(var(--primary))_6rem)] md:bg-[linear-gradient(to_bottom,hsl(var(--muted)/0.3)_12rem,hsl(var(--primary))_12rem)] text-primary-foreground"
+      >
+        <div className="container mx-auto max-w-6xl">
+          <img
+            src={diningImg}
+            srcSet={`${diningImg800} 800w, ${diningImg} 2000w`}
+            sizes="(min-width: 1200px) 1152px, 100vw"
+            width={2000}
+            height={1333}
+            alt={fk.alt.dining}
+            loading="lazy"
+            decoding="async"
+            className="w-full aspect-[4/3] sm:aspect-[16/9] lg:aspect-[21/9] object-cover object-[50%_55%] rounded-2xl shadow-[0_24px_60px_-30px_hsl(var(--foreground)/0.6)]"
+          />
+
+          <div className="mt-14 md:mt-20 grid gap-12 lg:grid-cols-12 lg:gap-x-16">
+            <div className="lg:col-span-4">
+              <h3 id="fjellkafe-menu-heading" className="font-display text-3xl md:text-4xl font-bold tracking-tight text-balance">
+                {fk.menuHeading}
+              </h3>
+              <p className="mt-4 text-lg leading-relaxed text-primary-foreground/80 max-w-[42ch] text-pretty">{fk.menuIntro}</p>
+
+              <a
+                href={FJELLKAFE_MENU_PDF}
+                type="application/pdf"
+                className={`group mt-8 flex items-center gap-5 rounded-xl ${focusRing} focus-visible:ring-offset-primary`}
+              >
+                <img
+                  src={FJELLKAFE_MENU_PREVIEW}
+                  srcSet={`${FJELLKAFE_MENU_PREVIEW} 640w, ${FJELLKAFE_MENU_PREVIEW_LG} 1240w`}
+                  sizes="96px"
+                  width={640}
+                  height={905}
+                  alt={fk.alt.menu}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-24 shrink-0 rounded-md bg-white shadow-[0_10px_24px_-12px_rgb(0_0_0/0.6)] transition-transform duration-300 ease-out group-hover:-rotate-2 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:transform-none"
+                />
+                <span className="flex flex-col">
+                  <span className="font-display text-lg font-semibold underline underline-offset-4 decoration-secondary decoration-2 group-hover:decoration-primary-foreground">
+                    {fk.ctaMenu}
+                  </span>
+                  <span className="mt-1 text-sm text-primary-foreground/70">{fk.menuFileNote}</span>
+                </span>
+              </a>
+            </div>
+
+            <div className="lg:col-span-8">
+              <ul className="grid gap-x-12 sm:grid-cols-2">
+                {fk.pizzas.map((p) => (
+                  <li key={p.name} className="border-t border-primary-foreground/15 py-5">
+                    <div className="flex items-baseline gap-4">
+                      <h4 className="font-display text-xl font-semibold">{p.name}</h4>
+                      <span aria-hidden className="flex-1 translate-y-[-0.3em] border-b border-dotted border-primary-foreground/30" />
+                      <span className="font-display text-lg font-semibold tabular-nums whitespace-nowrap">
+                        {p.price} {fk.currency}
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-base leading-relaxed text-primary-foreground/75 text-pretty">{p.toppings}</p>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-6 border-t border-primary-foreground/15 pt-6 text-base leading-relaxed text-primary-foreground/80 max-w-[70ch] text-pretty">
+                {fk.glutenNote} {fk.menuMore}
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Private venue & catering: lounge first, the house as anchor ─ */}
+      <section aria-labelledby="fjellkafe-events-heading" className="px-4 py-20 md:py-28">
+        <div className="container mx-auto max-w-6xl grid gap-10 md:grid-cols-12 md:gap-x-12 md:gap-y-10 lg:gap-x-16">
+          <img
+            src={loungeImg}
+            srcSet={`${loungeImg800} 800w, ${loungeImg} 1600w`}
+            sizes="(min-width: 1024px) 560px, (min-width: 768px) 55vw, 100vw"
+            width={1600}
+            height={1200}
+            alt={fk.alt.lounge}
+            loading="lazy"
+            decoding="async"
+            className="md:col-span-7 md:col-start-6 md:row-start-1 lg:col-span-6 lg:col-start-7 w-full aspect-[3/2] object-cover object-[50%_60%] rounded-2xl shadow-[0_18px_40px_-20px_hsl(var(--foreground)/0.45)]"
+          />
+          <div className="md:col-span-7 md:col-start-6 md:row-start-2 lg:col-span-6 lg:col-start-7">
+            <h3 id="fjellkafe-events-heading" className="font-display text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.05] text-balance">
+              {fk.eventsHeading}
+            </h3>
+            <p className="mt-6 text-lg leading-relaxed text-foreground/80 max-w-[58ch] text-pretty">{fk.eventsBody}</p>
+            <p className="mt-4 text-lg leading-relaxed font-medium max-w-[58ch] text-pretty">{fk.eventsOccasions}</p>
+            <a
+              href={FJELLKAFE_PHONE_HREF}
+              className={`mt-8 flex w-full sm:inline-flex sm:w-auto min-h-12 items-center justify-center gap-x-3 rounded-full bg-primary px-6 py-3 text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 ${focusRing}`}
+            >
+              <span className="inline-flex items-center gap-2.5 font-semibold">
+                <Phone className="h-4 w-4 shrink-0" aria-hidden />
+                {fk.eventsCta}
+              </span>
+              <span className="hidden sm:inline tabular-nums text-primary-foreground/80">{FJELLKAFE_PHONE_DISPLAY}</span>
+            </a>
+            <p className="mt-3 text-sm text-muted-foreground text-pretty">
+              <span className="sm:hidden font-semibold tabular-nums text-foreground">{FJELLKAFE_PHONE_DISPLAY} · </span>
+              {fk.eventsNote}
+            </p>
+
+            <h4 className="mt-10 font-display text-xl font-bold">{c.loftetTitle}</h4>
+            <p className="mt-2 text-base leading-relaxed text-muted-foreground max-w-[58ch] text-pretty">
+              {c.loftetBefore}
+              <Link to={lp('/arrangementer')} className="font-medium text-secondary underline underline-offset-2 hover:no-underline">{c.loftetLink}</Link>
+              {c.loftetAfter}
+            </p>
+          </div>
+          <img
+            src={slopesImg}
+            srcSet={portraitSrcSet(slopesImg800, slopesImg)}
+            sizes="(min-width: 768px) 40vw, 100vw"
+            width={1333}
+            height={2000}
+            alt={fk.alt.slopes}
+            loading="lazy"
+            decoding="async"
+            className="md:col-span-5 md:col-start-1 md:row-start-1 md:row-span-2 md:self-start md:sticky md:top-28 w-full aspect-[16/10] md:aspect-[4/5] object-cover object-[62%_58%] md:object-[60%_50%] rounded-2xl shadow-[0_18px_40px_-20px_hsl(var(--foreground)/0.45)]"
+          />
+        </div>
+      </section>
+
+      {/* ── Heiskroa (warming hut) and Fjellbua ──────────────────────── */}
+      <section aria-labelledby="heiskroa-fjellbua-heading" className="px-4 py-16 md:py-24 bg-muted/30 border-t border-border">
+        <div className="container mx-auto max-w-4xl">
+          <h2 id="heiskroa-fjellbua-heading" className="font-display text-3xl md:text-4xl font-bold mb-8">{fk.otherVenuesHeading}</h2>
+          <div className="divide-y divide-border">
+            <article className="grid gap-6 pb-8 sm:grid-cols-[minmax(0,14rem)_1fr] sm:items-center md:gap-10">
+              <img
+                src={images.heiskroa.src}
+                width={714}
+                height={550}
+                alt={fk.alt.heiskroa}
+                loading="lazy"
+                decoding="async"
+                className="w-full aspect-[4/3] object-cover rounded-xl"
+              />
+              <div>
+                <h3 className="font-display text-2xl font-bold mb-2">Heiskroa</h3>
+                <p className="text-muted-foreground leading-relaxed max-w-[60ch] text-pretty">{c.heiskroaText}</p>
+              </div>
+            </article>
+            <article className="grid gap-6 pt-8 sm:grid-cols-[minmax(0,14rem)_1fr] md:gap-10">
+              <div className="sm:col-start-2">
+                <h3 className="font-display text-2xl font-bold mb-2">Fjellbua – Bjorli</h3>
+                <p className="text-muted-foreground leading-relaxed max-w-[60ch] text-pretty">{c.fjellbuaText}</p>
+              </div>
+            </article>
+          </div>
+
+          <div className="mt-12">
             <img
               src={images.tkrokenCollage.src}
               alt={c.collageAlt}
               className="w-full h-auto rounded-2xl shadow-md border border-border"
               loading="lazy"
             />
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <Card className="h-full bg-card/60 backdrop-blur border-border/60 md:col-span-2">
-              <CardContent className="p-8">
-                <div className="h-12 w-12 rounded-xl bg-secondary/15 text-secondary flex items-center justify-center mb-5">
-                  <Coffee className="h-6 w-6" aria-hidden />
-                </div>
-                <h3 className="font-display text-2xl font-bold mb-3">Bjorli Fjellkafe</h3>
-                <p className="text-muted-foreground leading-relaxed mb-4">{c.fjellkafeText}</p>
-                {/* Owner-confirmed opening info (src/lib/openingHours). */}
-                <p className="text-foreground leading-relaxed mb-4" data-fjellkafe-hours>
-                  {oh.fjellkafe} {oh.loungen}
-                </p>
-                {fjellkafeNovemberActive(today) && (
-                  <div className="mb-6 rounded-lg bg-secondary/10 p-4" data-fjellkafe-november>
-                    <h4 className="font-display text-lg font-bold mb-2">{oh.fjellkafeNovemberTitle}</h4>
-                    <ul className="space-y-1 text-foreground">
-                      {fjellkafeNovemberRows(locale).map((r) => (
-                        <li key={r.label}><span className="font-semibold">{r.label}:</span> {r.text}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-                <h4 className="font-display text-xl font-bold mb-2">{c.loftetTitle}</h4>
-                <p className="text-muted-foreground leading-relaxed">
-                  {c.loftetBefore}
-                  <Link to={lp('/arrangementer')} className="font-medium text-secondary underline underline-offset-2 hover:no-underline">{c.loftetLink}</Link>
-                  {c.loftetAfter}
-                </p>
-              </CardContent>
-            </Card>
-            <Card className="h-full bg-card/60 backdrop-blur border-border/60">
-              <CardContent className="p-8">
-                <div className="h-12 w-12 rounded-xl bg-secondary/15 text-secondary flex items-center justify-center mb-5">
-                  <Flame className="h-6 w-6" aria-hidden />
-                </div>
-                <h3 className="font-display text-2xl font-bold mb-3">Heiskroa</h3>
-                <p className="text-muted-foreground leading-relaxed">{c.heiskroaText}</p>
-              </CardContent>
-            </Card>
-            <Card className="h-full bg-card/60 backdrop-blur border-border/60">
-              <CardContent className="p-8">
-                <div className="h-12 w-12 rounded-xl bg-secondary/15 text-secondary flex items-center justify-center mb-5">
-                  <Mountain className="h-6 w-6" aria-hidden />
-                </div>
-                <h3 className="font-display text-2xl font-bold mb-3">Fjellbua – Bjorli</h3>
-                <p className="text-muted-foreground leading-relaxed">{c.fjellbuaText}</p>
-              </CardContent>
-            </Card>
           </div>
 
           <p className="mt-8 flex items-start gap-3 text-base md:text-lg text-foreground leading-relaxed">
