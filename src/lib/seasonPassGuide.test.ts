@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { GUIDE_ENABLED, SEASON_PASS_URL, isGuideVisible, type GuideStep } from './seasonPassGuide';
+import { existsSync, statSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { GUIDE_ENABLED, GUIDE_STEPS, GUIDE_VIDEO_POSTER, GUIDE_VIDEO_SRC, SEASON_PASS_URL, isGuideVisible, type GuideStep } from './seasonPassGuide';
 
 const step: GuideStep = { title: 'Velg sesongkort', text: 'Tekst', image: { src: '/a.png', alt: 'Skjermbilde' } };
 
@@ -17,4 +19,16 @@ describe('season pass guide activation', () => {
     expect(isGuideVisible('no', true, [{ title: 't', text: 't', video: { src: '' } }])).toBe(false));
   it('buy button targets season pass group 4966', () =>
     expect(SEASON_PASS_URL).toBe('https://bjorli.skiperformance.com/no/shopp#/no/buy?skugroup_id=4966'));
+  it('video and poster are real files in public/, never Lovable-only /__l5e/ URLs', () => {
+    const video = GUIDE_STEPS[0].video!;
+    expect(video.src).toBe(GUIDE_VIDEO_SRC);
+    expect(video.poster).toBe(GUIDE_VIDEO_POSTER);
+    for (const url of [GUIDE_VIDEO_SRC, GUIDE_VIDEO_POSTER]) {
+      expect(url).not.toContain('/__l5e/');
+      const file = resolve(process.cwd(), 'public' + url);
+      expect(existsSync(file)).toBe(true);
+      // Cloudflare Pages rejects files over 25 MiB.
+      expect(statSync(file).size).toBeLessThan(25 * 1024 * 1024);
+    }
+  });
 });
