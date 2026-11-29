@@ -2,8 +2,9 @@ import { Lightbulb, Info } from 'lucide-react';
 import PageHero from '@/components/PageHero';
 import { Card, CardContent } from '@/components/ui/card';
 import { trackExternalPartnerClick } from '@/lib/analytics';
-import fjelloypeAsset from '@/assets/fjelloype-bjorli.jpg.asset.json';
-import lysloypeAsset from '@/assets/lysloype-bjorli.jpg.asset.json';
+// Real files in the image bank (the former Lovable /__l5e/ pointers 404 on bjorli.no).
+import fjelloypeImg from '@/assets/photos/bank/02-ski/bjorli-winter-fjelloype-cross-country-trail-sign.webp';
+import lysloypeImg from '@/assets/photos/bank/02-ski/bjorli-winter-lysloype-floodlit-cross-country-skier.webp';
 import { usePageCopy } from '@/i18n/usePageCopy';
 import { LANGRENN_COPY } from './langrennCopy';
 import { useLanguage } from '@/i18n/LanguageContext';
@@ -30,7 +31,7 @@ const Langrenn = () => {
       <PageHero
         title={t.heroTitle}
         subtitle={t.heroSubtitle}
-        image={fjelloypeAsset.url}
+        image={fjelloypeImg}
       />
 
       {/* Intro */}
@@ -55,7 +56,7 @@ const Langrenn = () => {
         <div className="container mx-auto max-w-6xl grid gap-8 md:gap-12 md:grid-cols-2 items-center">
           <figure className="rounded-2xl overflow-hidden border border-border shadow-sm">
             <img
-              src={lysloypeAsset.url}
+              src={lysloypeImg}
               alt={t.lysloypeAlt}
               className="w-full h-full object-cover aspect-[4/3]"
               loading="lazy"

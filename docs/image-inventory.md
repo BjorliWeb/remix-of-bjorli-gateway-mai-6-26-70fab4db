@@ -207,3 +207,14 @@ Menu (served from `public/meny/`, `X-Robots-Tag: noindex` emitted by `scripts/bu
 | (generated preview) | `/meny/bjorli-fjellkafe-pizza-menu.webp`, `/meny/bjorli-fjellkafe-pizza-menu-640w.webp` | No |
 
 Alt texts for all six languages live in `src/lib/fjellkafe/fjellkafeCopy.ts`.
+
+## Langrenn (fixed Nov 2026)
+
+The Langrenn page used Lovable asset pointers (`src/assets/*.jpg.asset.json` → `/__l5e/assets-v1/...`), which only exist in Lovable hosting and returned the HTML 404 page on bjorli.no. The originals (byte sizes matching the pointers) were downloaded from the Lovable project and moved into the bank as WebP; the pointer files were removed.
+
+| Original | Production file (`src/assets/photos/bank/02-ski/`) | Used in |
+|---|---|---|
+| fjelloype-bjorli.jpg (720×960) | `bjorli-winter-fjelloype-cross-country-trail-sign.webp` | `Langrenn.tsx` — hero |
+| lysloype-bjorli.jpg (960×960) | `bjorli-winter-lysloype-floodlit-cross-country-skier.webp` | `Langrenn.tsx` — lysløype |
+
+The season-pass guide video pointers (`src/assets/guide/*.asset.json`) were removed after the video moved to `public/video/` (PR #43).
