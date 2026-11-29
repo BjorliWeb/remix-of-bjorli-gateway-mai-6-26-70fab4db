@@ -5,7 +5,7 @@ import { PlayCircle, X } from 'lucide-react';
 import { Dialog, DialogPortal, DialogOverlay, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/i18n/LanguageContext';
-import { GUIDE_COPY as C, GUIDE_STEPS, SEASON_PASS_URL, isGuideVisible, type GuideStep } from '@/lib/seasonPassGuide';
+import { GUIDE_COPY as C, GUIDE_STEPS, LIFT_PASS_URL, isGuideVisible, type GuideStep } from '@/lib/seasonPassGuide';
 
 const usePrefersReducedMotion = () => {
   const [reduced, setReduced] = useState(false);
@@ -137,7 +137,7 @@ export function SeasonPassGuideDialog({
           </div>
           <div className="border-t border-border p-4 sm:p-5">
             <Button asChild variant="cta" size="lg" className="w-full sm:w-auto">
-              <a href={SEASON_PASS_URL} target="_blank" rel="noopener noreferrer">{C.buy}</a>
+              <a href={LIFT_PASS_URL} target="_blank" rel="noopener noreferrer">{C.buy}</a>
             </Button>
           </div>
         </DialogPrimitive.Content>
@@ -162,7 +162,7 @@ export default function SeasonPassGuideLink({
         type="button"
         className={`inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${className}`}
       >
-        {variant === 'home' && <PlayCircle className="h-4 w-4" aria-hidden />}
+        <PlayCircle className="h-4 w-4 shrink-0" aria-hidden />
         {variant === 'home' ? C.homeLink : C.skiCenterLink}
       </button>}
     />

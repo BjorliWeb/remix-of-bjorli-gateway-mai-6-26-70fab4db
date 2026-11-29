@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { GUIDE_ENABLED, GUIDE_STEPS, GUIDE_VIDEO_POSTER, GUIDE_VIDEO_SRC, SEASON_PASS_URL, isGuideVisible, type GuideStep } from './seasonPassGuide';
+import { GUIDE_ENABLED, GUIDE_STEPS, GUIDE_VIDEO_POSTER, GUIDE_VIDEO_SRC, LIFT_PASS_URL, isGuideVisible, type GuideStep } from './seasonPassGuide';
 
 const step: GuideStep = { title: 'Velg sesongkort', text: 'Tekst', image: { src: '/a.png', alt: 'Skjermbilde' } };
 
@@ -17,8 +17,8 @@ describe('season pass guide activation', () => {
     expect(isGuideVisible('no', true, [{ ...step, image: { src: '/a.png', alt: '' } }])).toBe(false));
   it('hidden when video has no source', () =>
     expect(isGuideVisible('no', true, [{ title: 't', text: 't', video: { src: '' } }])).toBe(false));
-  it('buy button targets season pass group 4966', () =>
-    expect(SEASON_PASS_URL).toBe('https://bjorli.skiperformance.com/no/shopp#/no/buy?skugroup_id=4966'));
+  it('buy button targets the general lift-pass selection (4862), not season passes only', () =>
+    expect(LIFT_PASS_URL).toBe('https://bjorli.skiperformance.com/no/shopp#/no/buy?skugroup_id=4862'));
   it('video and poster are real files in public/, never Lovable-only /__l5e/ URLs', () => {
     const video = GUIDE_STEPS[0].video!;
     expect(video.src).toBe(GUIDE_VIDEO_SRC);

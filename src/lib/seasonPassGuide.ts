@@ -20,8 +20,13 @@ export const GUIDE_VIDEO_POSTER = '/video/bjorli-sesongkort-veiledning-poster.jp
 /** Explicit activation flag. Keep false until content is delivered and approved. */
 export const GUIDE_ENABLED = true;
 
-export const SEASON_PASS_URL =
-  'https://bjorli.skiperformance.com/no/shopp#/no/buy?skugroup_id=4966';
+/**
+ * Buy button target: the site's general lift-pass selection (same link as the
+ * navbar and /heiskort CTA). The guide covers every lift-pass type; the video
+ * only uses a season pass as its example (owner, 29.11.2026).
+ */
+export const LIFT_PASS_URL =
+  'https://bjorli.skiperformance.com/no/shopp#/no/buy?skugroup_id=4862';
 
 export interface GuideStep {
   title: string;
@@ -38,25 +43,25 @@ export interface GuideStep {
 /** Approved steps. Empty until delivered content is approved by the owner. */
 export const GUIDE_STEPS: GuideStep[] = [
   {
-    title: 'Slik kjøper du sesongkort',
-    text: 'Videoen viser kjøp av sesongkort i Bjorlis nettbutikk. Trykk på avspilling for å starte.',
+    title: 'Slik kjøper du heiskort',
+    text: 'Videoen hjelper deg gjennom kjøpet, fra valg av heiskort til betaling. Den bruker sesongkort som eksempel, men fremgangsmåten gjelder alle heiskortvarianter. Trykk på avspilling for å starte.',
     video: { src: GUIDE_VIDEO_SRC, poster: GUIDE_VIDEO_POSTER },
   },
 ];
 
 export const GUIDE_COPY = {
-  title: 'Slik kjøper du sesongkort',
-  intro: 'Følg kjøpet steg for steg i Bjorlis nettbutikk.',
-  homeLink: 'Slik kjøper du sesongkort',
-  skiCenterLink: 'Trenger du hjelp? Se hvordan du kjøper sesongkort.',
-  buy: 'Kjøp sesongkort',
+  title: 'Slik kjøper du heiskort',
+  intro: 'Se hvordan du kjøper heiskort i Bjorlis nettbutikk, steg for steg.',
+  homeLink: 'Slik kjøper du heiskort',
+  skiCenterLink: 'Usikker på hvordan du kjøper heiskort? Se videoen som viser deg steg for steg.',
+  buy: 'Kjøp heiskort',
   prev: 'Forrige',
   next: 'Neste',
   close: 'Lukk',
   play: 'Spill av forklaring',
   pause: 'Pause forklaring',
   replay: 'Spill av på nytt',
-  videoError: 'Videoen kunne ikke lastes akkurat nå. Du kan fortsatt kjøpe sesongkort med knappen nederst.',
+  videoError: 'Videoen kunne ikke lastes akkurat nå. Du kan fortsatt kjøpe heiskort med knappen nederst.',
   step: (n: number, total: number) => `Steg ${n} av ${total}`,
 };
 
