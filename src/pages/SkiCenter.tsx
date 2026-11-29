@@ -63,7 +63,10 @@ const SkiCenter = () => {
                 {data.liftPass.cta} <ArrowUpRight className="h-5 w-5" />
               </a>
             </Button>
-            <SeasonPassGuideLink variant="skiCenter" className="mt-3" />
+            {/* Own line under the buy button (owner, 29.11.2026). */}
+            <div className="mt-5 flex justify-center">
+              <SeasonPassGuideLink variant="skiCenter" className="text-left" />
+            </div>
           </div>
           <figure className="mt-16 space-y-3">
             <a
