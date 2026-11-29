@@ -22,6 +22,7 @@ const usePrefersReducedMotion = () => {
 function GuideCarousel({ steps }: { steps: GuideStep[] }) {
   const [i, setI] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [videoFailed, setVideoFailed] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const reduced = usePrefersReducedMotion();
@@ -35,6 +36,8 @@ function GuideCarousel({ steps }: { steps: GuideStep[] }) {
   };
   // Stop media on step change and on unmount (dialog close).
   useEffect(() => stopMedia, [i]);
+  // A new step gets a fresh chance to load its video.
+  useEffect(() => setVideoFailed(false), [i]);
 
   const toggleAudio = () => {
     const a = audioRef.current;
@@ -63,7 +66,8 @@ function GuideCarousel({ steps }: { steps: GuideStep[] }) {
             controls
             playsInline
             preload="metadata"
-            className="w-full h-auto max-h-[55vh] object-contain"
+            onError={() => setVideoFailed(true)}
+            className={`w-full h-auto max-h-[55vh] object-contain ${videoFailed ? 'hidden' : ''}`}
           >
             {step.video.captionsSrc && <track kind="captions" srcLang="no" label="Norsk" src={step.video.captionsSrc} default />}
           </video>
@@ -72,6 +76,9 @@ function GuideCarousel({ steps }: { steps: GuideStep[] }) {
             const img = showStatic ? step.video!.staticImage! : step.image;
             return img ? <img src={img.src} alt={img.alt} className="w-full h-auto max-h-[55vh] object-contain" /> : null;
           })()
+        )}
+        {videoFailed && (
+          <p role="alert" className="p-4 text-foreground leading-relaxed">{C.videoError}</p>
         )}
       </div>
       <p className="text-foreground leading-relaxed">{reduced && step.staticText ? step.staticText : step.text}</p>

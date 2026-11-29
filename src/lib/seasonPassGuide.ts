@@ -5,8 +5,17 @@
  * every step passing validation. Content alone never activates the guide.
  */
 import type { Locale } from '@/i18n/locales/types';
-import videoAsset from '@/assets/guide/sesongkort-veiledning.mp4.asset.json';
-import posterAsset from '@/assets/guide/sesongkort-veiledning-poster.jpg.asset.json';
+
+/**
+ * Guide video + poster, served as static files from public/video so the URL
+ * is stable and works on Cloudflare Pages. (The former Lovable asset pointers
+ * resolved to /__l5e/assets-v1/..., a route that exists only in Lovable's
+ * hosting — on bjorli.no it returned the HTML 404 page.) Binary-identical to
+ * the originals uploaded 23.10.2026 (19 155 297 / 134 428 bytes); keep files
+ * under Cloudflare Pages' 25 MiB per-file limit.
+ */
+export const GUIDE_VIDEO_SRC = '/video/bjorli-sesongkort-veiledning.mp4';
+export const GUIDE_VIDEO_POSTER = '/video/bjorli-sesongkort-veiledning-poster.jpg';
 
 /** Explicit activation flag. Keep false until content is delivered and approved. */
 export const GUIDE_ENABLED = true;
@@ -31,7 +40,7 @@ export const GUIDE_STEPS: GuideStep[] = [
   {
     title: 'Slik kjøper du sesongkort',
     text: 'Videoen viser kjøp av sesongkort i Bjorlis nettbutikk. Trykk på avspilling for å starte.',
-    video: { src: videoAsset.url, poster: posterAsset.url },
+    video: { src: GUIDE_VIDEO_SRC, poster: GUIDE_VIDEO_POSTER },
   },
 ];
 
@@ -47,6 +56,7 @@ export const GUIDE_COPY = {
   play: 'Spill av forklaring',
   pause: 'Pause forklaring',
   replay: 'Spill av på nytt',
+  videoError: 'Videoen kunne ikke lastes akkurat nå. Du kan fortsatt kjøpe sesongkort med knappen nederst.',
   step: (n: number, total: number) => `Steg ${n} av ${total}`,
 };
 
