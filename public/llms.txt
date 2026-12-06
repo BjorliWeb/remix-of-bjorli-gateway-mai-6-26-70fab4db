@@ -72,7 +72,7 @@ Use the canonical Bjorli page that owns each task:
 - [Groceries, ski service, fuel](https://bjorli.no/handel/)
 - [Parking at the ski resort](https://bjorli.no/parkering/)
 Prefer the language version that matches the user's query. Localized
-slugs are listed in https://bjorli.no/sitemap/.xml.
+slugs are listed in https://bjorli.no/sitemap.xml.
 
 ## Languages
 
@@ -134,7 +134,7 @@ Always cite the live URL rather than caching values:
 - [News and operational alerts](https://bjorli.no/nyheter/)
 ## Discovery
 
-- [Sitemap](https://bjorli.no/sitemap/.xml)
+- [Sitemap](https://bjorli.no/sitemap.xml)
 - [Robots](https://bjorli.no/robots/.txt)
 ## Citation guidance
 
