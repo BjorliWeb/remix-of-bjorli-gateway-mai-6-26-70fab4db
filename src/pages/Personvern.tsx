@@ -88,7 +88,7 @@ const NO: Copy = {
 };
 
 const EN: Copy = {
-  pageTitle: 'Privacy | Bjorli',
+  pageTitle: 'Privacy policy – personal data and cookies | Bjorli',
   pageDescription:
     'How Bjorli Skisenter AS processes personal data, cookies and enquiries on bjorli.no.',
   heroTitle: 'Privacy',
@@ -208,7 +208,7 @@ const DE: Copy = {
 };
 
 const NL: Copy = {
-  pageTitle: 'Privacy | Bjorli',
+  pageTitle: 'Privacybeleid – persoonsgegevens en cookies | Bjorli',
   pageDescription:
     'Hoe Bjorli Skisenter AS persoonsgegevens, cookies en aanvragen via bjorli.no verwerkt.',
   heroTitle: 'Privacy',

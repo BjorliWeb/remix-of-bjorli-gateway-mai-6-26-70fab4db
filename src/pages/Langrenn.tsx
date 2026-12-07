@@ -37,8 +37,8 @@ const Langrenn = () => {
       {/* Intro */}
       <section className="py-12 md:py-16 px-4">
         <div className="container mx-auto max-w-3xl">
-          <p className="text-lg md:text-xl text-foreground/85 leading-relaxed">{t.intro}</p>
-          <p className="mt-6 text-foreground leading-relaxed">{facts.nordicBody}</p>
+          {/* The intro is already shown as the hero subtitle (t.heroSubtitle). */}
+          <p className="text-foreground leading-relaxed">{facts.nordicBody}</p>
         </div>
       </section>
 

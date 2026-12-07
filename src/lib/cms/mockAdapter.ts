@@ -27,6 +27,7 @@ import { loadSupabase } from '@/integrations/supabase/lazy';
 import { compareArchivedEvents, isEventArchived } from '@/lib/events/archive';
 import { registerEventImage } from '@/lib/events/eventImageRecovery';
 import { safeHttpUrl } from '@/lib/events/httpUrl';
+import { activitySeoTitle, eventSeoTitle } from '@/lib/seo/titleSuffix';
 import { SUMMER_HOMEPAGE_COPY } from './summerHomepageCopy';
 import { getHomepageData } from './homepageData';
 import klatringHeroImg from '@/assets/klatring/klatring-hero-romsdalen-granitt.jpg';
@@ -903,7 +904,7 @@ const fetchApprovedSubmissionsUncached = async (lang: Language): Promise<CmsEven
         registrationUrl: safeHttpUrl(r.registration_url),
         contactEmail: r.email,
         isSubmission: true,
-        seoTitle: r.title,
+        seoTitle: eventSeoTitle(lang, r.title),
         seoDescription: r.summary ?? '',
         status: 'published' as const,
       } as CmsEvent;
@@ -957,7 +958,7 @@ const buildActivities = (lang: Language): CmsActivity[] => {
     heroImage: { url: WINTER_ACTIVITY_IMAGES[i % WINTER_ACTIVITY_IMAGES.length], alt: it.title },
     category: d.nav.winter,
     season: 'winter' as const,
-    seoTitle: it.title,
+    seoTitle: activitySeoTitle(lang, it.title),
     seoDescription: it.desc,
   }));
   const summer = d.summer.activities.map((it, i) => ({
@@ -970,7 +971,7 @@ const buildActivities = (lang: Language): CmsActivity[] => {
     heroImage: { url: SUMMER_ACTIVITY_IMAGES[i % SUMMER_ACTIVITY_IMAGES.length], alt: it.title },
     category: d.nav.summer,
     season: 'summer' as const,
-    seoTitle: it.title,
+    seoTitle: activitySeoTitle(lang, it.title),
     seoDescription: it.desc,
   }));
   return [...winter, ...summer];

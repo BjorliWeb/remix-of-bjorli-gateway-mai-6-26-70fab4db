@@ -243,10 +243,10 @@ export const ROUTE_SEO: RouteSeoMap = {
   kontakt: {
     no: { title: 'Kontakt – Destinasjon Bjorli', description: 'Kontakt Destinasjon Bjorli og Bjorli Skisenter. Adresse, telefon og e-post.' },
     en: { title: 'Contact | Destination Bjorli, Norway', description: 'Contact Destination Bjorli and Bjorli Ski Resort. Find the address, phone number and email, or send a message about your visit to Bjorli.' },
-    de: { title: 'Kontakt – Destination Bjorli', description: 'Kontakt zu Destination Bjorli und dem Bjorli Skisenter. Adresse, Telefon und E-Mail.' },
+    de: { title: 'Kontakt zu Destination Bjorli – Adresse, Telefon, E-Mail', description: 'Kontakt zu Destination Bjorli und dem Bjorli Skisenter. Adresse, Telefon und E-Mail.' },
     nl: { title: 'Contact – Destination Bjorli', description: 'Contact met Destination Bjorli en Bjorli Skisenter. Adres, telefoon en e-mail.' },
-    da: { title: 'Kontakt – Destination Bjorli', description: 'Kontakt Destination Bjorli og Bjorli Skisenter. Adresse, telefon og e-mail.' },
-    sv: { title: 'Kontakt – Destination Bjorli', description: 'Kontakta Destination Bjorli och Bjorli Skisenter. Adress, telefon och e-post.' },
+    da: { title: 'Kontakt Destination Bjorli – adresse, telefon og e-mail', description: 'Kontakt Destination Bjorli og Bjorli Skisenter. Adresse, telefon og e-mail.' },
+    sv: { title: 'Kontakta Destination Bjorli – adress, telefon och e-post', description: 'Kontakta Destination Bjorli och Bjorli Skisenter. Adress, telefon och e-post.' },
   },
 
 
@@ -266,9 +266,9 @@ export const ROUTE_SEO: RouteSeoMap = {
 };
 (ROUTE_SEO as Record<string, Record<Locale, RouteSeoEntry>>).personvern = {
   no: { title: 'Personvern | Bjorli', description: 'Slik behandler Bjorli Skisenter AS personopplysninger, informasjonskapsler og henvendelser via bjorli.no.' },
-  en: { title: 'Privacy | Bjorli', description: 'How Bjorli Skisenter AS processes personal data, cookies and enquiries on bjorli.no.' },
+  en: { title: 'Privacy policy – personal data and cookies | Bjorli', description: 'How Bjorli Skisenter AS processes personal data, cookies and enquiries on bjorli.no.' },
   de: { title: 'Datenschutz | Bjorli', description: 'Wie die Bjorli Skisenter AS personenbezogene Daten, Cookies und Anfragen über bjorli.no verarbeitet.' },
-  nl: { title: 'Privacy | Bjorli', description: 'Hoe Bjorli Skisenter AS persoonsgegevens, cookies en aanvragen via bjorli.no verwerkt.' },
+  nl: { title: 'Privacybeleid – persoonsgegevens en cookies | Bjorli', description: 'Hoe Bjorli Skisenter AS persoonsgegevens, cookies en aanvragen via bjorli.no verwerkt.' },
   da: { title: 'Privatliv | Bjorli', description: 'Sådan behandler Bjorli Skisenter AS personoplysninger, cookies og henvendelser via bjorli.no.' },
   sv: { title: 'Integritet | Bjorli', description: 'Så behandlar Bjorli Skisenter AS personuppgifter, cookies och förfrågningar via bjorli.no.' },
 };

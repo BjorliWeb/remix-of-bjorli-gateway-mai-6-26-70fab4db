@@ -64,13 +64,12 @@ const NO: Record<SubPageSlug, SubPageContent> = {
     slug: 'heiskort', language: 'no',
     title: 'Heiskort på Bjorli',
     intro: 'Kjøp heiskort til Bjorli Skisenter – dagskort, flerdagskort og sesongkort for hele familien.',
-    body: 'Heiskort på Bjorli gir deg tilgang til snøsikre nedfarter midt mellom Dombås og Åndalsnes. Vi anbefaler å kjøpe heiskort online før du kommer – da slipper du kø i billettluka og kan gå rett i heisen. Barn 0–6 år kjører gratis og trenger ikke eget Keycard.',
+    body: 'Heiskort på Bjorli gir deg tilgang til snøsikre nedfarter midt mellom Dombås og Åndalsnes. Vi anbefaler å kjøpe heiskort online før du kommer – da slipper du kø i billettluka og kan gå rett i heisen.',
     heroImageAlt: 'Heiser og nedfarter på Bjorli',
     highlights: [
       { title: 'Dagskort', desc: 'Fleksibelt for korte besøk og dagsturer.', icon: 'ticket' },
       { title: 'Flerdagskort', desc: 'Beste pris per dag for helg og ferie.', icon: 'sparkles' },
       { title: 'Sesongkort', desc: 'Ubegrenset kjøring hele vintersesongen.', icon: 'snowflake' },
-      { title: 'Barn 0–6 år gratis', desc: 'Barn 0–6 år kjører gratis og trenger ikke eget Keycard.', icon: 'users' },
     ],
     ctas: [
       { label: 'Kjøp heiskort', href: 'https://bjorli.skiperformance.com/no/shopp#/no/buy?skugroup_id=4862', variant: 'primary', external: true },
@@ -79,7 +78,7 @@ const NO: Record<SubPageSlug, SubPageContent> = {
     faq: [
       { q: 'Hvor kjøper jeg heiskort?', a: 'Heiskort kjøpes enkelt online før ankomst eller i billettluka i skisenteret.' },
       { q: 'Kjører barn gratis?', a: 'Barn 0–6 år kjører gratis og trenger ikke eget Keycard.' },
-      { q: 'Trenger alle eget heiskort?', a: 'Alle som skal bruke heisene må ha gyldig heiskort. Barn 0–6 år kjører gratis og trenger ikke eget Keycard.' },
+      { q: 'Trenger alle eget heiskort?', a: 'Alle som skal bruke heisene må ha gyldig heiskort.' },
     ],
     seoTitle: 'Heiskort Bjorli – kjøp dagskort, flerdagskort og sesongkort',
     seoDescription: 'Kjøp heiskort til Bjorli Skisenter online – snøsikre nedfarter og enkel adgang til heisene. Barn 0–6 år kjører gratis. Dagskort, flerdagskort og sesongkort.',
@@ -215,13 +214,12 @@ const EN: Record<SubPageSlug, SubPageContent> = {
     slug: 'heiskort', language: 'en',
     title: 'Lift passes in Bjorli',
     intro: 'Day passes, multi-day passes and season passes for Bjorli Ski Resort.',
-    body: 'Your lift pass gives you access to the lifts and slopes at Bjorli Ski Resort, between Dombås and Åndalsnes. Buy online before you arrive, or at the ticket office at the resort. Children aged 0 to 6 ski free and don’t need their own Keycard.',
+    body: 'Your lift pass gives you access to the lifts and slopes at Bjorli Ski Resort, between Dombås and Åndalsnes. Buy online before you arrive, or at the ticket office at the resort.',
     heroImageAlt: 'Lifts and slopes in Bjorli',
     highlights: [
       { title: 'Day pass', desc: 'For a day on the slopes or a short visit.', icon: 'ticket' },
       { title: 'Multi-day pass', desc: 'For a weekend or a longer holiday.', icon: 'sparkles' },
       { title: 'Season pass', desc: 'Ski as often as you like through the winter.', icon: 'snowflake' },
-      { title: 'Children 0–6 ski free', desc: 'Children aged 0 to 6 ski free and don’t need their own Keycard.', icon: 'users' },
     ],
     ctas: [
       { label: 'Buy lift passes', href: 'https://bjorli.skiperformance.com/no/shopp#/no/buy?skugroup_id=4862', variant: 'primary', external: true },
@@ -230,7 +228,7 @@ const EN: Record<SubPageSlug, SubPageContent> = {
     faq: [
       { q: 'Where do I buy a lift pass?', a: 'Buy online before you arrive, or at the ticket office at the resort.' },
       { q: 'Do children ski free?', a: 'Children aged 0 to 6 ski free and don’t need their own Keycard.' },
-      { q: 'Does everyone need their own pass?', a: 'Everyone using the lifts needs a valid lift pass. Children aged 0 to 6 ski free and don’t need their own Keycard.' },
+      { q: 'Does everyone need their own pass?', a: 'Everyone using the lifts needs a valid lift pass.' },
     ],
     seoTitle: 'Lift passes in Bjorli, Norway | Day, multi-day and season passes',
     seoDescription: 'Buy lift passes for Bjorli Ski Resort online. Day passes, multi-day passes and season passes. Children aged 0 to 6 ski free.',
@@ -366,13 +364,12 @@ const DE: Record<SubPageSlug, SubPageContent> = {
     slug: 'heiskort', language: 'de',
     title: 'Skipässe in Bjorli',
     intro: 'Skipässe für Bjorli Skisenter – Tages-, Mehrtages- und Saisonpässe für die ganze Familie.',
-    body: 'Ein Skipass in Bjorli gibt Ihnen Zugang zu schneesicheren Pisten zwischen Dombås und Åndalsnes. Wir empfehlen, den Skipass online vor der Anreise zu kaufen – so sparen Sie sich die Warteschlange am Schalter und können direkt zum Lift gehen. Kinder von 0 bis 6 Jahren fahren kostenlos und benötigen keine eigene Keycard.',
+    body: 'Ein Skipass in Bjorli gibt Ihnen Zugang zu schneesicheren Pisten zwischen Dombås und Åndalsnes. Wir empfehlen, den Skipass online vor der Anreise zu kaufen – so sparen Sie sich die Warteschlange am Schalter und können direkt zum Lift gehen.',
     heroImageAlt: 'Lifte und Pisten in Bjorli',
     highlights: [
       { title: 'Tagespass', desc: 'Flexibel für kurze Besuche und Tagesausflüge.', icon: 'ticket' },
       { title: 'Mehrtagespass', desc: 'Bester Tagespreis für Wochenende und Ferien.', icon: 'sparkles' },
       { title: 'Saisonpass', desc: 'Unbegrenztes Skifahren die ganze Wintersaison.', icon: 'snowflake' },
-      { title: 'Kinder 0–6 Jahre gratis', desc: 'Kinder von 0 bis 6 Jahren fahren kostenlos und benötigen keine eigene Keycard.', icon: 'users' },
     ],
     ctas: [
       { label: 'Skipass kaufen', href: 'https://bjorli.skiperformance.com/no/shopp#/no/buy?skugroup_id=4862', variant: 'primary', external: true },
@@ -381,7 +378,7 @@ const DE: Record<SubPageSlug, SubPageContent> = {
     faq: [
       { q: 'Wo kaufe ich einen Skipass?', a: 'Den Skipass kaufen Sie bequem online vor der Anreise oder am Schalter im Skigebiet.' },
       { q: 'Fahren Kinder kostenlos?', a: 'Kinder von 0 bis 6 Jahren fahren kostenlos und benötigen keine eigene Keycard.' },
-      { q: 'Braucht jede Person einen eigenen Skipass?', a: 'Alle, die die Lifte benutzen, benötigen einen gültigen Skipass. Kinder von 0 bis 6 Jahren fahren kostenlos und benötigen keine eigene Keycard.' },
+      { q: 'Braucht jede Person einen eigenen Skipass?', a: 'Alle, die die Lifte benutzen, benötigen einen gültigen Skipass.' },
     ],
     seoTitle: 'Skipass Bjorli – Tages-, Mehrtages- und Saisonpässe',
     seoDescription: 'Skipässe für Bjorli Skisenter online kaufen – schneesichere Pisten und einfacher Liftzugang. Kinder von 0 bis 6 Jahren fahren kostenlos. Tages-, Mehrtages- und Saisonpässe.',
@@ -517,13 +514,12 @@ const NL: Record<SubPageSlug, SubPageContent> = {
     slug: 'heiskort', language: 'nl',
     title: 'Skipassen op Bjorli',
     intro: 'Skipassen voor Bjorli Skisenter – dagpassen, meerdaagse passen en seizoenpassen voor het hele gezin.',
-    body: 'Een skipas op Bjorli geeft je toegang tot sneeuwzekere pistes tussen Dombås en Åndalsnes. We raden aan om je skipas online te kopen voordat je komt – zo sta je niet in de rij en kun je direct naar de lift. Kinderen van 0 tot en met 6 jaar skiën gratis en hebben geen eigen Keycard nodig.',
+    body: 'Een skipas op Bjorli geeft je toegang tot sneeuwzekere pistes tussen Dombås en Åndalsnes. We raden aan om je skipas online te kopen voordat je komt – zo sta je niet in de rij en kun je direct naar de lift.',
     heroImageAlt: 'Liften en pistes op Bjorli',
     highlights: [
       { title: 'Dagpas', desc: 'Flexibel voor korte bezoeken en dagtrips.', icon: 'ticket' },
       { title: 'Meerdaagse pas', desc: 'Beste prijs per dag voor weekend en vakantie.', icon: 'sparkles' },
       { title: 'Seizoenpas', desc: 'Onbeperkt skiën het hele winterseizoen.', icon: 'snowflake' },
-      { title: 'Kinderen 0–6 jaar gratis', desc: 'Kinderen van 0 tot en met 6 jaar skiën gratis en hebben geen eigen Keycard nodig.', icon: 'users' },
     ],
     ctas: [
       { label: 'Koop skipas', href: 'https://bjorli.skiperformance.com/no/shopp#/no/buy?skugroup_id=4862', variant: 'primary', external: true },
@@ -532,7 +528,7 @@ const NL: Record<SubPageSlug, SubPageContent> = {
     faq: [
       { q: 'Waar koop ik een skipas?', a: 'Je koopt je skipas eenvoudig online voor aankomst of bij de kassa in het skigebied.' },
       { q: 'Skiën kinderen gratis?', a: 'Kinderen van 0 tot en met 6 jaar skiën gratis en hebben geen eigen Keycard nodig.' },
-      { q: 'Heeft iedereen een eigen skipas nodig?', a: 'Iedereen die de liften gebruikt heeft een geldige skipas nodig. Kinderen van 0 tot en met 6 jaar skiën gratis en hebben geen eigen Keycard nodig.' },
+      { q: 'Heeft iedereen een eigen skipas nodig?', a: 'Iedereen die de liften gebruikt heeft een geldige skipas nodig.' },
     ],
     seoTitle: 'Skipassen Bjorli – koop dag-, meerdaagse en seizoenpassen',
     seoDescription: 'Koop skipassen voor Bjorli Skisenter online – sneeuwzekere pistes en eenvoudige toegang tot de liften. Kinderen van 0 tot en met 6 jaar skiën gratis. Dag-, meerdaagse en seizoenpassen.',
@@ -668,13 +664,12 @@ const DA: Record<SubPageSlug, SubPageContent> = {
     slug: 'heiskort', language: 'da',
     title: 'Liftkort på Bjorli',
     intro: 'Liftkort til Bjorli Skisenter – dagskort, flerdagskort og sæsonkort til hele familien.',
-    body: 'Et liftkort på Bjorli giver dig adgang til snesikre pister mellem Dombås og Åndalsnes. Vi anbefaler at købe liftkortet online inden ankomst – så slipper du for kø i billetlugen og kan gå direkte til liften. Børn fra 0 til og med 6 år kører gratis og skal ikke have deres eget Keycard.',
+    body: 'Et liftkort på Bjorli giver dig adgang til snesikre pister mellem Dombås og Åndalsnes. Vi anbefaler at købe liftkortet online inden ankomst – så slipper du for kø i billetlugen og kan gå direkte til liften.',
     heroImageAlt: 'Lifte og pister på Bjorli',
     highlights: [
       { title: 'Dagskort', desc: 'Fleksibelt til korte besøg og dagsture.', icon: 'ticket' },
       { title: 'Flerdagskort', desc: 'Bedste pris per dag til weekend og ferie.', icon: 'sparkles' },
       { title: 'Sæsonkort', desc: 'Ubegrænset skiløb hele vintersæsonen.', icon: 'snowflake' },
-      { title: 'Børn 0–6 år gratis', desc: 'Børn fra 0 til og med 6 år kører gratis og skal ikke have deres eget Keycard.', icon: 'users' },
     ],
     ctas: [
       { label: 'Køb liftkort', href: 'https://bjorli.skiperformance.com/no/shopp#/no/buy?skugroup_id=4862', variant: 'primary', external: true },
@@ -683,7 +678,7 @@ const DA: Record<SubPageSlug, SubPageContent> = {
     faq: [
       { q: 'Hvor køber jeg liftkort?', a: 'Liftkort købes nemt online inden ankomst eller i billetlugen i skisportsstedet.' },
       { q: 'Kører børn gratis?', a: 'Børn fra 0 til og med 6 år kører gratis og skal ikke have deres eget Keycard.' },
-      { q: 'Skal alle have eget liftkort?', a: 'Alle der skal bruge lifterne, skal have et gyldigt liftkort. Børn fra 0 til og med 6 år kører gratis og skal ikke have deres eget Keycard.' },
+      { q: 'Skal alle have eget liftkort?', a: 'Alle der skal bruge lifterne, skal have et gyldigt liftkort.' },
     ],
     seoTitle: 'Liftkort Bjorli – køb dagskort, flerdagskort og sæsonkort',
     seoDescription: 'Køb liftkort til Bjorli Skisenter online – snesikre pister og nem adgang til lifterne. Børn fra 0 til og med 6 år kører gratis. Dagskort, flerdagskort og sæsonkort.',
@@ -819,13 +814,12 @@ const SV: Record<SubPageSlug, SubPageContent> = {
     slug: 'heiskort', language: 'sv',
     title: 'Liftkort på Bjorli',
     intro: 'Liftkort till Bjorli Skisenter – dagskort, flerdagarskort och säsongskort för hela familjen.',
-    body: 'Ett liftkort på Bjorli ger dig tillgång till snösäkra backar mellan Dombås och Åndalsnes. Vi rekommenderar att köpa liftkortet online innan du kommer – då slipper du köa i biljettluckan och kan gå direkt till liften. Barn 0–6 år åker gratis och behöver inget eget Keycard.',
+    body: 'Ett liftkort på Bjorli ger dig tillgång till snösäkra backar mellan Dombås och Åndalsnes. Vi rekommenderar att köpa liftkortet online innan du kommer – då slipper du köa i biljettluckan och kan gå direkt till liften.',
     heroImageAlt: 'Liftar och backar på Bjorli',
     highlights: [
       { title: 'Dagskort', desc: 'Flexibelt för korta besök och dagsturer.', icon: 'ticket' },
       { title: 'Flerdagarskort', desc: 'Bästa pris per dag för helg och semester.', icon: 'sparkles' },
       { title: 'Säsongskort', desc: 'Obegränsad åkning hela vintersäsongen.', icon: 'snowflake' },
-      { title: 'Barn 0–6 år gratis', desc: 'Barn 0–6 år åker gratis och behöver inget eget Keycard.', icon: 'users' },
     ],
     ctas: [
       { label: 'Köp liftkort', href: 'https://bjorli.skiperformance.com/no/shopp#/no/buy?skugroup_id=4862', variant: 'primary', external: true },
@@ -834,7 +828,7 @@ const SV: Record<SubPageSlug, SubPageContent> = {
     faq: [
       { q: 'Var köper jag liftkort?', a: 'Liftkortet köps enkelt online före ankomst eller i biljettluckan på skidanläggningen.' },
       { q: 'Åker barn gratis?', a: 'Barn 0–6 år åker gratis och behöver inget eget Keycard.' },
-      { q: 'Behöver alla ett eget liftkort?', a: 'Alla som ska använda liftarna behöver ett giltigt liftkort. Barn 0–6 år åker gratis och behöver inget eget Keycard.' },
+      { q: 'Behöver alla ett eget liftkort?', a: 'Alla som ska använda liftarna behöver ett giltigt liftkort.' },
     ],
     seoTitle: 'Liftkort Bjorli – köp dagskort, flerdagarskort och säsongskort',
     seoDescription: 'Köp liftkort till Bjorli Skisenter online – snösäkra backar och enkel åtkomst till liftarna. Barn 0–6 år åker gratis. Dagskort, flerdagarskort och säsongskort.',

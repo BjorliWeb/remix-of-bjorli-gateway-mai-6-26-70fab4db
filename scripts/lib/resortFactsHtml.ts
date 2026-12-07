@@ -17,7 +17,7 @@ export function nordicPageHtml(locale: Locale) {
   const c = FACTS_COPY[locale];
   const t = LANGRENN_COPY[locale];
   return `<h1>${esc(t.heroTitle)}</h1><p>${esc(t.heroSubtitle)}</p>
-    <section class="py-12"><p>${esc(t.intro)}</p><p>${esc(c.nordicBody)}</p></section>
+    <section class="py-12"><p>${esc(c.nordicBody)}</p></section>
     <section aria-labelledby="loypestatus-heading"><h2 id="loypestatus-heading">${esc(t.loypestatusTitle)}</h2><p>${esc(t.loypestatusBody)}</p>${renderToStaticMarkup(createElement(SkiappenMap, { locale }))}</section>
     <section class="py-12" aria-labelledby="lysloype-heading"><h2 id="lysloype-heading">${esc(t.lysloypeTitle)}</h2><p>${esc(t.lysloypeBody1)}</p><p>${esc(t.lysloypeBody2)}</p></section>
     <section aria-labelledby="praktisk-heading"><h2 id="praktisk-heading">${esc(t.praktiskTitle)}</h2>
