@@ -84,6 +84,11 @@ describe('redirect definitions', () => {
     expect(redirectMap.get('/nb/mountain-information/')).toBe('301 /vaer-og-webkamera/');
     expect(REDIRECTS).not.toMatch(/^\/nb\/\*/m);
   });
+  it('maps the old Visit Norway lift-pass link /nb/heiskort to /heiskort/', () => {
+    expect(redirectMap.get('/nb/heiskort')).toBe('301 /heiskort/');
+    expect(redirectMap.get('/nb/heiskort/')).toBe('301 /heiskort/');
+    expect(REDIRECTS).not.toMatch(/^\/nb\/\*/m);
+  });
   it('has no global SPA fallback rule', () => {
     expect(REDIRECTS).not.toMatch(/^\/\*\s+\/index\.html\s+200/m);
   });

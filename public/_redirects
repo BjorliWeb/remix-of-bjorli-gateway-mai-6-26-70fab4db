@@ -97,6 +97,12 @@
 /nb/mountain-information   /vaer-og-webkamera/   301
 /nb/mountain-information/  /vaer-og-webkamera/   301
 
+# Visit Norway listing 222155 ("Bestill") still links to the old lift-pass URL.
+# Exact paths only — no /nb/* rule. www is sent to bjorli.no by the zone
+# Redirect Rule (docs/SEO_ROUTING.md) before this rule runs.
+/nb/heiskort    /heiskort/   301
+/nb/heiskort/   /heiskort/   301
+
 # Legacy WordPress system URLs (no equivalent in the new app).
 # Audited from Ahrefs/GSC legacy coverage:
 #  - /salgsbetingelser/ is a real public page again (see src/pages/
