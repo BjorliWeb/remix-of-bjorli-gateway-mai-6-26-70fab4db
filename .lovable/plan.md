@@ -1,65 +1,63 @@
-# Fase 1 – Målrettet sikkerhetsutbedring (to funn)
+# Webkamera 7 – høyre linse på toppstasjonen (forhåndsvisning, ingen aktivering)
 
-Kun lesing er gjort. Ingen kode, database, deploy eller publisering er endret.
+## Slik fungerer kamera 6 i dag (bekreftet)
 
-## Funn 1: Rollesjekk kan brukes til å undersøke andre (prioritet 1)
+Kildekode:
+- `webcam6-refresh` henter bildelisten til webcam.io P4dKmP (siste 3 timer), tar **bare det nyeste bildet**, sjekker kilde-URL og innholdshash, og kjører en fast linsegjenkjenning (`lensFilter.ts`) med referansemaler for både venstre og høyre linse.
+- Bare godkjente venstrebilder lagres i den private lagringen `webcam6`. Nåværende og forrige bilde beholdes.
+- Tidspunkt: «captured» bare når nøkkelen (UTC) stemmer med webcam.io sin norske lokaltid, ellers «fetched».
+- `webcam6-image` leverer metadata (cache 60 s) og bildet via hash-versjonert adresse (cache 1 år). Siden spør hvert 5. minutt.
 
-**Verifisert rotårsak (live database, kun lesing):** `public.has_role(_user_id, _role)` er SECURITY DEFINER og kan kjøres av `authenticated` og `service_role` (ikke `anon`). Funksjonen sjekker ikke hvem som spør, så en innlogget bruker kan sende inn en annens ID og få svar ja/nei.
+Bekreftet i produksjon nå:
+- Tidsjobben `webcam6-refresh-every-5-min` kjører hvert 5. minutt og er aktiv. Backend svarer normalt.
+- Siste sjekk 16:30 UTC, siste publiserte venstrebilde 14:55 UTC med verifisert opptakstid.
+- Totalt 21 609 sjekker, 1 458 godkjent, 2 183 avvist, **5 668 feil (~26 %)**. Feilårsaken er ikke kartlagt ennå.
+- `latest.jpg` returnerer i dag en videresending (302) til webcam.io, ikke et bilde direkte. Hva den ender i er ikke testet ennå.
 
-**Kartlagte avhengigheter:**
-- 25 kall i 19 tilgangsregler (alerts, contact_messages, event_submissions, operational_status, seo_meta, services, user_roles og 3 regler for eventbilder i lagring). **Alle sender `auth.uid()`**, altså egen bruker.
-- `issue_editor_email_code_for_delivery` (MFA-e-postkode) sender en vilkårlig bruker-ID, men kan bare kjøres av serveren (`service_role`), ikke av innloggede brukere.
-- Appen og serverfunksjonene (`AdminLogin`, `AdminMfa`, `AdminEventSubmissions`, `trigger-site-rebuild`, `ai-event-assist`) leser `user_roles` direkte, ikke via `has_role`. Ingen RPC-kall til `has_role` finnes i koden.
-- Rolleadministrasjon skjer via tilgangsreglene på `user_roles` (som bruker `auth.uid()`).
+Viktig begrensning: Jobben ser bare på det nyeste bildet per sjekk. Kommer det to opplastinger mellom to sjekker, hoppes den ene over. For nr. 7 kan det bety at høyrebilder går tapt.
 
-**Anbefalt løsning (minst mulig endring):** Samme signatur, samme rettigheter, samme oppslag – men svaret blir `false` hvis en innlogget bruker spør om noen andre enn seg selv. Server/intern bruk (uten innlogget bruker eller som `service_role`) fungerer som før.
+## Plan
 
-```sql
-CREATE OR REPLACE FUNCTION public.has_role(_user_id uuid, _role app_role)
-RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO 'public'
-AS $$
-  SELECT EXISTS (
-    SELECT 1 FROM public.user_roles
-    WHERE user_id = _user_id AND role = _role
-  )
-  AND (
-    _user_id = auth.uid()
-    OR coalesce(auth.jwt() ->> 'role', '') = 'service_role'
-    OR auth.jwt() IS NULL          -- interne databasejobber uten innlogging
-  );
-$$;
-```
-Rollback: gjenopprett dagens funksjonstekst uendret (`..._down.sql`).
+1. **Kartlegg kilden (bare lesing)**
+   - Følg `latest.jpg` til slutt: bildetype, oppløsning, cache-headere, og om den bare gjenspeiler nyeste bilde.
+   - Les bildelisten flere ganger med 5 minutters mellomrom og logg nøkler, tidspunkt og hvilken linse filteret tror det er. Dokumenter om høyrebilder dukker opp og om de forsvinner mellom sjekker.
+   - Se etter linseinformasjon i kilden (felt, filnavn). Finnes ingen, brukes motivgjenkjenning.
+   - Kartlegg feilene i de 5 668 sjekkene (rapporteres, endres ikke).
 
-**Sikkerhetsgevinst:** Ordinære brukere kan ikke lenger kartlegge hvem som er administrator/redaktør. Ingen ny funksjon introduseres, så ingen ny svakhet av samme type.
-**Risiko:** Lav – alle eksisterende kall bruker egen ID. Ingen rekursjon (funksjonen leser fortsatt `user_roles` som eier). Ingen roller endres; administratorer kan ikke stenges ute.
-**Ytelse/kostnad:** Uendret (to billige sjekker i samme spørring).
+2. **Felles henting, to uavhengige utfall**
+   - Én henting per sjekk for begge kort, ingen ekstra jobb.
+   - Behandle **alle nye bilder siden sist sjekket nøkkel**, ikke bare det nyeste. Det løser tapte høyrebilder. Venstrebildene behandles likt som i dag.
+   - Hvert bilde klassifiseres én gang. Kravet for høyre er positiv identifikasjon: høy høyre-skår, tydelig margin mot venstre, ingen tak oppe til venstre og nok lys. «Ikke venstre» betyr ikke «høyre».
+   - Usikre bilder, kildefeil og duplikater (URL eller hash) endrer verken bilde eller tidspunkt.
 
-## Funn 2: Bildelenker virker etter avpublisering (prioritet 2)
+3. **Egen lagring og egen visning for nr. 7**
+   - Egen tilstandsrad og egen mappe for nr. 7, med egen hash, egen cacheversjon og eget tidspunkt. Bildet og metadataene publiseres samtidig.
+   - Les-funksjonen får en parameter for kamera 7. Kamera 6 sin adresse og oppførsel endres ikke.
 
-**Verifisert rotårsak:** `list-approved-events` lager signerte lenker med 3 600 s levetid. Avpublisering stopper nye lenker umiddelbart (kun `approved` hentes), men allerede utdelte lenker virker til de utløper.
+4. **Kort på siden**
+   - «Webkamera 7 Stolheis toppstasjon» rett etter nr. 6, med samme kort, størrelse, bildeformat og samme stor visning. Ingen ny forstørrelse.
+   - Linsen står i tittel/alternativtekst (venstre/høyre) på alle seks språk.
+   - «Bildet er fra …» bare med verifisert opptakstid, ellers «Hentet …», i norsk tid med dato ved behov. Ingen «LIVE» og ingen aldersvarsel på nr. 7.
+   - Før første godkjente høyrebilde: «Venter på bilde fra høyre linse». Aldri bildet fra nr. 6 som reserve.
+   - Kamera 1–5, nr. 6 og værvarselet beholdes. Avvik på nr. 6 rapporteres, men endres ikke.
 
-**Kartlagt bruk:**
-- Statisk HTML/prerender og sitemap: signerte lenker skrives **aldri** til HTML (`export-cms-content` fjerner dem). Ingen risiko for utløpte lenker i statiske sider.
-- Arrangementsliste/-detalj: hentes live i nettleseren. Feeden bufres 60 s i funksjonen, `s-maxage=60` i CDN og `max-age=30` i nettleser → en lenke kan være opptil ~2,5 min gammel når den vises.
-- Service worker: rører ikke backend/lagring.
-- Redaktørvisning: egne lenker (60 min) for innloggede redaktører – utenfor funnet, foreslås uendret.
+5. **Isolert testing, ingenting aktiveres**
+   - Den nye logikken skrives som rene funksjoner og testes lokalt med lagrede bilder. Den skriver ikke til kamera 6 sin lagring.
+   - Testbildene holdes atskilt fra referansebildene. Dekker dagslys, mørke, tåke og snøvær der det finnes bilder. Manglende dekning rapporteres.
+   - Tester: nr. 6 er fortsatt venstre, nr. 7 er høyre, sekvensen venstre → høyre → venstre oppdaterer bare riktig kort, duplikater, kildefeil, usikre bilder, venteteksten, separat cache, og kortet på mobil og desktop.
+   - Tidsjobben, produksjonsfunksjonen og databasen endres ikke. Den nye funksjonskoden og databaseendringen legges som forslag under `docs/` og deployes ikke.
+   - Kortet for nr. 7 vises bare i forhåndsvisningen, bak et av/på-flagg som står av utenfor forhåndsvisningen.
 
-**Anbefalt løsning:** Reduser levetiden fra 3 600 til **600 s** (én linje). 300 s gir for liten margin for bilder lenger ned på siden (lazy loading) når siden har stått åpen litt. Ingen ny proxy eller lagringsarkitektur.
+## Leveranse
+- Forhåndsvisningslenke med kortet for nr. 7 (med testbilde eller ventetekst, siden backend ikke er aktivert).
+- Ett verifisert bilde fra hver linse, med kilde og tidsinformasjon.
+- Hva som er gjenbrukt fra nr. 6, testresultater, feilaktige godkjenninger og avvisninger, begrensninger.
+- Kostnad: ingen ny jobb og ingen ny tjeneste. Litt mer lagring (2 bilder) og litt mer analyse når flere bilder behandles per sjekk.
+- Nøyaktige steg som gjenstår for aktivering: databaseendring, deploy av to funksjoner, slå på flagget, publisere.
 
-**Sikkerhetsgevinst:** Maks gjenværende eksponering etter avpublisering går fra ~62 min til ~12 min (600 s + inntil ~2,5 min buffer).
-**Gjenværende begrensning:** Allerede utdelte lenker kan ikke trekkes tilbake uten flytting/sletting av filen. Bilder allerede lastet i en besøkendes nettleser kan ligge i nettleserens buffer.
-**Risiko:** Lav. En besøkende som lar siden stå åpen >10 min og så ruller til et ikke-lastet bilde kan se reservebildet; ny sidevisning henter ferske lenker.
-**Ytelse/kostnad:** Uendret. Lenker lages bare ved bufferbom (maks én gang per minutt per språk/visning) – levetiden påvirker ikke antall kall, databasespørringer eller CDN-buffer.
-Rollback: sett tallet tilbake til 3 600 og redeploy funksjonen.
-
-## Testplan (fase 2)
-- Isolert lokal PostgreSQL (eksisterende harness `scripts/security/`): bruker A spør om bruker B → false; egen rolle → riktig; admin/moderator-regler på alle 19 policyer virker; service-kall til MFA-koden virker; rollback gjenoppretter dagens oppførsel.
-- Eksisterende Vitest-suite (admin-innlogging, MFA, innsendinger, arrangementer, seks språk, prerender/sitemap) + produksjonsbygg.
-- Mock-test av feeden: lenker lages med 600 s; avpublisert arrangement utelates.
-- Ny sikkerhetsskanning etter godkjent produksjonssetting.
-
-## Leveranse i fase 2
-- `docs/security/pending/20261124_has_role_self_only_up.sql` / `_down.sql`, testet lokalt, deretter identisk SQL via migrasjon **kun etter din eksplisitte godkjenning av produksjonsendring**.
-- Én linje i `supabase/functions/list-approved-events/index.ts`; deploy av funksjonen først etter godkjenning.
-- Ingen endring av roller, design, innhold eller andre policyer.
+## Tekniske detaljer
+- Ny tabell `webcam7_state` (eller en `lens`-kolonne). Velges etter kartleggingen, foreslås som SQL under `docs/security/pending`-mønsteret og testes i den lokale PostgreSQL-oppsettet.
+- `lensFilter.ts` får `classifyRight()` med egne terskler som stilles inn på merkede arkivbilder. `classify()` for venstre endres ikke.
+- `webcam6-refresh` refaktoreres til «behandle alle nye nøkler, eldste først», med `last_seen_key` per linse. Forslaget ligger i en patch og deployes ikke.
+- `webcam6-image?cam=7` leser bare tilstanden til nr. 7. Uten parameter er alt som før.
+- Frontend: `Webcam6Image` gjøres generisk med kamera-prop, slik at nr. 6 rendres helt likt. Oversettelser legges i eksisterende i18n.
