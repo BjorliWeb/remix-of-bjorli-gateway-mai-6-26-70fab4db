@@ -30,6 +30,7 @@ export type Database = {
           starts_at: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           cta_href?: string | null
@@ -71,6 +72,7 @@ export type Database = {
           name: string
           phone: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -100,6 +102,7 @@ export type Database = {
           session_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           code_hmac: string
@@ -132,6 +135,7 @@ export type Database = {
           user_id: string
           verified_at: string
         }
+        ComputedFields: never
         Insert: {
           expires_at: string
           id?: string
@@ -157,6 +161,7 @@ export type Database = {
           roles_changed_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           roles_changed_at?: string
           user_id: string
@@ -196,7 +201,6 @@ export type Database = {
           maps_url: string | null
           organizer: string
           phone: string | null
-          registration_url: string | null
           reviewed_at: string | null
           reviewed_by: string | null
           show_email_public: boolean
@@ -204,12 +208,12 @@ export type Database = {
           status: Database["public"]["Enums"]["event_submission_status"]
           summary: string | null
           time_text: string | null
-          ticket_url: string | null
           title: string
           updated_at: string
           upload_token: string
           website: string | null
         }
+        ComputedFields: never
         Insert: {
           ai_polished_description?: string | null
           ai_polished_summary?: string | null
@@ -238,7 +242,6 @@ export type Database = {
           maps_url?: string | null
           organizer: string
           phone?: string | null
-          registration_url?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
           show_email_public?: boolean
@@ -246,7 +249,6 @@ export type Database = {
           status?: Database["public"]["Enums"]["event_submission_status"]
           summary?: string | null
           time_text?: string | null
-          ticket_url?: string | null
           title: string
           updated_at?: string
           upload_token?: string
@@ -280,7 +282,6 @@ export type Database = {
           maps_url?: string | null
           organizer?: string
           phone?: string | null
-          registration_url?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
           show_email_public?: boolean
@@ -288,7 +289,6 @@ export type Database = {
           status?: Database["public"]["Enums"]["event_submission_status"]
           summary?: string | null
           time_text?: string | null
-          ticket_url?: string | null
           title?: string
           updated_at?: string
           upload_token?: string
@@ -309,6 +309,7 @@ export type Database = {
           updated_at: string
           value: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           icon?: string
@@ -345,6 +346,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           description?: string | null
           id?: string
@@ -375,6 +377,7 @@ export type Database = {
           slug: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -406,6 +409,7 @@ export type Database = {
           requested_at: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           failed_attempts?: number
           id?: boolean
@@ -440,6 +444,7 @@ export type Database = {
           ua_digest: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           expires_at: string
@@ -470,6 +475,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -488,6 +494,7 @@ export type Database = {
           id: boolean
           token: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: boolean
@@ -511,6 +518,7 @@ export type Database = {
           payload: Json | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           error_count?: number
           expires_at?: string | null
@@ -556,6 +564,7 @@ export type Database = {
           time_source: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           approvals_total?: number
           captured_at?: string | null
@@ -607,12 +616,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      editor_mfa_pepper: { Args: never; Returns: string }
+      editor_mfa_pepper: { Args: Record<PropertyKey, never>; Returns: string }
       event_submission_path_declared: {
         Args: { _path: string }
         Returns: boolean
       }
-      has_current_editor_mfa: { Args: never; Returns: boolean }
+      has_current_editor_mfa: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
