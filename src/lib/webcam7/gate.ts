@@ -1,6 +1,6 @@
-// Webcam 7 is visible only in Lovable previews and local dev until the owner
-// approves activation. bjorli.no (Cloudflare Pages) never matches these hosts.
-export const WEBCAM7_ENABLED_IN_PRODUCTION = false;
+// Owner approved activation 2026-12-10: the webcam 7 card is visible on the
+// public site. isWebcam7PreviewHost remains for preview-only conveniences.
+export const WEBCAM7_ENABLED_IN_PRODUCTION = true;
 
 const PREVIEW_LABEL = /^(?:id-preview|preview)(?:-[a-z0-9]+)?--.+$/;
 const PREVIEW_SUFFIXES = ['.lovable.app', '.gpt-eng.com', '.gptengineer.run'];

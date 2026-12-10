@@ -129,12 +129,13 @@ describe('webcam 7 state', () => {
 
 import { isWebcam7PreviewHost, webcam7Visible, formatWebcam7Time, WEBCAM7_ENABLED_IN_PRODUCTION } from './gate';
 describe('webcam 7 visibility and time label', () => {
-  it('is off on the public site and on in previews', () => {
-    expect(WEBCAM7_ENABLED_IN_PRODUCTION).toBe(false);
-    for (const h of ['bjorli.no', 'www.bjorli.no', 'bjorli-snow-escape.lovable.app', 'abc.pages.dev', 'id-preview--x.evil.com'])
-      expect(webcam7Visible(h)).toBe(false);
+  it('is on on the public site after owner activation, and in previews', () => {
+    expect(WEBCAM7_ENABLED_IN_PRODUCTION).toBe(true);
+    for (const h of ['bjorli.no', 'www.bjorli.no', 'bjorli-snow-escape.lovable.app', 'abc.pages.dev'])
+      expect(webcam7Visible(h)).toBe(true);
     for (const h of ['id-preview--d741a75f-6c60-4d49-8c6e-bb89cb31ede0.lovable.app', 'localhost'])
       expect(isWebcam7PreviewHost(h)).toBe(true);
+    expect(isWebcam7PreviewHost('id-preview--x.evil.com')).toBe(false);
   });
   const L = { captured: 'Bildet er fra kl.', fetched: 'Hentet kl.' };
   it('uses "Bildet er fra" only for verified capture time, in Oslo time', () => {
