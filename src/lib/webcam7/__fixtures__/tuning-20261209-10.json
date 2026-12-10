@@ -1,0 +1,662 @@
+[
+{
+"key": "20261209-165018-e556c6",
+"scoreLeft": -0.138,
+"scoreRight": -0.0736,
+"roofRatio": 0.9751,
+"meanLuma": 42.89,
+"poleX": 0.0737,
+"poleContrast": 0.07,
+"label": "unknown_dark"
+},
+{
+"key": "20261209-170018-0f760a",
+"scoreLeft": -0.1035,
+"scoreRight": -0.0151,
+"roofRatio": 1.0263,
+"meanLuma": 53.34,
+"poleX": 0.0638,
+"poleContrast": 0.0303,
+"label": "unknown_dark"
+},
+{
+"key": "20261209-171018-3ea1d1",
+"scoreLeft": 0.0135,
+"scoreRight": 0.0283,
+"roofRatio": 1.0273,
+"meanLuma": 54.08,
+"poleX": 0.0725,
+"poleContrast": 0.0283,
+"label": "unknown_dark"
+},
+{
+"key": "20261209-172019-80e700",
+"scoreLeft": -0.1331,
+"scoreRight": -0.068,
+"roofRatio": 0.8683,
+"meanLuma": 67.05,
+"poleX": 0.0762,
+"poleContrast": 0.0401,
+"label": "unknown_dark"
+},
+{
+"key": "20261209-173022-157243",
+"scoreLeft": 0.2347,
+"scoreRight": 0.1995,
+"roofRatio": 0.8104,
+"meanLuma": 72.71,
+"poleX": 0.0762,
+"poleContrast": 0.1354,
+"label": "unknown_dark"
+},
+{
+"key": "20261209-174019-378517",
+"scoreLeft": 0.1986,
+"scoreRight": 0.163,
+"roofRatio": 0.5749,
+"meanLuma": 83.8,
+"poleX": 0.015,
+"poleContrast": 0.0607,
+"label": "unknown_dark"
+},
+{
+"key": "20261209-175020-bdd807",
+"scoreLeft": -0.117,
+"scoreRight": 0.1514,
+"roofRatio": 0.8856,
+"meanLuma": 47.25,
+"poleX": 0.0563,
+"poleContrast": 0.0319,
+"label": "unknown_dark"
+},
+{
+"key": "20261209-180021-ea5a1d",
+"scoreLeft": 0.0239,
+"scoreRight": -0.0731,
+"roofRatio": 0.8002,
+"meanLuma": 58.03,
+"poleX": 0.0063,
+"poleContrast": 0.1157,
+"label": "unknown_dark"
+},
+{
+"key": "20261209-181020-f14470",
+"scoreLeft": 0.2621,
+"scoreRight": 0.2598,
+"roofRatio": 0.8833,
+"meanLuma": 74.53,
+"poleX": 0.0163,
+"poleContrast": 0.0858,
+"label": "unknown_dark"
+},
+{
+"key": "20261209-182021-3f30f0",
+"scoreLeft": 0.1888,
+"scoreRight": 0.186,
+"roofRatio": 0.3375,
+"meanLuma": 52.16,
+"poleX": 0.0762,
+"poleContrast": 0.145,
+"label": "unknown_dark"
+},
+{
+"key": "20261209-183021-f2d530",
+"scoreLeft": 0.3018,
+"scoreRight": 0.2176,
+"roofRatio": 1.0556,
+"meanLuma": 78.11,
+"poleX": 0.0762,
+"poleContrast": 0.0646,
+"label": "unknown_dark"
+},
+{
+"key": "20261209-184020-b6b05c",
+"scoreLeft": -0.1783,
+"scoreRight": 0.0271,
+"roofRatio": 0.8574,
+"meanLuma": 68.61,
+"poleX": 0.0225,
+"poleContrast": 0.0765,
+"label": "unknown_dark"
+},
+{
+"key": "20261209-185021-eb8348",
+"scoreLeft": 0.1242,
+"scoreRight": 0.1536,
+"roofRatio": 0.442,
+"meanLuma": 55.25,
+"poleX": 0.0762,
+"poleContrast": 0.0362,
+"label": "unknown_dark"
+},
+{
+"key": "20261210-080004-0cb6ab",
+"scoreLeft": 0.7045,
+"scoreRight": 0.1724,
+"roofRatio": 0.158,
+"meanLuma": 110.03,
+"poleX": 0.0788,
+"poleContrast": 0.2495,
+"label": "left"
+},
+{
+"key": "20261210-081004-7ada5a",
+"scoreLeft": 0.7233,
+"scoreRight": 0.1498,
+"roofRatio": 0.1565,
+"meanLuma": 110.3,
+"poleX": 0.0788,
+"poleContrast": 0.2785,
+"label": "left"
+},
+{
+"key": "20261210-082005-a0d59d",
+"scoreLeft": 0.7211,
+"scoreRight": 0.1804,
+"roofRatio": 0.1649,
+"meanLuma": 110.54,
+"poleX": 0.0788,
+"poleContrast": 0.2349,
+"label": "left"
+},
+{
+"key": "20261210-083005-8ca435",
+"scoreLeft": 0.0731,
+"scoreRight": 0.239,
+"roofRatio": 1.0875,
+"meanLuma": 118.02,
+"poleX": 0.01,
+"poleContrast": 0.0582,
+"label": "right"
+},
+{
+"key": "20261210-084004-ead062",
+"scoreLeft": 0.0452,
+"scoreRight": 0.2253,
+"roofRatio": 1.0612,
+"meanLuma": 121.28,
+"poleX": 0.01,
+"poleContrast": 0.0698,
+"label": "right"
+},
+{
+"key": "20261210-085005-ddd333",
+"scoreLeft": 0.6635,
+"scoreRight": 0.2417,
+"roofRatio": 0.2216,
+"meanLuma": 100.2,
+"poleX": 0.0788,
+"poleContrast": 0.2641,
+"label": "left"
+},
+{
+"key": "20261210-090005-ae3f06",
+"scoreLeft": 0.6545,
+"scoreRight": 0.1395,
+"roofRatio": 0.1953,
+"meanLuma": 112.71,
+"poleX": 0.0788,
+"poleContrast": 0.2519,
+"label": "left"
+},
+{
+"key": "20261210-091005-83c086",
+"scoreLeft": 0.6973,
+"scoreRight": 0.1441,
+"roofRatio": 0.1824,
+"meanLuma": 112.29,
+"poleX": 0.0788,
+"poleContrast": 0.2637,
+"label": "left"
+},
+{
+"key": "20261210-092007-8aa9d9",
+"scoreLeft": 0.0132,
+"scoreRight": 0.2354,
+"roofRatio": 1.0303,
+"meanLuma": 120.57,
+"poleX": 0.0788,
+"poleContrast": 0.0133,
+"label": "right"
+},
+{
+"key": "20261210-093006-d7666e",
+"scoreLeft": -0.0122,
+"scoreRight": 0.2356,
+"roofRatio": 0.9858,
+"meanLuma": 114.54,
+"poleX": 0.01,
+"poleContrast": 0.0203,
+"label": "right"
+},
+{
+"key": "20261210-094007-06745f",
+"scoreLeft": 0.6083,
+"scoreRight": 0.1077,
+"roofRatio": 0.1947,
+"meanLuma": 111.17,
+"poleX": 0.0788,
+"poleContrast": 0.239,
+"label": "left"
+},
+{
+"key": "20261210-095007-c53f5a",
+"scoreLeft": 0.094,
+"scoreRight": 0.1895,
+"roofRatio": 1.1187,
+"meanLuma": 120.35,
+"poleX": 0.01,
+"poleContrast": 0.0563,
+"label": "right"
+},
+{
+"key": "20261210-100006-a48551",
+"scoreLeft": 0.089,
+"scoreRight": 0.3063,
+"roofRatio": 0.9681,
+"meanLuma": 124.12,
+"poleX": 0.01,
+"poleContrast": 0.0344,
+"label": "right"
+},
+{
+"key": "20261210-101007-203082",
+"scoreLeft": 0.154,
+"scoreRight": 0.5029,
+"roofRatio": 0.8439,
+"meanLuma": 127.73,
+"poleX": 0.01,
+"poleContrast": 0.062,
+"label": "right"
+},
+{
+"key": "20261210-102008-02c9fc",
+"scoreLeft": 0.6315,
+"scoreRight": 0.1255,
+"roofRatio": 0.1904,
+"meanLuma": 106.44,
+"poleX": 0.0788,
+"poleContrast": 0.2033,
+"label": "left"
+},
+{
+"key": "20261210-103007-dbf890",
+"scoreLeft": 0.0199,
+"scoreRight": 0.3504,
+"roofRatio": 1.2078,
+"meanLuma": 114.2,
+"poleX": 0.01,
+"poleContrast": 0.0644,
+"label": "right"
+},
+{
+"key": "20261210-104008-01b47d",
+"scoreLeft": 0.582,
+"scoreRight": 0.0877,
+"roofRatio": 0.2077,
+"meanLuma": 112.44,
+"poleX": 0.0788,
+"poleContrast": 0.2548,
+"label": "left"
+},
+{
+"key": "20261210-105008-fab791",
+"scoreLeft": 0.6169,
+"scoreRight": 0.1607,
+"roofRatio": 0.1857,
+"meanLuma": 109.99,
+"poleX": 0.0788,
+"poleContrast": 0.2849,
+"label": "left"
+},
+{
+"key": "20261210-110008-d5549d",
+"scoreLeft": -0.0586,
+"scoreRight": 0.2255,
+"roofRatio": 1.2754,
+"meanLuma": 97.4,
+"poleX": 0.0788,
+"poleContrast": 0.0302,
+"label": "right"
+},
+{
+"key": "20261210-111009-33e1d8",
+"scoreLeft": -0.0009,
+"scoreRight": 0.2917,
+"roofRatio": 1.0521,
+"meanLuma": 81.93,
+"poleX": 0.0788,
+"poleContrast": 0.0415,
+"label": "right"
+},
+{
+"key": "20261210-112011-debc03",
+"scoreLeft": 0.7547,
+"scoreRight": 0.1873,
+"roofRatio": 0.1265,
+"meanLuma": 104.34,
+"poleX": 0.0788,
+"poleContrast": 0.2735,
+"label": "left"
+},
+{
+"key": "20261210-113010-116490",
+"scoreLeft": 0.4444,
+"scoreRight": 0.0614,
+"roofRatio": 0.3096,
+"meanLuma": 100.24,
+"poleX": 0.0788,
+"poleContrast": 0.2568,
+"label": "left"
+},
+{
+"key": "20261210-114009-2ec6d6",
+"scoreLeft": 0.4606,
+"scoreRight": 0.0797,
+"roofRatio": 0.2901,
+"meanLuma": 109.09,
+"poleX": 0.0788,
+"poleContrast": 0.2255,
+"label": "left"
+},
+{
+"key": "20261210-115010-f77668",
+"scoreLeft": -0.107,
+"scoreRight": 0.1097,
+"roofRatio": 0.9738,
+"meanLuma": 127.78,
+"poleX": 0.005,
+"poleContrast": 0.0231,
+"label": "right"
+},
+{
+"key": "20261210-120011-408348",
+"scoreLeft": 0.4716,
+"scoreRight": 0.0885,
+"roofRatio": 0.3505,
+"meanLuma": 101.22,
+"poleX": 0.0563,
+"poleContrast": 0.2078,
+"label": "left"
+},
+{
+"key": "20261210-121011-074642",
+"scoreLeft": -0.1387,
+"scoreRight": 0.0416,
+"roofRatio": 0.9817,
+"meanLuma": 119.5,
+"poleX": 0.0112,
+"poleContrast": 0.0182,
+"label": "right"
+},
+{
+"key": "20261210-122011-162df8",
+"scoreLeft": 0.4404,
+"scoreRight": 0.0866,
+"roofRatio": 0.3342,
+"meanLuma": 102.3,
+"poleX": 0.0788,
+"poleContrast": 0.195,
+"label": "left"
+},
+{
+"key": "20261210-123011-8f4d49",
+"scoreLeft": 0.4442,
+"scoreRight": 0.0772,
+"roofRatio": 0.353,
+"meanLuma": 101.01,
+"poleX": 0.0563,
+"poleContrast": 0.2259,
+"label": "left"
+},
+{
+"key": "20261210-124011-6ef4e8",
+"scoreLeft": 0.414,
+"scoreRight": 0.0823,
+"roofRatio": 0.3893,
+"meanLuma": 103.65,
+"poleX": 0.055,
+"poleContrast": 0.2068,
+"label": "left"
+},
+{
+"key": "20261210-125011-a1e332",
+"scoreLeft": -0.1045,
+"scoreRight": 0.0489,
+"roofRatio": 0.9836,
+"meanLuma": 116.7,
+"poleX": 0.01,
+"poleContrast": 0.0163,
+"label": "right"
+},
+{
+"key": "20261210-130012-3d2461",
+"scoreLeft": 0.4356,
+"scoreRight": 0.0761,
+"roofRatio": 0.3664,
+"meanLuma": 101.8,
+"poleX": 0.0563,
+"poleContrast": 0.2034,
+"label": "left"
+},
+{
+"key": "20261210-131013-c051c3",
+"scoreLeft": 0.4688,
+"scoreRight": 0.0845,
+"roofRatio": 0.3715,
+"meanLuma": 101.91,
+"poleX": 0.0563,
+"poleContrast": 0.2174,
+"label": "left"
+},
+{
+"key": "20261210-132013-fec483",
+"scoreLeft": 0.4848,
+"scoreRight": 0.0918,
+"roofRatio": 0.3513,
+"meanLuma": 103.05,
+"poleX": 0.0788,
+"poleContrast": 0.1894,
+"label": "left"
+},
+{
+"key": "20261210-133013-eccce7",
+"scoreLeft": -0.1078,
+"scoreRight": 0.0836,
+"roofRatio": 0.9861,
+"meanLuma": 127.53,
+"poleX": 0.0088,
+"poleContrast": 0.0125,
+"label": "right"
+},
+{
+"key": "20261210-134013-0993dc",
+"scoreLeft": -0.106,
+"scoreRight": 0.1368,
+"roofRatio": 0.9796,
+"meanLuma": 114.26,
+"poleX": 0.0112,
+"poleContrast": 0.0192,
+"label": "right"
+},
+{
+"key": "20261210-135013-2322ae",
+"scoreLeft": -0.0685,
+"scoreRight": 0.2095,
+"roofRatio": 0.9812,
+"meanLuma": 115.39,
+"poleX": 0.005,
+"poleContrast": 0.0235,
+"label": "right"
+},
+{
+"key": "20261210-140013-6f1563",
+"scoreLeft": 0.4706,
+"scoreRight": 0.0943,
+"roofRatio": 0.4978,
+"meanLuma": 106.22,
+"poleX": 0.0563,
+"poleContrast": 0.2492,
+"label": "left"
+},
+{
+"key": "20261210-141014-614c38",
+"scoreLeft": 0.0952,
+"scoreRight": 0.1774,
+"roofRatio": 1.1029,
+"meanLuma": 117.16,
+"poleX": 0.0088,
+"poleContrast": 0.0447,
+"label": "right"
+},
+{
+"key": "20261210-142014-52b594",
+"scoreLeft": 0.4462,
+"scoreRight": 0.0599,
+"roofRatio": 0.3898,
+"meanLuma": 102.35,
+"poleX": 0.0563,
+"poleContrast": 0.2349,
+"label": "left"
+},
+{
+"key": "20261210-143014-1e0a11",
+"scoreLeft": 0.1579,
+"scoreRight": 0.181,
+"roofRatio": 1.1745,
+"meanLuma": 116.29,
+"poleX": 0.01,
+"poleContrast": 0.1169,
+"label": "right"
+},
+{
+"key": "20261210-144016-f45b0f",
+"scoreLeft": 0.4377,
+"scoreRight": 0.0127,
+"roofRatio": 0.2703,
+"meanLuma": 101.49,
+"poleX": 0.055,
+"poleContrast": 0.2255,
+"label": "left"
+},
+{
+"key": "20261210-145016-f38afb",
+"scoreLeft": 0.5288,
+"scoreRight": 0.0628,
+"roofRatio": 0.2182,
+"meanLuma": 100.88,
+"poleX": 0.0788,
+"poleContrast": 0.1953,
+"label": "left"
+},
+{
+"key": "20261210-150016-80a08d",
+"scoreLeft": 0.0204,
+"scoreRight": 0.3568,
+"roofRatio": 0.8885,
+"meanLuma": 81.93,
+"poleX": 0.0063,
+"poleContrast": 0.0589,
+"label": "right"
+},
+{
+"key": "20261210-151016-7e0f45",
+"scoreLeft": 0.2253,
+"scoreRight": 0.2491,
+"roofRatio": 0.7376,
+"meanLuma": 73.19,
+"poleX": 0.0788,
+"poleContrast": 0.085,
+"label": "left"
+},
+{
+"key": "20261210-152016-ae6edc",
+"scoreLeft": -0.0877,
+"scoreRight": -0.0273,
+"roofRatio": 0.8356,
+"meanLuma": 151.95,
+"poleX": 0.0788,
+"poleContrast": 0.0467,
+"label": "left"
+},
+{
+"key": "20261210-153016-f372b1",
+"scoreLeft": 0.3608,
+"scoreRight": 0.2413,
+"roofRatio": 1.1159,
+"meanLuma": 41.34,
+"poleX": 0.0775,
+"poleContrast": 0.1005,
+"label": "left"
+},
+{
+"key": "20261210-154017-04a5df",
+"scoreLeft": 0.2497,
+"scoreRight": 0.1913,
+"roofRatio": 4.6353,
+"meanLuma": 45.62,
+"poleX": 0.0112,
+"poleContrast": 0.0846,
+"label": "left"
+},
+{
+"key": "20261210-155016-a8be82",
+"scoreLeft": -0.2389,
+"scoreRight": -0.0558,
+"roofRatio": 1.0219,
+"meanLuma": 145.82,
+"poleX": 0.0788,
+"poleContrast": 0.0281,
+"label": "left"
+},
+{
+"key": "20261210-160018-4b14ff",
+"scoreLeft": 0.2372,
+"scoreRight": 0.2248,
+"roofRatio": 3.8645,
+"meanLuma": 46.04,
+"poleX": 0.0425,
+"poleContrast": 0.1312,
+"label": "left"
+},
+{
+"key": "20261210-161018-d93bcc",
+"scoreLeft": 0.2098,
+"scoreRight": 0.1758,
+"roofRatio": 1.8528,
+"meanLuma": 53.06,
+"poleX": 0.0762,
+"poleContrast": 0.0884,
+"label": "left"
+},
+{
+"key": "20261210-162017-315859",
+"scoreLeft": 0.0449,
+"scoreRight": 0.1028,
+"roofRatio": 2.2536,
+"meanLuma": 62.36,
+"poleX": 0.0712,
+"poleContrast": 0.0422,
+"label": "left"
+},
+{
+"key": "20261210-163017-bc7abf",
+"scoreLeft": 0.0165,
+"scoreRight": 0.1305,
+"roofRatio": 1.1533,
+"meanLuma": 56.96,
+"poleX": 0.0762,
+"poleContrast": 0.1169,
+"label": "left"
+},
+{
+"key": "20261210-164018-b58360",
+"scoreLeft": 0.1459,
+"scoreRight": 0.041,
+"roofRatio": 2.4496,
+"meanLuma": 79.76,
+"poleX": 0.005,
+"poleContrast": 0.1474,
+"label": "left"
+}
+]

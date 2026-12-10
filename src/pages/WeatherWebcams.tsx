@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useLocalizedPath } from '@/i18n/useLocalizedPath';
 import { usePageCopy } from '@/i18n/usePageCopy';
@@ -10,6 +10,8 @@ import LiveFnuggStatus from '@/components/LiveFnuggStatus';
 import LiveAlertBanner from '@/components/LiveAlertBanner';
 import WebcamEmbed from '@/components/WebcamEmbed';
 import Webcam6Image from '@/components/Webcam6Image';
+import Webcam7Image from '@/components/Webcam7Image';
+import { webcam7Visible } from '@/lib/webcam7/gate';
 import WeatherForecast from '@/components/WeatherForecast';
 import BjorliTrails from '@/components/BjorliTrails';
 import SkiappenMap from '@/components/SkiappenMap';
@@ -317,6 +319,9 @@ const WeatherWebcams = () => {
   const { locale } = useLanguage();
   const lp = useLocalizedPath();
   const copy = usePageCopy(COPY);
+  // Preview-only until activation is approved; decided after mount so prerendered HTML is unchanged.
+  const [showWebcam7, setShowWebcam7] = useState(false);
+  useEffect(() => setShowWebcam7(webcam7Visible(window.location.hostname)), []);
 
   // Legacy /livecams tracking exists because this old URL still has search
   // and bookmark traffic. Total redirect volume should also be monitored in
@@ -431,6 +436,24 @@ const WeatherWebcams = () => {
                 }
               />
             </motion.div>
+            {showWebcam7 ? (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: (WEBCAMS.length + 1) * 0.05, duration: 0.4 }}
+              >
+                <Webcam7Image
+                  onInteract={() =>
+                    trackWeatherWebcamClick({
+                      feature_type: 'webcam',
+                      link_url: 'https://webcam.io/webcams/P4dKmP',
+                      link_text: 'Webkamera 7 Stolheis toppstasjon',
+                    })
+                  }
+                />
+              </motion.div>
+            ) : null}
           </div>
         </div>
       </section>

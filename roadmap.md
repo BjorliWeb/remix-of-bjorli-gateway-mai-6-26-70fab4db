@@ -45,3 +45,7 @@
 - [ ] Løypeoversikt – ferdig produksjons-HTML og ekte skjermleser: venter på full automatisk eksport/prerender i byggmiljø og VoiceOver/NVDA-kontroll.
 
 - [x] Fnugg driftsstatus: felles resolveOperationalState (sesong, heistall, ferskhet, API-feil), seks språk, tester og nettleserkontroll. Ingen publisering.
+
+- [x] Webkamera 7 (høyre linse): kort bak forhåndsvisningsflagg, høyrefilter og arkivbehandling med 16 tester, SQL-forslag og rapport i docs/webcam7/. Ikke aktivert.
+- [ ] Webkamera 7 – aktivering (migrering, funksjonsdeploy, flagg på, publisering): venter på eiers godkjenning.
+- [ ] Bekreft nattlig `source_empty` som årsak til kamera 6-feilraten (les last_error etter kl. 23).
