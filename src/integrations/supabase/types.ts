@@ -201,12 +201,14 @@ export type Database = {
           maps_url: string | null
           organizer: string
           phone: string | null
+          registration_url: string | null
           reviewed_at: string | null
           reviewed_by: string | null
           show_email_public: boolean
           start_date: string
           status: Database["public"]["Enums"]["event_submission_status"]
           summary: string | null
+          ticket_url: string | null
           time_text: string | null
           title: string
           updated_at: string
@@ -242,12 +244,14 @@ export type Database = {
           maps_url?: string | null
           organizer: string
           phone?: string | null
+          registration_url?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
           show_email_public?: boolean
           start_date: string
           status?: Database["public"]["Enums"]["event_submission_status"]
           summary?: string | null
+          ticket_url?: string | null
           time_text?: string | null
           title: string
           updated_at?: string
@@ -282,12 +286,14 @@ export type Database = {
           maps_url?: string | null
           organizer?: string
           phone?: string | null
+          registration_url?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
           show_email_public?: boolean
           start_date?: string
           status?: Database["public"]["Enums"]["event_submission_status"]
           summary?: string | null
+          ticket_url?: string | null
           time_text?: string | null
           title?: string
           updated_at?: string
@@ -607,6 +613,67 @@ export type Database = {
           refresh_token?: string
           rejections_total?: number
           time_source?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      webcam7_state: {
+        Row: {
+          approvals_total: number
+          current_captured_at: string | null
+          current_hash: string | null
+          current_key: string | null
+          current_path: string | null
+          current_time_source: string | null
+          cursor_key: string | null
+          done_keys: string[]
+          errors_total: number
+          id: boolean
+          last_checked_at: string | null
+          last_error: string | null
+          last_result: string | null
+          previous_path: string | null
+          rejections_total: number
+          retry: NonNullable<Json>
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          approvals_total?: number
+          current_captured_at?: string | null
+          current_hash?: string | null
+          current_key?: string | null
+          current_path?: string | null
+          current_time_source?: string | null
+          cursor_key?: string | null
+          done_keys?: string[]
+          errors_total?: number
+          id?: boolean
+          last_checked_at?: string | null
+          last_error?: string | null
+          last_result?: string | null
+          previous_path?: string | null
+          rejections_total?: number
+          retry?: NonNullable<Json>
+          updated_at?: string
+        }
+        Update: {
+          approvals_total?: number
+          current_captured_at?: string | null
+          current_hash?: string | null
+          current_key?: string | null
+          current_path?: string | null
+          current_time_source?: string | null
+          cursor_key?: string | null
+          done_keys?: string[]
+          errors_total?: number
+          id?: boolean
+          last_checked_at?: string | null
+          last_error?: string | null
+          last_result?: string | null
+          previous_path?: string | null
+          rejections_total?: number
+          retry?: NonNullable<Json>
           updated_at?: string
         }
         Relationships: []

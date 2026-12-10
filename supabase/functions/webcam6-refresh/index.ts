@@ -11,6 +11,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import jpeg from 'npm:jpeg-js@0.4.4';
 import { classify, extractFeatures } from './lensFilter.ts';
 import { LEFT_TEMPLATE, RIGHT_TEMPLATE } from './templates.ts';
+import { runCam7 } from './cam7.ts';
 
 const WEBCAM_ID = 'P4dKmP';
 const BUCKET = 'webcam6';
@@ -41,8 +42,8 @@ const b64 = (s: string) => btoa(s);
 
 interface SourceImage { url: string; key: string; localTime: string }
 
-/** Fetch the newest frame from webcam.io's image list. Throws on unknown format. */
-async function fetchNewestSource(): Promise<SourceImage> {
+/** Fetch webcam.io's image list (sorted oldest first). Throws on unknown format. */
+async function fetchSourceList(): Promise<SourceImage[]> {
   const now = new Date();
   // The API takes base64 timestamps; we send UTC to avoid DST ambiguity.
   const utc = (d: Date) => d.toISOString().replace('T', ' ').slice(0, 19) + ' +0000';
@@ -64,9 +65,8 @@ async function fetchNewestSource(): Promise<SourceImage> {
     }
     valid.push({ url: it.url, key: it.key, localTime: typeof it.local_time === 'string' ? it.local_time : '' });
   }
-  if (valid.length === 0) throw new Error('source_empty');
   valid.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
-  return valid[valid.length - 1];
+  return valid;
 }
 
 /** The key encodes UTC. Trust it only when webcam.io's Oslo local_time agrees. */
@@ -81,7 +81,7 @@ function captureTime(src: SourceImage): Date | null {
 }
 
 async function sha256Hex(buf: Uint8Array) {
-  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', buf));
+  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', buf as BufferSource));
   return Array.from(h, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
@@ -111,7 +111,21 @@ Deno.serve(async (req) => {
     .select('id');
   if (!locked || locked.length === 0) return json({ result: 'locked' });
 
+  // Webcam 7 (right lens) runs inside the same lock, after webcam 6 has decided,
+  // and can never change webcam 6's outcome or state.
+  let sourceList: SourceImage[] | null = null;
+  let newestBytes: { key: string; bytes: Uint8Array } | null = null;
   const finish = async (patch: Record<string, unknown>, result: string, extra: Record<string, unknown> = {}) => {
+    let cam7: unknown = null;
+    if (sourceList && !dryRun) {
+      try {
+        cam7 = await runCam7(db, sourceList, newestBytes, captureTime);
+      } catch (e) {
+        cam7 = { error: e instanceof Error ? e.message.slice(0, 200) : 'unknown_error' };
+        console.error('webcam7', cam7);
+      }
+    }
+    extra = { ...extra, cam7 };
     await db
       .from('webcam6_state')
       .update({
@@ -126,7 +140,10 @@ Deno.serve(async (req) => {
   };
 
   try {
-    const src = await fetchNewestSource();
+    const list = await fetchSourceList();
+    sourceList = list;
+    if (list.length === 0) throw new Error('source_empty');
+    const src = list[list.length - 1];
     if (src.url === state.last_source_url) return await finish({}, 'unchanged');
 
     const imgRes = await fetch(src.url, { signal: AbortSignal.timeout(20_000) });
@@ -135,6 +152,7 @@ Deno.serve(async (req) => {
     if (!type.startsWith('image/jpeg')) throw new Error('image_not_jpeg');
     const bytes = new Uint8Array(await imgRes.arrayBuffer());
     if (bytes.length === 0 || bytes.length > MAX_IMAGE_BYTES) throw new Error('image_size_invalid');
+    newestBytes = { key: src.key, bytes };
     const hash = await sha256Hex(bytes);
 
     if (hash === state.published_hash || hash === state.last_source_hash) {

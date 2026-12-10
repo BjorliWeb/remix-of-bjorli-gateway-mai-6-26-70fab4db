@@ -43,6 +43,13 @@
       "when": 1795700000000,
       "tag": "0005_event_submissions_action_urls",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796929254423,
+      "tag": "0006_webcam7_state",
+      "breakpoints": true
     }
   ]
 }
