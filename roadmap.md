@@ -50,3 +50,6 @@
 - [x] Webkamera 7 – migrering og funksjonsdeploy (10.12, kjører hvert 5. min).
 - [ ] Webkamera 7 – etter ett døgns observasjon: flagg på, fjern testbilde, publiser (venter på observasjon og eiers godkjenning).
 - [ ] Bekreft nattlig `source_empty` som årsak til kamera 6-feilraten (les last_error etter kl. 23).
+
+- [ ] Matredaktør (food_editor): bygges og testes i eget isolert utkast etter godkjent plan med presiseringer. Ingen produksjonssetting eller merge før egen godkjenning.
+- [ ] Webkamera 7: publisering til bjorli.no ble avbrutt to ganger og er ikke kjørt.
