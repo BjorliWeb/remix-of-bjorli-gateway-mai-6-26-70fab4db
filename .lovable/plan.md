@@ -1,63 +1,48 @@
-# Webkamera 7 – høyre linse på toppstasjonen (forhåndsvisning, ingen aktivering)
+# Matredaktør for Bjorli.no – isolert forhåndsvisning
 
-## Slik fungerer kamera 6 i dag (bekreftet)
+## Isolasjon (avgjørende funn)
+- Dette prosjektet har én felles backend for forhåndsvisning og produksjon. Arbeid her ville derfor endre produksjonsdatabasen, og lagring fra hovedprosjektet går til GitHub-repoet.
+- Løsning: Alt bygges i et eget **utkast** (draft). Utkastet får sin egen testdatabase med samme struktur og ingen data, og sin egen gren. Det slås ikke sammen med main uten din separate godkjenning.
+- I utkastet kobles publiseringen aldri til produksjonens deploy-hook. «Publiser» kjører et lokalt bygg og prerendering mot testdatabasen. Ekte Cloudflare-publisering merkes IKKE KJØRT.
+- Første steg i utkastet: bekreft at det faktisk har egen database (utkastlisten sier det). Har det det ikke, stopper arbeidet før første databaseendring, og jeg rapporterer.
 
-Kildekode:
-- `webcam6-refresh` henter bildelisten til webcam.io P4dKmP (siste 3 timer), tar **bare det nyeste bildet**, sjekker kilde-URL og innholdshash, og kjører en fast linsegjenkjenning (`lensFilter.ts`) med referansemaler for både venstre og høyre linse.
-- Bare godkjente venstrebilder lagres i den private lagringen `webcam6`. Nåværende og forrige bilde beholdes.
-- Tidspunkt: «captured» bare når nøkkelen (UTC) stemmer med webcam.io sin norske lokaltid, ellers «fetched».
-- `webcam6-image` leverer metadata (cache 60 s) og bildet via hash-versjonert adresse (cache 1 år). Siden spør hvert 5. minutt.
+## Fase 1 – Kartlegging (lesende)
+Startpunkter funnet: `src/pages/FoodDrink.tsx` (958 linjer, tekst for seks språk i koden), `src/pages/OpeningHours.tsx`, `src/lib/cms/openingHoursData.ts`, `src/lib/openingHours/season*.ts`, `src/lib/fjellkafe/fjellkafeCopy.ts`, `scripts/prerender.ts` og `scripts/export-cms-content.ts`, rolletabellen `user_roles` (admin, moderator, user), `is_editor` med MFA-krav, `/admin/login`, `/admin/mfa`, `/admin/innsendinger`, `trigger-site-rebuild` og `site_rebuild_state`.
+Kartlegg alle serveringssteder (Bjorli Fjellkafe med Kafeen/Loungen, Heiskroa som varmestue, Fjellbua, Loftet om det finnes), menyer, priser, PDF-er og avvik mellom React og prerendering. Motstridende fakta rapporteres, de velges ikke.
 
-Bekreftet i produksjon nå:
-- Tidsjobben `webcam6-refresh-every-5-min` kjører hvert 5. minutt og er aktiv. Backend svarer normalt.
-- Siste sjekk 16:30 UTC, siste publiserte venstrebilde 14:55 UTC med verifisert opptakstid.
-- Totalt 21 609 sjekker, 1 458 godkjent, 2 183 avvist, **5 668 feil (~26 %)**. Feilårsaken er ikke kartlagt ennå.
-- `latest.jpg` returnerer i dag en videresending (302) til webcam.io, ikke et bilde direkte. Hva den ender i er ikke testet ennå.
+## Fase 2 – Rolle og tilgang
+- Ny rolleverdi `food_editor` («Matredaktør»), med samme MFA-krav som andre redaktører via `is_editor('food_editor')`.
+- Innlogging via dagens `/admin/login` → MFA → `/admin/mat-og-drikke`. Har brukeren også admin/moderator, beholdes dagens landingsside med en lenke til Mat og drikke.
+- Egne tabeller og egen lagringsmappe for mat. Policyene gir kun food_editor og admin skrivetilgang. Ingen eksisterende policy utvides. Innsendinger, roller, heistider og andre sider forblir avvist i databasen, ikke bare skjult.
+- Rolleadministrasjon: dagens admin-flyt utvides med tildeling og fjerning av Matredaktør. Siste-admin-vernet beholdes.
 
-Viktig begrensning: Jobben ser bare på det nyeste bildet per sjekk. Kommer det to opplastinger mellom to sjekker, hoppes den ene over. For nr. 7 kan det bety at høyrebilder går tapt.
+## Fase 3 – Datamodell
+- `food_venues` (stabil id), `food_revisions` (uforanderlig JSON-øyeblikksbilde per revisjon med status kladd, publiserer, publisert eller feilet, forfatter og tidspunkt), `food_drafts` (én per sted, versjonsnummer mot samtidige lagringer) og `food_publish_state` (én aktiv revisjon og atomisk lås, samme mønster som `site_rebuild_state`).
+- Ukeplan, datounntak, periodeunntak, kryssing av midnatt, priser i øre (NOK), allergener som faste koder, bilde- og PDF-referanser med unike filnavn, og tekst per språk med status for oversettelse.
+- Første revisjon importeres fra dagens innhold i koden, i testdatabasen. Kontrollen sjekker at ingen steder, priser eller tekster går tapt.
 
-## Plan
+## Fase 4 – Felles logikk (Node-sikker, brukt av React og prerendering)
+- `src/lib/food/`: validering, `resolveOpenAt(revision, date)` i Europe/Oslo (dato før periode før uke, natt etter midnatt hører til kvelden før), pris- og datoformat per språk.
+- Bygget henter den publiserte revisjonen til et uttrekk, akkurat som arrangementene. FoodDrink, Åpningstider og prerendering leser samme uttrekk. Uten uttrekk faller bygget tilbake til gjeldende innhold i koden og stopper, i stedet for å lage tomme sider.
 
-1. **Kartlegg kilden (bare lesing)**
-   - Følg `latest.jpg` til slutt: bildetype, oppløsning, cache-headere, og om den bare gjenspeiler nyeste bilde.
-   - Les bildelisten flere ganger med 5 minutters mellomrom og logg nøkler, tidspunkt og hvilken linse filteret tror det er. Dokumenter om høyrebilder dukker opp og om de forsvinner mellom sjekker.
-   - Se etter linseinformasjon i kilden (felt, filnavn). Finnes ingen, brukes motivgjenkjenning.
-   - Kartlegg feilene i de 5 668 sjekkene (rapporteres, endres ikke).
+## Fase 5 – Redaktørgrensesnitt
+Oversikten «Mat og drikke» og redigering i sju faner, med dagens admin-komponenter: om stedet, åpningstider (inkludert «neste dag»), meny og priser, bilder og PDF, språk, forhåndsvisning med datovelger og seks språk, og historikk med gjenoppretting. Lagre kladd, Forhåndsvis, Publiser (med oppsummering) og Forkast. Varsel ved ulagrede endringer, tilpasset mobil og WCAG 2.1 AA.
 
-2. **Felles henting, to uavhengige utfall**
-   - Én henting per sjekk for begge kort, ingen ekstra jobb.
-   - Behandle **alle nye bilder siden sist sjekket nøkkel**, ikke bare det nyeste. Det løser tapte høyrebilder. Venstrebildene behandles likt som i dag.
-   - Hvert bilde klassifiseres én gang. Kravet for høyre er positiv identifikasjon: høy høyre-skår, tydelig margin mot venstre, ingen tak oppe til venstre og nok lys. «Ikke venstre» betyr ikke «høyre».
-   - Usikre bilder, kildefeil og duplikater (URL eller hash) endrer verken bilde eller tidspunkt.
+## Fase 6 – Publisering og tilbakeføring
+Én backend-funksjon `food-publish` sjekker rolle og MFA, validerer, låser og lager én revisjon og én byggejobb (doble trykk og eldre jobber avvises). Status «Publisert» settes først når bygget er bekreftet. Ved feil gjelder forrige revisjon fortsatt, og kladden beholdes. Tilbakeføring lager en ny revisjon fra en gammel og går gjennom samme flyt. I utkastet er byggejobben et lokalt bygg og prerendering.
 
-3. **Egen lagring og egen visning for nr. 7**
-   - Egen tilstandsrad og egen mappe for nr. 7, med egen hash, egen cacheversjon og eget tidspunkt. Bildet og metadataene publiseres samtidig.
-   - Les-funksjonen får en parameter for kamera 7. Kamera 6 sin adresse og oppførsel endres ikke.
+## Fase 7 – Testing (A–L fra oppdraget)
+Testkontoer bare i utkastets database: matredaktør, moderator, admin og anonym, med syntetiske data. Negative tester via REST og lagring for hver avvisning. HTML før JS leses fra `dist/`. Tabellen for seks språk, skjermbilder og statusene BESTÅTT, FEILET eller IKKE KJØRT. Simulert e-post i stedet for ekte invitasjon.
 
-4. **Kort på siden**
-   - «Webkamera 7 Stolheis toppstasjon» rett etter nr. 6, med samme kort, størrelse, bildeformat og samme stor visning. Ingen ny forstørrelse.
-   - Linsen står i tittel/alternativtekst (venstre/høyre) på alle seks språk.
-   - «Bildet er fra …» bare med verifisert opptakstid, ellers «Hentet …», i norsk tid med dato ved behov. Ingen «LIVE» og ingen aldersvarsel på nr. 7.
-   - Før første godkjente høyrebilde: «Venter på bilde fra høyre linse». Aldri bildet fra nr. 6 som reserve.
-   - Kamera 1–5, nr. 6 og værvarselet beholdes. Avvik på nr. 6 rapporteres, men endres ikke.
+## Fase 8 – Rapport
+Lenker til utkastets forhåndsvisning, endringsliste, migrasjoner med tilbakeføring, testtabell, sjekkliste før produksjon og produksjonsstatus.
 
-5. **Isolert testing, ingenting aktiveres**
-   - Den nye logikken skrives som rene funksjoner og testes lokalt med lagrede bilder. Den skriver ikke til kamera 6 sin lagring.
-   - Testbildene holdes atskilt fra referansebildene. Dekker dagslys, mørke, tåke og snøvær der det finnes bilder. Manglende dekning rapporteres.
-   - Tester: nr. 6 er fortsatt venstre, nr. 7 er høyre, sekvensen venstre → høyre → venstre oppdaterer bare riktig kort, duplikater, kildefeil, usikre bilder, venteteksten, separat cache, og kortet på mobil og desktop.
-   - Tidsjobben, produksjonsfunksjonen og databasen endres ikke. Den nye funksjonskoden og databaseendringen legges som forslag under `docs/` og deployes ikke.
-   - Kortet for nr. 7 vises bare i forhåndsvisningen, bak et av/på-flagg som står av utenfor forhåndsvisningen.
-
-## Leveranse
-- Forhåndsvisningslenke med kortet for nr. 7 (med testbilde eller ventetekst, siden backend ikke er aktivert).
-- Ett verifisert bilde fra hver linse, med kilde og tidsinformasjon.
-- Hva som er gjenbrukt fra nr. 6, testresultater, feilaktige godkjenninger og avvisninger, begrensninger.
-- Kostnad: ingen ny jobb og ingen ny tjeneste. Litt mer lagring (2 bilder) og litt mer analyse når flere bilder behandles per sjekk.
-- Nøyaktige steg som gjenstår for aktivering: databaseendring, deploy av to funksjoner, slå på flagget, publisere.
+## Kjente begrensninger
+- Ekte Cloudflare-deploy fra utkastet kan ikke testes isolert, fordi `bjorli-staging` er produksjon. Det merkes IKKE KJØRT.
+- MFA for testkontoer i utkastet krever TOTP-oppsett. Det gjøres med testhemmeligheter som aldri lagres i kode eller rapport.
+- Ingen ny ekstern KI-tjeneste. Eventuelle forslag til oversettelse bruker den eksisterende løsningen og må godkjennes.
 
 ## Tekniske detaljer
-- Ny tabell `webcam7_state` (eller en `lens`-kolonne). Velges etter kartleggingen, foreslås som SQL under `docs/security/pending`-mønsteret og testes i den lokale PostgreSQL-oppsettet.
-- `lensFilter.ts` får `classifyRight()` med egne terskler som stilles inn på merkede arkivbilder. `classify()` for venstre endres ikke.
-- `webcam6-refresh` refaktoreres til «behandle alle nye nøkler, eldste først», med `last_seen_key` per linse. Forslaget ligger i en patch og deployes ikke.
-- `webcam6-image?cam=7` leser bare tilstanden til nr. 7. Uten parameter er alt som før.
-- Frontend: `Webcam6Image` gjøres generisk med kamera-prop, slik at nr. 6 rendres helt likt. Oversettelser legges i eksisterende i18n.
+- Drafts--create med en fullstendig instruks (oppdraget og denne planen). Utkastet bekrefter egen database før `lov_database--migration`.
+- `ALTER TYPE app_role ADD VALUE 'food_editor'` i en egen migrasjon (enum-verdien må committes før bruk).
+- Lagringsbøtte `food-media` (privat for kladder, offentlige publiserte kopier med hash i navnet), opprettet med lagringsverktøyet. Policyene ligger i migrasjonen.
