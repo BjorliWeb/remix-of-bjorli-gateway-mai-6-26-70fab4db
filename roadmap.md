@@ -52,4 +52,9 @@
 - [ ] Bekreft nattlig `source_empty` som årsak til kamera 6-feilraten (les last_error etter kl. 23).
 
 - [x] Matredaktør: isolert forhåndsvisning ferdig testet (docs/matredaktor/rapport.md). Venter på egen godkjenning før produksjon.
+- [ ] Matredaktør: produksjonsklar publiseringsintegrasjon med simulert Cloudflare og samtidighets-/feilhåndtering.
+- [ ] Matredaktør: produksjonsklar publisering og tilbakeføring av bilder og PDF, med private kladder.
+- [ ] Matredaktør: fullfør innholds-, HTML-, sitemap- og WCAG 2.1 AA-kontroller og oppdater rapport/testmatrise.
+- [ ] Matredaktør: sikker engangsside der eier setter eget passord og registrerer egen autentikator for food-editor@example.com, med klikkbare lenker.
+- [ ] Matredaktør: produksjonsklar gjennomførings- og tilbakeføringsplan med kostnadsoverslag; ingen aktivering mot produksjon.
 - [ ] Webkamera 7: publisering til bjorli.no ble avbrutt to ganger og er ikke kjørt.

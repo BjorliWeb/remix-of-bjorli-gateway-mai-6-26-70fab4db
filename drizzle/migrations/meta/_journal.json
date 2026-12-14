@@ -85,6 +85,13 @@
       "when": 1797240607681,
       "tag": "0011_fix_food_rollback_ambiguous_status",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797241690569,
+      "tag": "0012_food_publish_timeout_recovery",
+      "breakpoints": true
     }
   ]
 }

@@ -143,7 +143,12 @@ export default function AdminFoodEditor() {
     let stopped = false;
     const check = async () => {
       const { data } = await supabase.from('food_publish_state').select('*').eq('id', true).single();
-      if (stopped || !data || data.pending_revision_id === pending) return;
+      if (stopped || !data) return;
+      if (!import.meta.env.DEV && data.status === 'publishing' && data.pending_revision_id === pending && data.build_job_id) {
+        await supabase.functions.invoke('food-deploy-verify', { body: { revisionId: pending, buildJobId: data.build_job_id } });
+        return;
+      }
+      if (data.pending_revision_id === pending) return;
       const state = data as FoodPublishStateRow;
       setPublishState(state);
       if (state.status === 'published' && state.active_revision_id === pending) {
@@ -210,7 +215,14 @@ export default function AdminFoodEditor() {
     for (let attempt = 0; attempt < 180; attempt += 1) {
       await new Promise((resolve) => setTimeout(resolve, 2000));
       const { data } = await supabase.from('food_publish_state').select('*').eq('id', true).single();
-      if (!data || data.pending_revision_id === revisionId) continue;
+      if (!data) continue;
+      if (!import.meta.env.DEV && data.status === 'publishing' && data.pending_revision_id === revisionId && data.build_job_id) {
+        await supabase.functions.invoke('food-deploy-verify', {
+          body: { revisionId, buildJobId: data.build_job_id },
+        });
+        continue;
+      }
+      if (data.pending_revision_id === revisionId) continue;
       const state = data as FoodPublishStateRow;
       setPublishState(state);
       if (state.status === 'published' && state.active_revision_id === revisionId) return true;
@@ -218,7 +230,15 @@ export default function AdminFoodEditor() {
     }
     throw new Error('Publiseringen tar fortsatt på. Kladden er bevart; last siden på nytt for oppdatert status.');
   };
-  const runLocalBuilder = async (revisionId: string, buildJobId: string, simulateFailure = false) => {
+  const runLocalBuilder = async (revisionId: string, buildJobId: string, simulateFailure = false, rollback = false) => {
+    if (!import.meta.env.DEV) {
+      const { data, error } = await supabase.functions.invoke('trigger-site-rebuild', {
+        body: { reason: rollback ? 'food_rollback' : 'food_publish', revisionId, buildJobId },
+      });
+      if (error) throw new Error('Byggejobben kunne ikke startes. Kladden og forrige versjon er bevart.');
+      if (data?.status === 'not_configured') throw new Error('Byggetjenesten er ikke konfigurert. Kladden og forrige versjon er bevart.');
+      return;
+    }
     const { data } = await supabase.auth.getSession();
     const response = await fetch('/_matredaktor/publish', {
       method: 'POST', headers: { Authorization: `Bearer ${data.session?.access_token ?? ''}`, 'Content-Type': 'application/json' },
@@ -253,7 +273,7 @@ export default function AdminFoodEditor() {
       const { data, error } = await supabase.rpc('request_food_rollback', { p_source_revision_id: rollbackId, p_request_key: crypto.randomUUID() });
       if (error || !data?.[0]) throw new Error('Tilbakeføringen kunne ikke startes.');
       const { revision_id: revisionId, build_job_id: jobId } = data[0];
-      await runLocalBuilder(revisionId, jobId);
+      await runLocalBuilder(revisionId, jobId, false, true);
       await waitForBuild(revisionId);
       const { nextSnapshot, nextDrafts } = await readContent();
       setContent(clone(nextDrafts[selectedSlug]?.content ?? venueFromSnapshot(nextSnapshot, selectedSlug)));

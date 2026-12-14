@@ -19,8 +19,9 @@ const json = (body: unknown, status = 200) =>
     headers: { ...corsHeaders, 'Content-Type': 'application/json' },
   });
 
-const REASONS = new Set(['publish', 'update', 'unpublish', 'retry']);
+const REASONS = new Set(['publish', 'update', 'unpublish', 'retry', 'food_publish', 'food_rollback']);
 const THROTTLE_MS = 60_000;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
@@ -42,24 +43,42 @@ Deno.serve(async (req) => {
     Deno.env.get('SUPABASE_URL')!,
     Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
   );
+  let reason = 'update';
+  let revisionId: string | null = null;
+  let buildJobId: string | null = null;
+  try {
+    const b = await req.json();
+    if (b && typeof b.reason === 'string' && REASONS.has(b.reason)) reason = b.reason;
+    if (b && typeof b.revisionId === 'string') revisionId = b.revisionId;
+    if (b && typeof b.buildJobId === 'string') buildJobId = b.buildJobId;
+  } catch {
+    /* Event requests retain the historical default reason. */
+  }
+  const foodRequest = reason === 'food_publish' || reason === 'food_rollback';
   const { data: roleRows, error: roleErr } = await service
     .from('user_roles')
     .select('role')
     .eq('user_id', claims.claims.sub)
-    .in('role', ['admin', 'moderator'])
-    .limit(1);
+    .in('role', foodRequest ? ['admin', 'food_editor'] : ['admin', 'moderator']);
   if (roleErr || !roleRows || roleRows.length === 0) return json({ error: 'Forbidden' }, 403);
-  // Fase 4: current-session MFA, checked with the caller's own JWT (never the
-  // service client) before anything is queued. Fails closed.
-  const { data: mfaOk, error: mfaErr } = await userClient.rpc('has_current_editor_mfa');
-  if (mfaErr || mfaOk !== true) return json({ error: 'mfa_required' }, 403);
 
-  let reason = 'update';
-  try {
-    const b = await req.json();
-    if (b && typeof b.reason === 'string' && REASONS.has(b.reason)) reason = b.reason;
-  } catch {
-    /* default reason */
+  if (foodRequest) {
+    if (!revisionId || !buildJobId || !UUID.test(revisionId) || !UUID.test(buildJobId)) {
+      return json({ error: 'invalid_food_candidate' }, 400);
+    }
+    const { data: foodAllowed, error: foodAccessError } = await userClient.rpc('can_manage_food');
+    if (foodAccessError || foodAllowed !== true) return json({ error: 'mfa_required' }, 403);
+    const { data: foodState, error: foodStateError } = await service.from('food_publish_state')
+      .select('status,pending_revision_id,build_job_id').eq('id', true).single();
+    if (foodStateError || foodState?.status !== 'publishing'
+      || foodState.pending_revision_id !== revisionId || foodState.build_job_id !== buildJobId) {
+      return json({ error: 'not_pending_food_candidate' }, 409);
+    }
+  } else {
+    // Existing event behaviour is unchanged: current-session MFA, checked with
+    // the caller's own JWT (never the service client) before anything is queued.
+    const { data: mfaOk, error: mfaErr } = await userClient.rpc('has_current_editor_mfa');
+    if (mfaErr || mfaOk !== true) return json({ error: 'mfa_required' }, 403);
   }
 
   // Durable queue: record that a rebuild is owed BEFORE any throttling, so

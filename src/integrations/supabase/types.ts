@@ -902,6 +902,7 @@ export type Database = {
         Args: { _session_id: string; _user_id: string }
         Returns: Json
       }
+      recover_expired_food_publish: { Args: never; Returns: undefined }
       request_food_publish: {
         Args: {
           p_expected_version: number
