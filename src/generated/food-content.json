@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revisionId": "10000000-0000-4000-8000-000000000001",
+  "revisionId": "4dfbdfe8-dd7b-4a7b-bd03-11621b3f4069",
   "venues": [
     {
       "slug": "fjellkafe",
@@ -8,7 +8,7 @@
       "translations": {
         "no": {
           "name": "Bjorli Fjellkafe",
-          "shortDescription": "Hjemmelaget napolitansk-inspirert pizza midt i skisenteret, bakt på langtidshevet, hjemmelaget deig.",
+          "shortDescription": "Syntetisk kontrollert byggfeil – kladden skal bevares",
           "description": "På pizzaene finner du rømme og bufast fra Avdem, Gangstad Blå, Dovre Brie og reinpølse fra Bjorli Fjellmat. Kom inn fra bakken til lunsj, del en pizza rundt bordet, eller ta den med hjem til hytta.",
           "practicalInfo": "Alle pizzaer kan lages med glutenfri bunn. Vi bruker hvetemel på kjøkkenet, så gjester med cøliaki bør ta hensyn til spor av gluten.",
           "location": "",
@@ -20,7 +20,7 @@
           "description": "Toppings include sour cream and bufast cheese from Avdem, Gangstad Blå, Dovre Brie and reindeer sausage from Bjorli Fjellmat. Ski in for lunch, share a pizza round the table, or take it back to the cabin.",
           "practicalInfo": "Every pizza can be made with a gluten-free base. We use wheat flour in the kitchen, so guests with coeliac disease should be aware of possible traces of gluten.",
           "location": "",
-          "status": "approved"
+          "status": "needs_review"
         },
         "de": {
           "name": "Bjorli Fjellkafe",
@@ -28,7 +28,7 @@
           "description": "Auf die Pizzen kommen Sauerrahm und Bufast-Käse von Avdem, Gangstad Blå, Dovre Brie und Rentierwurst von Bjorli Fjellmat. Mittags direkt von der Piste herein, eine Pizza am Tisch teilen oder mit in die Hütte nehmen.",
           "practicalInfo": "Jede Pizza gibt es auch mit glutenfreiem Boden. In unserer Küche wird Weizenmehl verwendet; Gäste mit Zöliakie sollten mögliche Glutenspuren beachten.",
           "location": "",
-          "status": "approved"
+          "status": "needs_review"
         },
         "nl": {
           "name": "Bjorli Fjellkafe",
@@ -36,7 +36,7 @@
           "description": "Op de pizza’s vind je zure room en bufast-kaas van Avdem, Gangstad Blå, Dovre Brie en rendierworst van Bjorli Fjellmat. Kom ’s middags binnen vanaf de piste, deel een pizza aan tafel of neem hem mee naar je hut.",
           "practicalInfo": "Elke pizza kan met een glutenvrije bodem worden gemaakt. In onze keuken gebruiken we tarwebloem; gasten met coeliakie moeten rekening houden met sporen van gluten.",
           "location": "",
-          "status": "approved"
+          "status": "needs_review"
         },
         "da": {
           "name": "Bjorli Fjellkafe",
@@ -44,7 +44,7 @@
           "description": "På pizzaerne finder du cremefraiche og bufast-ost fra Avdem, Gangstad Blå, Dovre Brie og rensdyrpølse fra Bjorli Fjellmat. Kom ind fra pisten til frokost, del en pizza rundt om bordet, eller tag den med hjem i hytten.",
           "practicalInfo": "Alle pizzaer kan laves med glutenfri bund. Vi bruger hvedemel i køkkenet, så gæster med cøliaki bør tage højde for spor af gluten.",
           "location": "",
-          "status": "approved"
+          "status": "needs_review"
         },
         "sv": {
           "name": "Bjorli Fjellkafe",
@@ -52,7 +52,7 @@
           "description": "På pizzorna hittar du gräddfil och bufast-ost från Avdem, Gangstad Blå, Dovre Brie och renkorv från Bjorli Fjellmat. Kom in från backen till lunch, dela en pizza runt bordet eller ta med den hem till stugan.",
           "practicalInfo": "Alla pizzor kan göras med glutenfri botten. Vi använder vetemjöl i köket, så gäster med celiaki bör räkna med spår av gluten.",
           "location": "",
-          "status": "approved"
+          "status": "needs_review"
         }
       },
       "images": [
@@ -367,7 +367,6 @@
             "startDate": "2026-11-01",
             "endDate": "2026-11-01",
             "closed": false,
-            "note": "",
             "intervals": [
               {
                 "id": "november-2026-11-01-main",
@@ -375,14 +374,14 @@
                 "close": "17:00",
                 "closesNextDay": false
               }
-            ]
+            ],
+            "note": ""
           },
           {
             "id": "november-2026-11-06",
             "startDate": "2026-11-06",
             "endDate": "2026-11-06",
             "closed": false,
-            "note": "",
             "intervals": [
               {
                 "id": "november-2026-11-06-main",
@@ -390,14 +389,14 @@
                 "close": "00:00",
                 "closesNextDay": true
               }
-            ]
+            ],
+            "note": ""
           },
           {
             "id": "november-2026-11-07",
             "startDate": "2026-11-07",
             "endDate": "2026-11-07",
             "closed": false,
-            "note": "",
             "intervals": [
               {
                 "id": "november-2026-11-07-main",
@@ -405,14 +404,14 @@
                 "close": "02:00",
                 "closesNextDay": true
               }
-            ]
+            ],
+            "note": ""
           },
           {
             "id": "november-2026-11-08",
             "startDate": "2026-11-08",
             "endDate": "2026-11-08",
             "closed": false,
-            "note": "",
             "intervals": [
               {
                 "id": "november-2026-11-08-main",
@@ -420,14 +419,14 @@
                 "close": "17:00",
                 "closesNextDay": false
               }
-            ]
+            ],
+            "note": ""
           },
           {
             "id": "november-2026-11-13",
             "startDate": "2026-11-13",
             "endDate": "2026-11-13",
             "closed": false,
-            "note": "",
             "intervals": [
               {
                 "id": "november-2026-11-13-main",
@@ -435,14 +434,14 @@
                 "close": "00:00",
                 "closesNextDay": true
               }
-            ]
+            ],
+            "note": ""
           },
           {
             "id": "november-2026-11-14",
             "startDate": "2026-11-14",
             "endDate": "2026-11-14",
             "closed": false,
-            "note": "",
             "intervals": [
               {
                 "id": "november-2026-11-14-main",
@@ -450,14 +449,14 @@
                 "close": "02:00",
                 "closesNextDay": true
               }
-            ]
+            ],
+            "note": ""
           },
           {
             "id": "november-2026-11-15",
             "startDate": "2026-11-15",
             "endDate": "2026-11-15",
             "closed": false,
-            "note": "",
             "intervals": [
               {
                 "id": "november-2026-11-15-main",
@@ -465,14 +464,14 @@
                 "close": "17:00",
                 "closesNextDay": false
               }
-            ]
+            ],
+            "note": ""
           },
           {
             "id": "november-2026-11-20",
             "startDate": "2026-11-20",
             "endDate": "2026-11-20",
             "closed": false,
-            "note": "",
             "intervals": [
               {
                 "id": "november-2026-11-20-main",
@@ -480,14 +479,14 @@
                 "close": "00:00",
                 "closesNextDay": true
               }
-            ]
+            ],
+            "note": ""
           },
           {
             "id": "november-2026-11-21",
             "startDate": "2026-11-21",
             "endDate": "2026-11-21",
             "closed": false,
-            "note": "",
             "intervals": [
               {
                 "id": "november-2026-11-21-main",
@@ -495,14 +494,14 @@
                 "close": "02:00",
                 "closesNextDay": true
               }
-            ]
+            ],
+            "note": ""
           },
           {
             "id": "november-2026-11-22",
             "startDate": "2026-11-22",
             "endDate": "2026-11-22",
             "closed": false,
-            "note": "",
             "intervals": [
               {
                 "id": "november-2026-11-22-main",
@@ -510,14 +509,14 @@
                 "close": "17:00",
                 "closesNextDay": false
               }
-            ]
+            ],
+            "note": ""
           },
           {
             "id": "november-2026-11-27",
             "startDate": "2026-11-27",
             "endDate": "2026-11-27",
             "closed": false,
-            "note": "",
             "intervals": [
               {
                 "id": "november-2026-11-27-main",
@@ -525,14 +524,14 @@
                 "close": "00:00",
                 "closesNextDay": true
               }
-            ]
+            ],
+            "note": ""
           },
           {
             "id": "november-2026-11-28",
             "startDate": "2026-11-28",
             "endDate": "2026-11-28",
             "closed": false,
-            "note": "",
             "intervals": [
               {
                 "id": "november-2026-11-28-main",
@@ -540,14 +539,14 @@
                 "close": "02:00",
                 "closesNextDay": true
               }
-            ]
+            ],
+            "note": ""
           },
           {
             "id": "november-2026-11-29",
             "startDate": "2026-11-29",
             "endDate": "2026-11-29",
             "closed": false,
-            "note": "",
             "intervals": [
               {
                 "id": "november-2026-11-29-main",
@@ -555,7 +554,8 @@
                 "close": "17:00",
                 "closesNextDay": false
               }
-            ]
+            ],
+            "note": ""
           }
         ]
       },
@@ -576,8 +576,8 @@
       "translations": {
         "no": {
           "name": "Loftet",
-          "shortDescription": "Loftet ligger i andre etasje i Bjorli Fjellkafe. Her kan det være bar, quiz, afterski, undervisning og andre arrangementer.",
-          "description": "Loftet ligger i andre etasje i Bjorli Fjellkafe. Her kan det være bar, quiz, afterski, undervisning og andre arrangementer.",
+          "shortDescription": "Syntetisk kladd fra samtidig økt A",
+          "description": "Syntetisk kladd fra samtidig økt A",
           "practicalInfo": "",
           "location": "",
           "status": "approved"
@@ -588,7 +588,7 @@
           "description": "Loftet is on the second floor of Bjorli Fjellkafe. It can host a bar, quiz nights, après-ski, teaching and other events.",
           "practicalInfo": "",
           "location": "",
-          "status": "approved"
+          "status": "needs_review"
         },
         "de": {
           "name": "Loftet",
@@ -596,7 +596,7 @@
           "description": "Loftet liegt im ersten Obergeschoss der Bjorli Fjellkafe. Hier kann es Bar, Quiz, Après-Ski, Unterricht und andere Veranstaltungen geben.",
           "practicalInfo": "",
           "location": "",
-          "status": "approved"
+          "status": "needs_review"
         },
         "nl": {
           "name": "Loftet",
@@ -604,7 +604,7 @@
           "description": "Loftet ligt op de eerste verdieping van Bjorli Fjellkafe. Hier kan een bar, quiz, après-ski, les of een ander evenement plaatsvinden.",
           "practicalInfo": "",
           "location": "",
-          "status": "approved"
+          "status": "needs_review"
         },
         "da": {
           "name": "Loftet",
@@ -612,7 +612,7 @@
           "description": "Loftet ligger på første sal i Bjorli Fjellkafe. Her kan der være bar, quiz, afterski, undervisning og andre arrangementer.",
           "practicalInfo": "",
           "location": "",
-          "status": "approved"
+          "status": "needs_review"
         },
         "sv": {
           "name": "Loftet",
@@ -620,7 +620,7 @@
           "description": "Loftet ligger på andra våningen i Bjorli Fjellkafe. Här kan det vara bar, quiz, afterski, undervisning och andra evenemang.",
           "practicalInfo": "",
           "location": "",
-          "status": "approved"
+          "status": "needs_review"
         }
       },
       "images": [],
@@ -661,7 +661,7 @@
           "description": "Heiskroa carries on as a warm-up room. Pop in to warm up, wait for the others or take a simple break during your ski day.",
           "practicalInfo": "",
           "location": "",
-          "status": "approved"
+          "status": "needs_review"
         },
         "de": {
           "name": "Heiskroa",
@@ -669,7 +669,7 @@
           "description": "Heiskroa bleibt als Wärmestube erhalten. Hier können Sie sich aufwärmen, auf andere warten und eine einfache Pause im Skitag einlegen.",
           "practicalInfo": "",
           "location": "",
-          "status": "approved"
+          "status": "needs_review"
         },
         "nl": {
           "name": "Heiskroa",
@@ -677,7 +677,7 @@
           "description": "Heiskroa blijft een opwarmruimte. Hier kun je opwarmen, op anderen wachten en een eenvoudige pauze nemen tijdens de skidag.",
           "practicalInfo": "",
           "location": "",
-          "status": "approved"
+          "status": "needs_review"
         },
         "da": {
           "name": "Heiskroa",
@@ -685,7 +685,7 @@
           "description": "Heiskroa fortsætter som varmestue. Her kan du varme dig, vente på andre og tage en enkel pause i løpet af skidagen.",
           "practicalInfo": "",
           "location": "",
-          "status": "approved"
+          "status": "needs_review"
         },
         "sv": {
           "name": "Heiskroa",
@@ -693,15 +693,15 @@
           "description": "Heiskroa finns kvar som värmestuga. Här kan du värma dig, vänta på andra och ta en enkel paus under skiddagen.",
           "practicalInfo": "",
           "location": "",
-          "status": "approved"
+          "status": "needs_review"
         }
       },
       "images": [
         {
           "id": "heiskroa",
-          "source": "builtin:heiskroa",
+          "source": "food-public:revisions/9824b449-cf3c-4786-b005-e6fd952b908c/26791895-14c7-4fbf-b84c-d6d261cc24cc.png",
           "alt": {
-            "no": "Heiskroa ved skibakken på Bjorli med gjester på solterrassen.",
+            "no": "Syntetisk testbilde",
             "en": "Heiskroa by the ski slope in Bjorli, with guests on the sunny terrace.",
             "de": "Heiskroa an der Skipiste in Bjorli mit Gästen auf der sonnigen Terrasse.",
             "nl": "Heiskroa bij de skipiste in Bjorli, met gasten op het zonnige terras.",
@@ -710,13 +710,65 @@
           }
         }
       ],
-      "menuPdf": null,
-      "menuPdfLanguages": [],
-      "menu": [],
+      "menuPdf": "food-public:revisions/9824b449-cf3c-4786-b005-e6fd952b908c/82dc215b-b1f1-4731-8927-623ec7584ff2.pdf",
+      "menuPdfLanguages": [
+        "no"
+      ],
+      "menu": [
+        {
+          "id": "4dffc439-4a79-4950-831c-510fb692bf5b",
+          "position": 0,
+          "visible": true,
+          "priceNok": 189,
+          "allergens": [],
+          "translations": {
+            "no": {
+              "name": "SYNTETISK TEST – ikte ekte tilbud",
+              "description": "Kun for isolert automatisk test."
+            },
+            "en": {
+              "name": "",
+              "description": ""
+            },
+            "de": {
+              "name": "",
+              "description": ""
+            },
+            "nl": {
+              "name": "",
+              "description": ""
+            },
+            "da": {
+              "name": "",
+              "description": ""
+            },
+            "sv": {
+              "name": "",
+              "description": ""
+            }
+          }
+        }
+      ],
       "categories": [],
       "opening": {
         "weekly": [],
-        "exceptions": []
+        "exceptions": [
+          {
+            "id": "b59d1a2f-31b4-4ba3-9af0-95dde471e0ab",
+            "startDate": "2026-12-27",
+            "endDate": "2026-12-27",
+            "closed": false,
+            "intervals": [
+              {
+                "id": "8aa0acae-a7fc-4e7f-9376-40be65b7d911",
+                "open": "18:00",
+                "close": "02:00",
+                "closesNextDay": true
+              }
+            ],
+            "note": ""
+          }
+        ]
       },
       "openingText": {
         "no": "",

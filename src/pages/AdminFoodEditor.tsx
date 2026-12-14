@@ -14,7 +14,7 @@ import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { canAccessEditor, canAccessFood, isFullAdmin, type AppRole } from '@/lib/auth/roles';
 import { hasCurrentEditorMfa } from '@/lib/auth/mfa';
-import { parseFoodSnapshot, venueFromSnapshot } from '@/lib/food/content';
+import { markFoodTranslationsForReview, parseFoodSnapshot, venueFromSnapshot } from '@/lib/food/content';
 import type { FoodDraftRow, FoodPublishStateRow, FoodRevisionRow, FoodSnapshot, FoodVenueContent, TranslationStatus } from '@/lib/food/types';
 import { FOOD_LOCALES } from '@/lib/food/types';
 import type { Locale } from '@/i18n/locales/types';
@@ -135,6 +135,32 @@ export default function AdminFoodEditor() {
     return () => window.removeEventListener('beforeunload', warn);
   }, [dirty]);
 
+  // A source-file update can reload the development preview while a candidate builds.
+  // Resume from the durable job state instead of losing progress after that reload.
+  useEffect(() => {
+    const pending = publishState?.pending_revision_id;
+    if (busy !== null || publishState?.status !== 'publishing' || !pending) return;
+    let stopped = false;
+    const check = async () => {
+      const { data } = await supabase.from('food_publish_state').select('*').eq('id', true).single();
+      if (stopped || !data || data.pending_revision_id === pending) return;
+      const state = data as FoodPublishStateRow;
+      setPublishState(state);
+      if (state.status === 'published' && state.active_revision_id === pending) {
+        const { nextSnapshot, nextDrafts } = await readContent();
+        setContent(clone(nextDrafts[selectedSlug]?.content ?? venueFromSnapshot(nextSnapshot, selectedSlug)));
+        setVersion(nextDrafts[selectedSlug]?.version ?? 0);
+        setDirty(false);
+        toast({ title: 'Publisert i forhåndsvisningen', description: `Alle seks språk er bygget fra revisjon ${pending.slice(0, 8)}.` });
+      } else if (state.status === 'failed') {
+        toast({ title: 'Publisering feilet', description: `${state.last_error ?? 'Ukjent feil'} Forrige versjon og kladden er bevart.`, variant: 'destructive' });
+      }
+    };
+    const timer = window.setInterval(() => void check(), 2000);
+    void check();
+    return () => { stopped = true; window.clearInterval(timer); };
+  }, [busy, publishState?.pending_revision_id, publishState?.status, readContent, selectedSlug, toast]);
+
   const activeVenue = snapshot ? venueFromSnapshot(snapshot, selectedSlug) : null;
   const updateContent = (next: FoodVenueContent) => { setContent(next); setDirty(true); setHistoryPreview(null); };
   const selectVenue = (slug: string, nextTab?: Tab) => {
@@ -161,8 +187,9 @@ export default function AdminFoodEditor() {
       return false;
     }
     setBusy('save');
+    const toSave = markFoodTranslationsForReview(drafts[selectedSlug]?.content ?? activeVenue ?? content, content);
     const { data, error } = await supabase.rpc('save_food_draft', {
-      p_venue_slug: selectedSlug, p_content: content as never, p_base_revision_id: snapshot.revisionId, p_expected_version: version,
+      p_venue_slug: selectedSlug, p_content: toSave as never, p_base_revision_id: snapshot.revisionId, p_expected_version: version,
     });
     setBusy(null);
     if (error || !data?.[0]) {
@@ -170,8 +197,9 @@ export default function AdminFoodEditor() {
       return false;
     }
     const nextVersion = data[0].version;
-    const row: FoodDraftRow = { venue_id: '', content: clone(content), base_revision_id: snapshot.revisionId, version: nextVersion, updated_by: userId, updated_at: data[0].updated_at };
+    const row: FoodDraftRow = { venue_id: '', content: clone(toSave), base_revision_id: snapshot.revisionId, version: nextVersion, updated_by: userId, updated_at: data[0].updated_at };
     setVersion(nextVersion);
+    setContent(clone(toSave));
     setDrafts((current) => ({ ...current, [selectedSlug]: row }));
     setDirty(false);
     toast({ title: 'Kladd lagret', description: 'Ingen byggejobb er startet, og offentlig innhold er uendret.' });

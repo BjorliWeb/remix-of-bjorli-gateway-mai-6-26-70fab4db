@@ -20,3 +20,4 @@
 - Fnugg 'open now' is decided only by `resolveOperationalState`/`resolveFreshness` in `src/lib/integrations/fnugg.ts` (season dates + valid lift counts, Europe/Oslo) — Fnugg's `resort_open` is a season flag and must never mean open now.
 - Security changes awaiting production approval stay as SQL proposals under docs/security/pending, outside migration discovery; validate their RLS and rollback using the disposable local PostgreSQL harness before applying identical SQL through the migration tool.
 - Webcam 7 (right lens) logic lives in Node/Deno-safe `src/lib/webcam7/` and is visible in production only because the owner approved activation on 2026-12-10 via `gate.ts` — webcam 6's newest-frame logic, thresholds and state must never change for it.
+- Food content uses Node-safe `src/lib/food/` and one immutable revision shared by React and prerender; invalid snapshots abort the build, and every dated exception stays in first HTML so future dates need no rebuild.

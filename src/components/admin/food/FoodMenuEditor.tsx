@@ -9,7 +9,7 @@ import { FOOD_LOCALES } from '@/lib/food/types';
 
 const ALLERGENS = [
   ['gluten', 'Gluten'], ['milk', 'Melk'], ['egg', 'Egg'], ['fish', 'Fisk'], ['shellfish', 'Skalldyr'],
-  ['nuts', 'Nøtter'], ['peanuts', 'Peaunøtter'], ['soy', 'Soya'], ['celery', 'Selleri'], ['mustard', 'Sennep'],
+  ['nuts', 'Nøtter'], ['peanuts', 'Peanøtter'], ['soy', 'Soya'], ['celery', 'Selleri'], ['mustard', 'Sennep'],
   ['sesame', 'Sesam'], ['sulfites', 'Sulfitter'], ['lupin', 'Lupin'], ['molluscs', 'Bløtdyr'],
 ] as const;
 

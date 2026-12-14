@@ -3,9 +3,9 @@ import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
-import postgres from 'postgres';
 import { createClient } from '@supabase/supabase-js';
 import { parseFoodSnapshot } from '../src/lib/food/content';
+import type { FoodSnapshot } from '../src/lib/food/types';
 import { LOCALES, LOCALE_PREFIX } from '../src/i18n/locales/types';
 import { ROUTE_SLUGS } from '../src/i18n/routes';
 
@@ -14,7 +14,7 @@ const revisionId = arg('--revision');
 const buildJobId = arg('--job');
 const simulateFailure = process.argv.includes('--simulate-failure');
 if (!revisionId || !buildJobId) throw new Error('revision and job are required');
-const sql = postgres({ onnotice: () => undefined });
+const service = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
 const activePath = resolve(process.cwd(), 'src/generated/food-content.json');
 const previousContent = readFileSync(activePath, 'utf8');
 const work = resolve(process.cwd(), '.cache/food-builds', buildJobId);
@@ -27,15 +27,26 @@ let mediaPublished = false;
 
 const run = (command: string, args: string[], extraEnv: Record<string, string> = {}) => new Promise<void>((resolveRun, reject) => {
   console.log(`[food-publish] ${command} ${args.join(' ')}`);
-  const child = spawn(command, args, { cwd: process.cwd(), env: { ...process.env, ...extraEnv }, stdio: ['ignore', 'inherit', 'inherit'] });
+  const child = spawn(command, args, { cwd: process.cwd(), env: {
+    ...process.env,
+    // Existing export/prerender helpers must use this draft's local backend,
+    // never the viewer-authenticated preview hostname.
+    VITE_SUPABASE_URL: process.env.SUPABASE_URL,
+    VITE_SUPABASE_PUBLISHABLE_KEY: process.env.SUPABASE_PUBLISHABLE_KEY,
+    ...extraEnv,
+  }, stdio: ['ignore', 'inherit', 'inherit'] });
   child.once('close', (code) => code === 0 ? resolveRun() : reject(new Error(`${command} exited ${code}`)));
 });
 
 async function complete(success: boolean, error: string | null, hash: string | null) {
-  await sql`select public.complete_food_publish(${revisionId}::uuid, ${buildJobId}::uuid, ${success}, ${hash}, ${error})`;
+  const { data, error: completionError } = await service.rpc('complete_food_publish', {
+    p_revision_id: revisionId, p_build_job_id: buildJobId, p_success: success,
+    p_content_sha256: hash, p_error: error,
+  });
+  if (completionError || data !== true) throw new Error(completionError?.message ?? 'candidate activation was not accepted');
 }
 
-function verifyHtml(content: string) {
+function verifyHtml(content: FoodSnapshot) {
   for (const locale of LOCALES) {
     for (const route of ['mat-og-drikke', 'apningstider'] as const) {
       const prefix = LOCALE_PREFIX[locale];
@@ -56,15 +67,14 @@ async function publishMedia() {
   const raw = readFileSync(activePath, 'utf8');
   const refs = Array.from(new Set(Array.from(raw.matchAll(new RegExp(`food-public:revisions/${revisionId}/([0-9a-f-]{36})\\.(jpg|png|webp|pdf)`, 'gi'))).map((match) => ({ id: match[1], extension: match[2].toLowerCase() }))));
   if (!refs.length) return;
-  const storage = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
   mkdirSync(candidateMedia, { recursive: true });
   for (const ref of refs) {
-    const { data: rows, error } = await storage.from('food_media').select('id,draft_path,mime_type,byte_size,sha256').eq('id', ref.id).limit(1);
+    const { data: rows, error } = await service.from('food_media').select('id,draft_path,mime_type,byte_size,sha256').eq('id', ref.id).limit(1);
     if (error || rows?.length !== 1) throw new Error(`unregistered media ${ref.id}`);
     const media = rows[0];
     const expectedExtension = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'application/pdf': 'pdf' }[media.mime_type as string];
     if (expectedExtension !== ref.extension) throw new Error(`media extension mismatch ${ref.id}`);
-    const { data: blob, error: downloadError } = await storage.storage.from('food-drafts').download(media.draft_path);
+    const { data: blob, error: downloadError } = await service.storage.from('food-drafts').download(media.draft_path);
     if (downloadError || !blob) throw new Error(`media download failed ${ref.id}`);
     const bytes = new Uint8Array(await blob.arrayBuffer());
     const hash = createHash('sha256').update(bytes).digest('hex');
@@ -77,11 +87,14 @@ async function publishMedia() {
 }
 
 async function main() {
-  const rows = await sql`select r.content, r.status, s.active_revision_id, s.pending_revision_id, s.build_job_id
-    from public.food_revisions r join public.food_publish_state s on s.pending_revision_id = r.id
-    where r.id = ${revisionId} and s.build_job_id = ${buildJobId} and r.status = 'publishing' and s.status = 'publishing'`;
-  if (rows.length !== 1) throw new Error('candidate is not the one pending job');
-  const content = parseFoodSnapshot(rows[0].content);
+  const [candidateResult, stateResult] = await Promise.all([
+    service.from('food_revisions').select('content,status').eq('id', revisionId).single(),
+    service.from('food_publish_state').select('pending_revision_id,build_job_id,status').eq('id', true).single(),
+  ]);
+  if (candidateResult.error || stateResult.error || candidateResult.data.status !== 'publishing'
+    || stateResult.data.status !== 'publishing' || stateResult.data.pending_revision_id !== revisionId
+    || stateResult.data.build_job_id !== buildJobId) throw new Error('candidate is not the one pending job');
+  const content = parseFoodSnapshot(candidateResult.data.content);
   if (content.revisionId !== revisionId) throw new Error('candidate content has wrong revision id');
   if (simulateFailure) {
     await complete(false, 'Kontrollert testfeil: kandidaten ble ikke bygget eller aktivert.', null);
@@ -122,4 +135,4 @@ main().catch(async (error) => {
   if (mediaPublished) rmSync(publicMedia, { recursive: true, force: true });
   try { await complete(false, message.slice(0, 500), null); } catch (completionError) { console.error('[food-publish] could not record failure', completionError); }
   process.exitCode = 1;
-}).finally(() => sql.end());
+});

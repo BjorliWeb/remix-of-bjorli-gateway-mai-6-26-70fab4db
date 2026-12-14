@@ -62,6 +62,7 @@ import { alpineFactsHtml, nordicPageHtml, trailMapPageHtml, weatherNordicHtml } 
 import { getOpeningHoursData } from '../src/lib/cms/openingHoursData';
 import { openingHoursCopy } from '../src/lib/openingHours/seasonView';
 import { osloToday } from '../src/lib/openingHours/season';
+import { formatFoodPrice } from '../src/lib/food/openingHours';
 import { getSkiSchoolData } from '../src/lib/cms/skiSchoolData';
 import { getSubPageData, isSubPageSlug } from '../src/lib/cms/subpageData';
 import { getActiveHomepageCampaign, isCampaignCtaActive } from '../src/lib/cms/campaignData';
@@ -612,11 +613,16 @@ const fjellkafeHoursHtml = (locale: Locale): string => {
   const menuPdf = venue.menuPdf ? publicFoodSource(venue.menuPdf) : null;
   const otherVenues = snapshot.venues.filter((item) => item.slug !== 'fjellkafe' && item.visible).map((item) => {
     const display = foodOpeningDisplay(item, locale, osloToday());
-    if (!display.text && !display.rows.length) return '';
+    const translated = item.translations[locale] ?? item.translations.no;
+    const menu = item.menu.filter((entry) => entry.visible).sort((a, b) => a.position - b.position);
+    if (!display.text && !display.rows.length && !translated.description && !menu.length) return '';
     return `\n    <section data-food-opening="${escapeHtml(display.title)}" style="margin:2rem 0 0">
       <h2 style="font-size:1.35rem;margin:0 0 0.5rem">${escapeHtml(display.title)}</h2>
+      ${translated.description ? `<p>${escapeHtml(translated.description)}</p>` : ''}
       ${display.text ? `<p>${escapeHtml(display.text)}</p>` : ''}
       ${display.rows.length ? `<ul>${display.rows.map((r) => `<li><strong>${escapeHtml(r.label ?? '')}:</strong> ${escapeHtml(r.text)}</li>`).join('')}</ul>` : ''}
+      ${menu.length ? `<ul data-food-menu="${escapeHtml(item.slug)}">${menu.map((entry) => `<li><strong>${escapeHtml(entry.translations[locale]?.name || entry.translations.no.name)}</strong> – ${escapeHtml(formatFoodPrice(locale, entry.priceNok))}<br>${escapeHtml(entry.translations[locale]?.description || entry.translations.no.description)}</li>`).join('')}</ul>` : ''}
+      ${item.menuPdf ? `<p><a href="${escapeHtml(publicFoodSource(item.menuPdf))}" type="application/pdf">${escapeHtml(fk.ctaMenu)}</a></p>` : ''}
     </section>`;
   }).join('');
   return `\n    <section id="fjellkafe" data-fjellkafe-hours data-food-revision="${escapeHtml(snapshot.revisionId)}" style="margin:2rem 0 0">

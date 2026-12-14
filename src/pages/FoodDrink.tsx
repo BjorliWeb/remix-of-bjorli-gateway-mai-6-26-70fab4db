@@ -6,6 +6,7 @@ import spisestedeneLogo from '@/assets/logos/bjorli-mat-og-drikke-spisestedene-l
 import { SPISESTEDENE_INSTAGRAM_HANDLE, SPISESTEDENE_INSTAGRAM_URL } from '@/lib/cms/winterProgram2026';
 import { motion } from 'framer-motion';
 import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import FaqBlock from '@/components/seo/FaqBlock';
 import { Link } from 'react-router-dom';
 import { useLocalizedPath } from '@/i18n/useLocalizedPath';
@@ -18,6 +19,7 @@ import type { Locale } from '@/i18n/locales/types';
 import { trackExternalPartnerClick } from '@/lib/analytics';
 
 import { osloToday } from '@/lib/openingHours/season';
+import { formatFoodPrice } from '@/lib/food/openingHours';
 import {
   FJELLKAFE_MENU_PREVIEW,
   FJELLKAFE_MENU_PREVIEW_LG,
@@ -737,6 +739,20 @@ const FoodDrink = () => {
                 {heiskroaHours.rows.length > 0 && (
                   <ul className="mt-3 space-y-1 text-foreground" data-food-hours="heiskroa">
                     {heiskroaHours.rows.map((row) => <li key={row.label}><strong>{row.label}:</strong> {row.text}</li>)}
+                  </ul>
+                )}
+                {heiskroa.menuPdf && <Button variant="outline" size="sm" className="mt-4" asChild><a href={publicFoodSource(heiskroa.menuPdf)} target="_blank" rel="noreferrer"><FileText /> {fk.ctaMenu}</a></Button>}
+                {heiskroa.menu.some((item) => item.visible) && (
+                  <ul className="mt-4 space-y-3" data-food-menu="heiskroa">
+                    {heiskroa.menu.filter((item) => item.visible).sort((a, b) => a.position - b.position).map((item) => (
+                      <li key={item.id} className="border-t border-border pt-3">
+                        <div className="flex items-baseline justify-between gap-4">
+                          <strong>{item.translations[locale]?.name || item.translations.no.name}</strong>
+                          <span>{formatFoodPrice(locale, item.priceNok)}</span>
+                        </div>
+                        {(item.translations[locale]?.description || item.translations.no.description) && <p className="mt-1 text-sm text-muted-foreground">{item.translations[locale]?.description || item.translations.no.description}</p>}
+                      </li>
+                    ))}
                   </ul>
                 )}
               </div>

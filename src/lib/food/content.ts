@@ -57,6 +57,19 @@ export function venueFromSnapshot(snapshot: FoodSnapshot, slug: string): FoodVen
   return venue;
 }
 
+/** Mirror the server's review rule in the editor so later media saves cannot reset it. */
+export function markFoodTranslationsForReview(previous: FoodVenueContent, current: FoodVenueContent): FoodVenueContent {
+  const menuSource = (venue: FoodVenueContent) => venue.menu.map((item) => ({ id: item.id, text: item.translations.no }));
+  const changed = JSON.stringify(previous.translations.no) !== JSON.stringify(current.translations.no)
+    || JSON.stringify(menuSource(previous)) !== JSON.stringify(menuSource(current));
+  if (!changed) return current;
+  const next = JSON.parse(JSON.stringify(current)) as FoodVenueContent;
+  for (const locale of FOOD_LOCALES.filter((item) => item !== 'no')) {
+    next.translations[locale].status = previous.translations[locale]?.name ? 'needs_review' : 'missing';
+  }
+  return next;
+}
+
 export function localizedVenue(venue: FoodVenueContent, locale: Locale) {
   return venue.translations[locale] ?? venue.translations.no;
 }

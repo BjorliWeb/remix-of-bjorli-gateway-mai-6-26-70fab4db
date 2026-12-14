@@ -120,12 +120,12 @@ const AdminLogin = () => {
             </p>
             <form onSubmit={submit} className="space-y-4">
               <div>
-                <Label className="mb-1.5 block text-sm">E-post</Label>
-                <Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+                <Label className="mb-1.5 block text-sm" htmlFor="admin-email">E-post</Label>
+                <Input id="admin-email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
               </div>
               <div>
-                <Label className="mb-1.5 block text-sm">Passord</Label>
-                <Input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+                <Label className="mb-1.5 block text-sm" htmlFor="admin-password">Passord</Label>
+                <Input id="admin-password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
               </div>
               <Button type="submit" disabled={loading} className="w-full">
                 {loading ? 'Logger inn …' : 'Logg inn'}
@@ -155,8 +155,9 @@ const AdminLogin = () => {
                 </p>
                 <form onSubmit={submitReset} className="space-y-4">
                   <div>
-                    <Label className="mb-1.5 block text-sm">E-post</Label>
+                    <Label className="mb-1.5 block text-sm" htmlFor="reset-email">E-post</Label>
                     <Input
+                      id="reset-email"
                       type="email"
                       required
                       value={resetEmail}
