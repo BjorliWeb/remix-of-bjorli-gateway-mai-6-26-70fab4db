@@ -8,6 +8,9 @@ import { motion } from 'framer-motion';
 import LiveFnuggStatus from '@/components/LiveFnuggStatus';
 import { getOpeningHoursData } from '@/lib/cms/openingHoursData';
 import { openingHoursCopy, type Section } from '@/lib/openingHours/seasonView';
+import { useFoodPreview } from '@/lib/food/previewContext';
+import { getPublishedFoodSnapshot } from '@/lib/food/published';
+import { osloToday } from '@/lib/openingHours/season';
 
 const SectionLinks = ({ section }: { section: Section }) => {
   const lp = useLocalizedPath();
@@ -67,12 +70,16 @@ const SeasonSection = ({ s, i, pastLabel }: { s: Section; i: number; pastLabel: 
 );
 
 const OpeningHours = () => {
-  const { locale } = useLanguage();
-  const data = getOpeningHoursData(locale);
+  const language = useLanguage();
+  const preview = useFoodPreview();
+  const locale = preview?.locale ?? language.locale;
+  const today = preview?.date ?? osloToday();
+  const snapshot = preview?.snapshot ?? getPublishedFoodSnapshot();
+  const data = getOpeningHoursData(locale, today, snapshot);
   const copy = openingHoursCopy(locale);
 
   return (
-    <div>
+    <div data-food-revision={snapshot.revisionId}>
       <PageHero title={data.title} subtitle={data.subtitle} image={heroImage} />
       <section className="py-20 px-4">
         <div className="container mx-auto max-w-2xl">
@@ -109,6 +116,21 @@ const OpeningHours = () => {
               )}
               {data.fjellkafe.text && <p className="text-foreground leading-relaxed">{data.fjellkafe.text}</p>}
             </section>
+
+            {data.foodVenues.map((venue) => (
+              <section key={venue.title} data-food-opening={venue.title} className="bg-card rounded-xl p-6 shadow-md border border-border" aria-label={venue.title}>
+                <div className="flex items-start gap-3 mb-3">
+                  <Clock className="h-6 w-6 text-secondary shrink-0 mt-0.5" aria-hidden />
+                  <h2 className="font-display text-xl font-bold text-foreground leading-tight">{venue.title}</h2>
+                </div>
+                {venue.rows.length > 0 && (
+                  <ul className="space-y-2">
+                    {venue.rows.map((row) => <li key={row.label} className="text-foreground leading-relaxed"><span className="font-semibold">{row.label}:</span> {row.text}</li>)}
+                  </ul>
+                )}
+                {venue.text && <p className="text-foreground leading-relaxed">{venue.text}</p>}
+              </section>
+            ))}
 
             {/* Other existing opening hours (shop) — unchanged. */}
             {data.hours.map((h, i) => (

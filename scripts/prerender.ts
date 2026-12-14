@@ -39,12 +39,9 @@ import { dirname, resolve } from 'node:path';
 import { LOCALES, LOCALE_LABELS, LOCALE_PREFIX, type Locale } from '../src/i18n/locales/types';
 import { ROUTE_SLUGS, slugForCanonical, type CanonicalRoute } from '../src/i18n/routes';
 import { ogImageForCanonicalPath, seoForCanonicalPath, type RouteSeoEntry } from '../src/lib/seo/routeSeo';
-import {
-  FJELLKAFE_COPY,
-  FJELLKAFE_MENU_PDF,
-  FJELLKAFE_PHONE_DISPLAY,
-  FJELLKAFE_PHONE_HREF,
-} from '../src/lib/fjellkafe/fjellkafeCopy';
+import { getPublishedFoodSnapshot } from '../src/lib/food/published';
+import { fjellkafeView, foodOpeningDisplay } from '../src/lib/food/views';
+import { publicFoodSource, venueFromSnapshot } from '../src/lib/food/content';
 import { ROUTE_LEADS, leadForCanonicalPath, type RouteLeadEntry } from '../src/lib/seo/routeLeads';
 import { buildWebPage } from '../src/lib/seo/schema';
 import {
@@ -63,7 +60,7 @@ import { getHomepageData } from '../src/lib/cms/homepageData';
 import { getSkiCenterData } from '../src/lib/cms/skiCenterData';
 import { alpineFactsHtml, nordicPageHtml, trailMapPageHtml, weatherNordicHtml } from './lib/resortFactsHtml';
 import { getOpeningHoursData } from '../src/lib/cms/openingHoursData';
-import { fjellkafeNovemberActive, fjellkafeNovemberRows, openingHoursCopy } from '../src/lib/openingHours/seasonView';
+import { openingHoursCopy } from '../src/lib/openingHours/seasonView';
 import { osloToday } from '../src/lib/openingHours/season';
 import { getSkiSchoolData } from '../src/lib/cms/skiSchoolData';
 import { getSubPageData, isSubPageSlug } from '../src/lib/cms/subpageData';
@@ -80,7 +77,7 @@ import {
   type SnapshotEntry,
 } from './lib/cmsSnapshot';
 
-const DIST = resolve(process.cwd(), 'dist');
+const DIST = resolve(process.cwd(), process.env.BJORLI_DIST_DIR || 'dist');
 /**
  * Indexable URLs are pinned to the canonical apex origin regardless of the
  * build environment: a preview build must never bake a *.pages.dev or www
@@ -583,43 +580,59 @@ ${sec.rows.map((r) => `        <li>${r.label ? `<strong>${escapeHtml(r.label)}:<
     <p style="font-size:1.125rem;line-height:1.55;max-width:65ch;margin:0 0 1.5rem;color:#334">${escapeHtml(data.subtitle)}</p>
     <p style="line-height:1.6;max-width:65ch;color:#223;margin:0 0 1rem">${escapeHtml(data.statusNow)}</p>
 ${data.sections.filter((x) => x.id !== 'disclaimer').map(sectionHtml).join('\n')}
-    <section data-fjellkafe-opening style="margin:0 0 1.5rem">
+    <section data-fjellkafe-opening data-food-revision="${escapeHtml(getPublishedFoodSnapshot().revisionId)}" style="margin:0 0 1.5rem">
       <h2 style="font-size:1.25rem;margin:0 0 0.5rem">${escapeHtml(data.fjellkafe.title)}${data.fjellkafe.subtitle ? ` – ${escapeHtml(data.fjellkafe.subtitle)}` : ''}</h2>${data.fjellkafe.rows.length ? `
       <ul style="margin:0 0 0.5rem;padding-left:1.25rem;line-height:1.7">${data.fjellkafe.rows.map((r) => `<li><strong>${escapeHtml(r.label ?? '')}:</strong> ${escapeHtml(r.text)}</li>`).join('')}</ul>` : ''}${data.fjellkafe.text ? `
       <p style="margin:0">${escapeHtml(data.fjellkafe.text)}</p>` : ''}
-    </section>
+     </section>
+${data.foodVenues.map((venue) => `    <section data-food-opening="${escapeHtml(venue.title)}" style="margin:0 0 1.5rem">
+      <h2 style="font-size:1.25rem;margin:0 0 0.5rem">${escapeHtml(venue.title)}</h2>
+      ${venue.rows.length ? `<ul style="margin:0 0 0.5rem;padding-left:1.25rem;line-height:1.7">${venue.rows.map((r) => `<li><strong>${escapeHtml(r.label ?? '')}:</strong> ${escapeHtml(r.text)}</li>`).join('')}</ul>` : ''}
+      ${venue.text ? `<p style="margin:0">${escapeHtml(venue.text)}</p>` : ''}
+    </section>`).join('\n')}
     <ul style="margin:0 0 1.5rem;padding-left:1.25rem;line-height:1.7">\n${hours}
     </ul>
 ${data.sections.filter((x) => x.id === 'disclaimer').map(sectionHtml).join('\n')}`;
   return skeletonShell({ locale, canonical: 'apningstider', main });
 };
 
-/** Crawler-visible Bjorli Fjellkafe opening info for /mat-og-drikke (same source as the page). */
+/** Crawler-visible food content from the exact snapshot bundled into React. */
 const fjellkafeHoursHtml = (locale: Locale): string => {
-  const oh = openingHoursCopy(locale);
-  const nov = fjellkafeNovemberActive(osloToday())
-    ? `\n      <h3 style="font-size:1.1rem;margin:1rem 0 0.5rem">${escapeHtml(oh.fjellkafeNovemberTitle)}</h3>
-      <ul style="margin:0;padding-left:1.25rem;line-height:1.7">${fjellkafeNovemberRows(locale).map((r) => `<li><strong>${escapeHtml(r.label ?? '')}:</strong> ${escapeHtml(r.text)}</li>`).join('')}</ul>`
+  const snapshot = getPublishedFoodSnapshot();
+  const venue = venueFromSnapshot(snapshot, 'fjellkafe');
+  const fk = fjellkafeView(snapshot, locale);
+  const hours = foodOpeningDisplay(venue, locale, osloToday());
+  const hourRows = hours.rows.length
+    ? `\n      <ul style="margin:0;padding-left:1.25rem;line-height:1.7">${hours.rows.map((r) => `<li><strong>${escapeHtml(r.label ?? '')}:</strong> ${escapeHtml(r.text)}</li>`).join('')}</ul>`
     : '';
-  const fk = FJELLKAFE_COPY[locale];
   const pizzas = fk.pizzas
     .map((p) => `<li><strong>${escapeHtml(p.name)}</strong> – ${escapeHtml(`${p.price} ${fk.currency}`)}<br>${escapeHtml(p.toppings)}</li>`)
     .join('');
-  const tel = `<a href="${FJELLKAFE_PHONE_HREF}">${escapeHtml(FJELLKAFE_PHONE_DISPLAY)}</a>`;
-  return `\n    <section id="fjellkafe" data-fjellkafe-hours style="margin:2rem 0 0">
-      <h2 style="font-size:1.35rem;margin:0 0 0.5rem">Bjorli Fjellkafe</h2>
+  const tel = `<a href="${venue.phoneHref}">${escapeHtml(venue.phoneDisplay)}</a>`;
+  const menuPdf = venue.menuPdf ? publicFoodSource(venue.menuPdf) : null;
+  const otherVenues = snapshot.venues.filter((item) => item.slug !== 'fjellkafe' && item.visible).map((item) => {
+    const display = foodOpeningDisplay(item, locale, osloToday());
+    if (!display.text && !display.rows.length) return '';
+    return `\n    <section data-food-opening="${escapeHtml(display.title)}" style="margin:2rem 0 0">
+      <h2 style="font-size:1.35rem;margin:0 0 0.5rem">${escapeHtml(display.title)}</h2>
+      ${display.text ? `<p>${escapeHtml(display.text)}</p>` : ''}
+      ${display.rows.length ? `<ul>${display.rows.map((r) => `<li><strong>${escapeHtml(r.label ?? '')}:</strong> ${escapeHtml(r.text)}</li>`).join('')}</ul>` : ''}
+    </section>`;
+  }).join('');
+  return `\n    <section id="fjellkafe" data-fjellkafe-hours data-food-revision="${escapeHtml(snapshot.revisionId)}" style="margin:2rem 0 0">
+      <h2 style="font-size:1.35rem;margin:0 0 0.5rem">${escapeHtml(fk.heading)}</h2>
       <p style="line-height:1.6;max-width:65ch;margin:0 0 0.75rem">${escapeHtml(fk.lede)} ${escapeHtml(fk.body)}</p>
       <p style="line-height:1.6;max-width:65ch;margin:0 0 0.75rem">${escapeHtml(`${fk.servingLabel}: ${fk.servingValue}.`)} ${escapeHtml(fk.takeawayLabel)}: ${tel}</p>
-      <p style="line-height:1.6;max-width:65ch;margin:0">${escapeHtml(`${oh.fjellkafe} ${oh.loungen}`)}</p>${nov}
+      ${hours.text ? `<p style="line-height:1.6;max-width:65ch;margin:0">${escapeHtml(hours.text)}</p>` : ''}${hourRows}
       <h3 style="font-size:1.1rem;margin:1rem 0 0.5rem">${escapeHtml(fk.menuHeading)}</h3>
       <p style="line-height:1.6;max-width:65ch;margin:0 0 0.5rem">${escapeHtml(fk.menuIntro)}</p>
       <ul style="margin:0 0 0.75rem;padding-left:1.25rem;line-height:1.7">${pizzas}</ul>
       <p style="line-height:1.6;max-width:65ch;margin:0 0 0.5rem">${escapeHtml(`${fk.glutenNote} ${fk.menuMore}`)}</p>
-      <p style="margin:0 0 1rem"><a href="${FJELLKAFE_MENU_PDF}" type="application/pdf">${escapeHtml(fk.ctaMenu)}</a> (${escapeHtml(fk.menuFileNote)})</p>
+      ${menuPdf ? `<p style="margin:0 0 1rem"><a href="${escapeHtml(menuPdf)}" type="application/pdf">${escapeHtml(fk.ctaMenu)}</a> (${escapeHtml(fk.menuFileNote)})</p>` : ''}
       <h3 style="font-size:1.1rem;margin:1rem 0 0.5rem">${escapeHtml(fk.eventsHeading)}</h3>
       <p style="line-height:1.6;max-width:65ch;margin:0 0 0.5rem">${escapeHtml(fk.eventsBody)} ${escapeHtml(fk.eventsOccasions)}</p>
       <p style="margin:0">${escapeHtml(fk.eventsCta)}: ${tel}</p>
-    </section>`;
+    </section>${otherVenues}`;
 };
 
 const skiSchoolBodySkeleton = (locale: Locale): string => {

@@ -9,18 +9,18 @@ import { Card, CardContent } from '@/components/ui/card';
 import FaqBlock from '@/components/seo/FaqBlock';
 import { Link } from 'react-router-dom';
 import { useLocalizedPath } from '@/i18n/useLocalizedPath';
-import { usePageCopy } from '@/i18n/usePageCopy';
+import { getPublishedFoodSnapshot } from '@/lib/food/published';
+import { fjellkafeView, foodImageAlt, foodImageSource, foodImageSrcSet, foodOpeningDisplay } from '@/lib/food/views';
+import { localizedVenue, publicFoodSource, venueFromSnapshot } from '@/lib/food/content';
+import { useFoodPreview } from '@/lib/food/previewContext';
+import { translations } from '@/i18n/translations';
 import type { Locale } from '@/i18n/locales/types';
 import { trackExternalPartnerClick } from '@/lib/analytics';
-import { fjellkafeNovemberActive, fjellkafeNovemberRows, openingHoursCopy } from '@/lib/openingHours/seasonView';
+
 import { osloToday } from '@/lib/openingHours/season';
 import {
-  FJELLKAFE_COPY,
-  FJELLKAFE_MENU_PDF,
   FJELLKAFE_MENU_PREVIEW,
   FJELLKAFE_MENU_PREVIEW_LG,
-  FJELLKAFE_PHONE_DISPLAY,
-  FJELLKAFE_PHONE_HREF,
 } from '@/lib/fjellkafe/fjellkafeCopy';
 // Bjorli Fjellkafe photography (bank/04-servering, WebP + 800w variant).
 import slopesImg from '@/assets/photos/bank/04-servering/bjorli-winter-fjellkafe-ski-slopes.webp';
@@ -423,23 +423,31 @@ const COPY: Record<Locale, Copy> = {
 
 const foodDrinkImg = images.restaurantInterior.src;
 
-const portraitSrcSet = (small: string, full: string) => `${small} 800w, ${full} 1333w`;
 const focusRing =
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2';
 
 const FoodDrink = () => {
-  const { t, locale } = useLanguage();
-  const s = t.foodDrinkPage;
+  const language = useLanguage();
+  const preview = useFoodPreview();
+  const locale = preview?.locale ?? language.locale;
+  const s = translations[locale].foodDrinkPage;
   const lp = useLocalizedPath();
-  const oh = openingHoursCopy(locale);
-  const today = osloToday();
-  const c = usePageCopy(COPY);
-  const fk = usePageCopy(FJELLKAFE_COPY);
+  const today = preview?.date ?? osloToday();
+  const snapshot = preview?.snapshot ?? getPublishedFoodSnapshot();
+  const c = COPY[locale];
+  const fjellkafe = venueFromSnapshot(snapshot, 'fjellkafe');
+  const heiskroa = venueFromSnapshot(snapshot, 'heiskroa');
+  const fjellbua = venueFromSnapshot(snapshot, 'fjellbua');
+  const loftet = venueFromSnapshot(snapshot, 'loftet');
+  const fk = fjellkafeView(snapshot, locale);
+  const fjellkafeHours = foodOpeningDisplay(fjellkafe, locale, today);
+  const heiskroaHours = foodOpeningDisplay(heiskroa, locale, today);
+  const menuPdf = fjellkafe.menuPdf ? publicFoodSource(fjellkafe.menuPdf) : null;
   // Fjellkafe questions sit right after the two about the ski-resort venues.
   const faqItems = [...c.faq.slice(0, 2), ...fk.faq, ...c.faq.slice(2)];
 
   return (
-    <div>
+    <div data-food-revision={snapshot.revisionId}>
       <PageHero title={s.title} subtitle={s.subtitle} image={foodDrinkImg} alt={fk.alt.cafe} />
 
       {/* Intro */}
@@ -502,8 +510,8 @@ const FoodDrink = () => {
           <div className="lg:col-span-7 lg:col-start-6 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-28 lg:self-start">
             <div className="grid grid-cols-12 pb-10 md:pb-16">
               <img
-                src={pizzaImg}
-                srcSet={portraitSrcSet(pizzaImg800, pizzaImg)}
+                src={foodImageSource(fjellkafe, 'pizza', pizzaImg)}
+                srcSet={foodImageSrcSet(fjellkafe, 'pizza', pizzaImg800, pizzaImg, 1333)}
                 sizes="(min-width: 1024px) 38vw, 75vw"
                 width={1333}
                 height={2000}
@@ -513,8 +521,8 @@ const FoodDrink = () => {
                 className="col-start-1 col-end-10 lg:col-end-9 row-start-1 w-full aspect-[4/5] object-cover object-[50%_78%] rounded-2xl shadow-[0_18px_40px_-20px_hsl(var(--foreground)/0.45)]"
               />
               <img
-                src={guestImg}
-                srcSet={portraitSrcSet(guestImg800, guestImg)}
+                src={foodImageSource(fjellkafe, 'guest', guestImg)}
+                srcSet={foodImageSrcSet(fjellkafe, 'guest', guestImg800, guestImg, 1333)}
                 sizes="(min-width: 1024px) 24vw, 50vw"
                 width={1333}
                 height={2000}
@@ -532,22 +540,22 @@ const FoodDrink = () => {
               <dd className="text-foreground/80">{fk.servingValue}</dd>
               <dt className="font-display font-semibold">{fk.takeawayLabel}</dt>
               <dd>
-                <a href={FJELLKAFE_PHONE_HREF} className={`font-semibold tabular-nums underline underline-offset-4 decoration-secondary decoration-2 hover:decoration-foreground rounded-sm ${focusRing}`}>
-                  {FJELLKAFE_PHONE_DISPLAY}
+                <a href={fjellkafe.phoneHref} className={`font-semibold tabular-nums underline underline-offset-4 decoration-secondary decoration-2 hover:decoration-foreground rounded-sm ${focusRing}`}>
+                  {fjellkafe.phoneDisplay}
                 </a>
               </dd>
             </dl>
 
             <div className="mt-8 flex flex-col sm:flex-row sm:flex-wrap gap-3">
               <a
-                href={FJELLKAFE_PHONE_HREF}
+                href={fjellkafe.phoneHref}
                 className={`inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 ${focusRing}`}
               >
                 <Phone className="h-4 w-4 shrink-0" aria-hidden />
                 <span>{fk.ctaCall}</span>
               </a>
               <a
-                href={FJELLKAFE_MENU_PDF}
+                href={menuPdf ?? undefined}
                 type="application/pdf"
                 className={`inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full border border-foreground/20 bg-card px-6 py-3 font-semibold text-foreground transition-colors hover:border-foreground/40 hover:bg-muted ${focusRing}`}
               >
@@ -560,14 +568,15 @@ const FoodDrink = () => {
             <p className="mt-8 text-lg leading-relaxed text-foreground/75 max-w-[60ch] text-pretty">{fk.body}</p>
             <p className="mt-4 text-base leading-relaxed text-muted-foreground max-w-[60ch] text-pretty">{c.fjellkafeText}</p>
             {/* Owner-confirmed opening info (src/lib/openingHours). */}
-            <p className="mt-4 text-base leading-relaxed text-foreground max-w-[60ch] text-pretty" data-fjellkafe-hours>
-              {oh.fjellkafe} {oh.loungen}
-            </p>
-            {fjellkafeNovemberActive(today) && (
-              <div className="mt-6 rounded-lg bg-secondary/10 p-4" data-fjellkafe-november>
-                <h3 className="font-display text-lg font-bold mb-2">{oh.fjellkafeNovemberTitle}</h3>
+            {fjellkafeHours.text && (
+              <p className="mt-4 text-base leading-relaxed text-foreground max-w-[60ch] text-pretty" data-fjellkafe-hours>
+                {fjellkafeHours.text}
+              </p>
+            )}
+            {fjellkafeHours.rows.length > 0 && (
+              <div className="mt-6 rounded-lg bg-secondary/10 p-4" data-food-opening-rows>
                 <ul className="space-y-1 text-foreground">
-                  {fjellkafeNovemberRows(locale).map((r) => (
+                  {fjellkafeHours.rows.map((r) => (
                     <li key={r.label}><span className="font-semibold">{r.label}:</span> {r.text}</li>
                   ))}
                 </ul>
@@ -584,8 +593,8 @@ const FoodDrink = () => {
       >
         <div className="container mx-auto max-w-6xl">
           <img
-            src={diningImg}
-            srcSet={`${diningImg800} 800w, ${diningImg} 2000w`}
+            src={foodImageSource(fjellkafe, 'dining', diningImg)}
+            srcSet={foodImageSrcSet(fjellkafe, 'dining', diningImg800, diningImg, 2000)}
             sizes="(min-width: 1200px) 1152px, 100vw"
             width={2000}
             height={1333}
@@ -603,7 +612,7 @@ const FoodDrink = () => {
               <p className="mt-4 text-lg leading-relaxed text-primary-foreground/80 max-w-[42ch] text-pretty">{fk.menuIntro}</p>
 
               <a
-                href={FJELLKAFE_MENU_PDF}
+                href={menuPdf ?? undefined}
                 type="application/pdf"
                 className={`group mt-8 flex items-center gap-5 rounded-xl ${focusRing} focus-visible:ring-offset-primary`}
               >
@@ -654,8 +663,8 @@ const FoodDrink = () => {
       <section aria-labelledby="fjellkafe-events-heading" className="px-4 py-20 md:py-28">
         <div className="container mx-auto max-w-6xl grid gap-10 md:grid-cols-12 md:gap-x-12 md:gap-y-10 lg:gap-x-16">
           <img
-            src={loungeImg}
-            srcSet={`${loungeImg800} 800w, ${loungeImg} 1600w`}
+            src={foodImageSource(fjellkafe, 'lounge', loungeImg)}
+            srcSet={foodImageSrcSet(fjellkafe, 'lounge', loungeImg800, loungeImg, 1600)}
             sizes="(min-width: 1024px) 560px, (min-width: 768px) 55vw, 100vw"
             width={1600}
             height={1200}
@@ -671,30 +680,30 @@ const FoodDrink = () => {
             <p className="mt-6 text-lg leading-relaxed text-foreground/80 max-w-[58ch] text-pretty">{fk.eventsBody}</p>
             <p className="mt-4 text-lg leading-relaxed font-medium max-w-[58ch] text-pretty">{fk.eventsOccasions}</p>
             <a
-              href={FJELLKAFE_PHONE_HREF}
+              href={fjellkafe.phoneHref}
               className={`mt-8 flex w-full sm:inline-flex sm:w-auto min-h-12 items-center justify-center gap-x-3 rounded-full bg-primary px-6 py-3 text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 ${focusRing}`}
             >
               <span className="inline-flex items-center gap-2.5 font-semibold">
                 <Phone className="h-4 w-4 shrink-0" aria-hidden />
                 {fk.eventsCta}
               </span>
-              <span className="hidden sm:inline tabular-nums text-primary-foreground/80">{FJELLKAFE_PHONE_DISPLAY}</span>
+              <span className="hidden sm:inline tabular-nums text-primary-foreground/80">{fjellkafe.phoneDisplay}</span>
             </a>
             <p className="mt-3 text-sm text-muted-foreground text-pretty">
-              <span className="sm:hidden font-semibold tabular-nums text-foreground">{FJELLKAFE_PHONE_DISPLAY} · </span>
+              <span className="sm:hidden font-semibold tabular-nums text-foreground">{fjellkafe.phoneDisplay} · </span>
               {fk.eventsNote}
             </p>
 
-            <h4 className="mt-10 font-display text-xl font-bold">{c.loftetTitle}</h4>
+            <h4 className="mt-10 font-display text-xl font-bold">{localizedVenue(loftet, locale).name}</h4>
             <p className="mt-2 text-base leading-relaxed text-muted-foreground max-w-[58ch] text-pretty">
-              {c.loftetBefore}
+              {localizedVenue(loftet, locale).description}{' '}
               <Link to={lp('/arrangementer')} className="font-medium text-secondary underline underline-offset-2 hover:no-underline">{c.loftetLink}</Link>
               {c.loftetAfter}
             </p>
           </div>
           <img
-            src={slopesImg}
-            srcSet={portraitSrcSet(slopesImg800, slopesImg)}
+            src={foodImageSource(fjellkafe, 'slopes', slopesImg)}
+            srcSet={foodImageSrcSet(fjellkafe, 'slopes', slopesImg800, slopesImg, 1333)}
             sizes="(min-width: 768px) 40vw, 100vw"
             width={1333}
             height={2000}
@@ -713,35 +722,41 @@ const FoodDrink = () => {
           <div className="divide-y divide-border">
             <article className="grid gap-6 pb-8 sm:grid-cols-[minmax(0,14rem)_1fr] sm:items-center md:gap-10">
               <img
-                src={images.heiskroa.src}
+                src={foodImageSource(heiskroa, 'heiskroa', images.heiskroa.src)}
                 width={714}
                 height={550}
-                alt={fk.alt.heiskroa}
+                alt={foodImageAlt(heiskroa, 'heiskroa', locale, fk.alt.heiskroa)}
                 loading="lazy"
                 decoding="async"
                 className="w-full aspect-[4/3] object-cover rounded-xl"
               />
               <div>
-                <h3 className="font-display text-2xl font-bold mb-2">Heiskroa</h3>
-                <p className="text-muted-foreground leading-relaxed max-w-[60ch] text-pretty">{c.heiskroaText}</p>
+                <h3 className="font-display text-2xl font-bold mb-2">{localizedVenue(heiskroa, locale).name}</h3>
+                <p className="text-muted-foreground leading-relaxed max-w-[60ch] text-pretty">{localizedVenue(heiskroa, locale).description}</p>
+                {heiskroaHours.text && <p className="mt-3 text-foreground" data-food-hours="heiskroa">{heiskroaHours.text}</p>}
+                {heiskroaHours.rows.length > 0 && (
+                  <ul className="mt-3 space-y-1 text-foreground" data-food-hours="heiskroa">
+                    {heiskroaHours.rows.map((row) => <li key={row.label}><strong>{row.label}:</strong> {row.text}</li>)}
+                  </ul>
+                )}
               </div>
             </article>
             <article className="grid gap-6 pt-8 sm:grid-cols-[minmax(0,14rem)_1fr] sm:items-center md:gap-10">
               {/* Full motif (building + sign), natural ~1:1 ratio — never cropped. */}
               <img
-                src={fjellbuaImg}
-                srcSet={`${fjellbuaImg800} 800w, ${fjellbuaImg} 1612w`}
+                src={foodImageSource(fjellbua, 'fjellbua', fjellbuaImg)}
+                srcSet={foodImageSrcSet(fjellbua, 'fjellbua', fjellbuaImg800, fjellbuaImg, 1612)}
                 sizes="(min-width: 640px) 14rem, 100vw"
                 width={1612}
                 height={1608}
-                alt={fk.alt.fjellbua}
+                alt={foodImageAlt(fjellbua, 'fjellbua', locale, fk.alt.fjellbua)}
                 loading="lazy"
                 decoding="async"
                 className="w-full h-auto rounded-xl"
               />
               <div>
-                <h3 className="font-display text-2xl font-bold mb-2">Fjellbua – Bjorli</h3>
-                <p className="text-muted-foreground leading-relaxed max-w-[60ch] text-pretty">{c.fjellbuaText}</p>
+                <h3 className="font-display text-2xl font-bold mb-2">{localizedVenue(fjellbua, locale).name}</h3>
+                <p className="text-muted-foreground leading-relaxed max-w-[60ch] text-pretty">{localizedVenue(fjellbua, locale).description}</p>
               </div>
             </article>
           </div>

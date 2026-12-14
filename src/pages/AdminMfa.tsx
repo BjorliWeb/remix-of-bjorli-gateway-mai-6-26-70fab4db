@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import { canAccessEditor } from '@/lib/auth/roles';
+import { defaultAdminPath, hasAnyEditorAccess, type AppRole } from '@/lib/auth/roles';
 import { resolveTotpState, hasCurrentEditorMfa } from '@/lib/auth/mfa';
 
 /**
@@ -27,6 +27,7 @@ const AdminMfa = () => {
   const [factorId, setFactorId] = useState<string | null>(null);
   const [qrCode, setQrCode] = useState<string | null>(null);
   const [secret, setSecret] = useState<string | null>(null);
+  const [roles, setRoles] = useState<AppRole[]>([]);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -43,7 +44,8 @@ const AdminMfa = () => {
         .from('user_roles')
         .select('role')
         .eq('user_id', sessionData.session.user.id);
-      if (roleError || !canAccessEditor(roleRows?.map((r) => r.role))) {
+      const assignedRoles = roleRows?.map((r) => r.role) ?? [];
+      if (roleError || !hasAnyEditorAccess(assignedRoles)) {
         await supabase.auth.signOut();
         toast({
           title: 'Ingen tilgang',
@@ -54,9 +56,10 @@ const AdminMfa = () => {
         return;
       }
 
+      setRoles(assignedRoles);
       // Already verified and still within the server's freshness window.
       if (await hasCurrentEditorMfa()) {
-        navigate('/admin/innsendinger', { replace: true });
+        navigate(defaultAdminPath(assignedRoles), { replace: true });
         return;
       }
 
@@ -124,7 +127,7 @@ const AdminMfa = () => {
       setCode('');
       return;
     }
-    navigate('/admin/innsendinger', { replace: true });
+    navigate(defaultAdminPath(roles), { replace: true });
   };
 
   const signOut = async () => {

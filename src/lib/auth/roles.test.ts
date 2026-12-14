@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canAccessEditor, isFullAdmin, EDITOR_ROLES, type AppRole } from './roles';
+import { canAccessEditor, canAccessFood, defaultAdminPath, hasAnyEditorAccess, isFullAdmin, EDITOR_ROLES, type AppRole } from './roles';
 
 describe('canAccessEditor', () => {
   it('lets admin into the event editor', () => {
@@ -47,8 +47,23 @@ describe('role separation', () => {
   });
 
   it('grants editor access to exactly admin and moderator', () => {
-    const allRoles: AppRole[] = ['admin', 'moderator', 'user'];
+    const allRoles: AppRole[] = ['admin', 'moderator', 'user', 'food_editor'];
     expect(allRoles.filter((r) => canAccessEditor([r]))).toEqual(['admin', 'moderator']);
     expect([...EDITOR_ROLES]).toEqual(['admin', 'moderator']);
+  });
+
+  it('keeps food access separate and sends food-only users directly to Mat og drikke', () => {
+    expect(canAccessFood(['food_editor'])).toBe(true);
+    expect(canAccessEditor(['food_editor'])).toBe(false);
+    expect(isFullAdmin(['food_editor'])).toBe(false);
+    expect(hasAnyEditorAccess(['food_editor'])).toBe(true);
+    expect(defaultAdminPath(['food_editor'])).toBe('/admin/mat-og-drikke');
+  });
+
+  it('preserves the existing landing page for admins, moderators and multi-role users', () => {
+    expect(defaultAdminPath(['admin'])).toBe('/admin/innsendinger');
+    expect(defaultAdminPath(['moderator'])).toBe('/admin/innsendinger');
+    expect(defaultAdminPath(['moderator', 'food_editor'])).toBe('/admin/innsendinger');
+    expect(canAccessFood(['moderator'])).toBe(false);
   });
 });

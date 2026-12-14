@@ -30,3 +30,17 @@ export function canAccessEditor(roles: readonly AppRole[] | null | undefined): b
 export function isFullAdmin(roles: readonly AppRole[] | null | undefined): boolean {
   return !!roles?.includes('admin');
 }
+
+/** Food access is a separate capability; it never implies event-editor access. */
+export function canAccessFood(roles: readonly AppRole[] | null | undefined): boolean {
+  return !!roles?.some((role) => role === 'admin' || role === 'food_editor');
+}
+
+export function hasAnyEditorAccess(roles: readonly AppRole[] | null | undefined): boolean {
+  return canAccessEditor(roles) || canAccessFood(roles);
+}
+
+/** Existing admins/moderators keep their landing page, including multi-role users. */
+export function defaultAdminPath(roles: readonly AppRole[] | null | undefined): '/admin/innsendinger' | '/admin/mat-og-drikke' {
+  return canAccessEditor(roles) ? '/admin/innsendinger' : '/admin/mat-og-drikke';
+}

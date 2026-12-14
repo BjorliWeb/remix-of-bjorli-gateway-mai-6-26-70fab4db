@@ -79,6 +79,20 @@ describe('access control', () => {
     expect(authMock.signOut).not.toHaveBeenCalled();
   });
 
+  it('lets a food-only editor enroll without granting event access', async () => {
+    mockRoles(['food_editor']);
+    renderPage();
+    await waitFor(() => expect(mfaMock.enroll).toHaveBeenCalled());
+    expect(authMock.signOut).not.toHaveBeenCalled();
+  });
+
+  it('returns a verified food-only editor directly to Mat og drikke', async () => {
+    mockRoles(['food_editor']);
+    rpcMock.mockResolvedValue({ data: true, error: null });
+    renderPage();
+    await waitFor(() => expect(navigateMock).toHaveBeenCalledWith('/admin/mat-og-drikke', { replace: true }));
+  });
+
   it('skips straight to the editor when the server says MFA is still valid', async () => {
     rpcMock.mockResolvedValue({ data: true, error: null });
     renderPage();

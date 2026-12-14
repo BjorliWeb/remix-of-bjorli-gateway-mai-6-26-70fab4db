@@ -50,6 +50,34 @@
       "when": 1796929254423,
       "tag": "0006_webcam7_state",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797238016120,
+      "tag": "0007_food_editor_role",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797238058821,
+      "tag": "0008_food_content",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797238285606,
+      "tag": "0009_food_initial_revision",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797238483063,
+      "tag": "0010_food_media_publication_paths",
+      "breakpoints": true
     }
   ]
 }

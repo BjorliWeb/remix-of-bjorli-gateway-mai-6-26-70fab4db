@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import { canAccessEditor } from '@/lib/auth/roles';
+import { defaultAdminPath, hasAnyEditorAccess, type AppRole } from '@/lib/auth/roles';
 import { hasCurrentEditorMfa } from '@/lib/auth/mfa';
 
 /**
@@ -30,39 +30,40 @@ const AdminLogin = () => {
   const [resetLoading, setResetLoading] = useState(false);
   const [resetSent, setResetSent] = useState(false);
 
-  // Hard editor-role gate: signed in is NOT enough — must have an editor role
-  // (admin or moderator). See src/lib/auth/roles.ts.
-  const ensureEditorOrSignOut = async (userId: string): Promise<boolean> => {
+  // Hard capability gate: signed in is NOT enough. Food is deliberately
+  // separate from the admin/moderator event capability.
+  const ensureEditorOrSignOut = async (userId: string): Promise<AppRole[] | null> => {
     const { data, error } = await supabase
       .from('user_roles')
       .select('role')
       .eq('user_id', userId);
-    if (error || !canAccessEditor(data?.map((r) => r.role))) {
+    const roles = data?.map((r) => r.role) ?? [];
+    if (error || !hasAnyEditorAccess(roles)) {
       await supabase.auth.signOut();
       toast({
         title: 'Ingen tilgang',
         description: 'Kontoen din har ikke redaktørtilgang.',
         variant: 'destructive',
       });
-      return false;
+      return null;
     }
-    return true;
+    return roles;
   };
 
   // Editors must clear a second factor before the editor opens. The server
   // decides whether that is still valid — see hasCurrentEditorMfa(), which
   // also enforces the 30-day and role-change floors that aal2 alone misses.
-  const continueAfterPassword = async () => {
+  const continueAfterPassword = async (roles: AppRole[]) => {
     const verified = await hasCurrentEditorMfa();
-    navigate(verified ? '/admin/innsendinger' : '/admin/mfa', { replace: true });
+    navigate(verified ? defaultAdminPath(roles) : '/admin/mfa', { replace: true });
   };
 
   useEffect(() => {
     (async () => {
       const { data } = await supabase.auth.getSession();
       if (!data.session) return;
-      const ok = await ensureEditorOrSignOut(data.session.user.id);
-      if (ok) await continueAfterPassword();
+      const roles = await ensureEditorOrSignOut(data.session.user.id);
+      if (roles) await continueAfterPassword(roles);
     })();
   }, [navigate]);
 
@@ -79,9 +80,9 @@ const AdminLogin = () => {
       toast({ title: 'Innlogging feilet', variant: 'destructive' });
       return;
     }
-    const ok = await ensureEditorOrSignOut(data.user.id);
-    if (!ok) return;
-    await continueAfterPassword();
+    const roles = await ensureEditorOrSignOut(data.user.id);
+    if (!roles) return;
+    await continueAfterPassword(roles);
   };
 
   const submitReset = async (e: React.FormEvent) => {

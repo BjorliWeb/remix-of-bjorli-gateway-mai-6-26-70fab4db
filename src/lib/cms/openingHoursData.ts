@@ -8,10 +8,12 @@
  */
 import type { Locale } from '@/i18n/locales/types';
 import { translations } from '@/i18n/legacyTranslations';
-import {
-  buildSections, fjellkafeNovemberActive, fjellkafeNovemberRows, openingHoursCopy, type Row, type Section,
-} from '@/lib/openingHours/seasonView';
+import { buildSections, type Section } from '@/lib/openingHours/seasonView';
 import { osloToday } from '@/lib/openingHours/season';
+import { getPublishedFoodSnapshot } from '@/lib/food/published';
+import { foodOpeningDisplay, type FoodOpeningDisplay } from '@/lib/food/views';
+import { venueFromSnapshot } from '@/lib/food/content';
+import type { FoodSnapshot } from '@/lib/food/types';
 
 export interface OpeningHoursPageData {
   language: Locale;
@@ -22,26 +24,30 @@ export interface OpeningHoursPageData {
   sections: Section[];
   /** Other existing opening-hour lines (shop), unchanged. */
   hours: string[];
-  /** Bjorli Fjellkafe: November 2026 hours while they apply, then the lift-hours text. */
-  fjellkafe: { title: string; subtitle?: string; rows: Row[]; text?: string };
+  /** All managed food rows come from the same immutable published revision. */
+  fjellkafe: FoodOpeningDisplay & { subtitle?: string };
+  foodVenues: FoodOpeningDisplay[];
   note: string;
 }
 
-export const getOpeningHoursData = (language: Locale, today: string = osloToday()): OpeningHoursPageData => {
+export const getOpeningHoursData = (
+  language: Locale,
+  today: string = osloToday(),
+  snapshot: FoodSnapshot = getPublishedFoodSnapshot(),
+): OpeningHoursPageData => {
   const locale = language ?? 'no';
   const page = translations[locale]?.openingHoursPage ?? translations.no.openingHoursPage;
+  const displays = snapshot.venues.filter((venue) => venue.visible).map((venue) => foodOpeningDisplay(venue, locale, today));
   return {
     language: locale,
     title: page.title,
     subtitle: page.subtitle,
     statusNow: page.statusNow,
     sections: buildSections(locale, today),
-    // The old generic ski-centre line ("10:00–16:00 in season") is replaced by
-    // the season plan; the Heiskroa line by Bjorli Fjellkafe (owner, 27.11.2026).
+    // Ski-lift facts remain in season.ts and are outside the food editor.
     hours: [page.shop],
-    fjellkafe: fjellkafeNovemberActive(today)
-      ? { title: 'Bjorli Fjellkafe', subtitle: openingHoursCopy(locale).fjellkafeNovemberTitle, rows: fjellkafeNovemberRows(locale) }
-      : { title: 'Bjorli Fjellkafe', rows: [], text: openingHoursCopy(locale).fjellkafe },
+    fjellkafe: foodOpeningDisplay(venueFromSnapshot(snapshot, 'fjellkafe'), locale, today),
+    foodVenues: displays.filter((item, index) => snapshot.venues.filter((venue) => venue.visible)[index].slug !== 'fjellkafe' && (item.rows.length > 0 || !!item.text)),
     note: page.note,
   };
 };
