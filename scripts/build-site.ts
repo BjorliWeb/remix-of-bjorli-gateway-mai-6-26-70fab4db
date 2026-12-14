@@ -22,6 +22,7 @@ const run = (command: string, args: string[], revisionId?: string) => new Promis
 
 async function main() {
   context = await prepareFoodBuild({ root });
+  if (process.env.FOOD_SIMULATE_BUILD_FAILURE === '1') throw new Error('Kontrollert testfeil før kandidatbygg');
   const revisionId = context?.revisionId;
   await run('bunx', ['tsx', 'scripts/export-cms-content.ts'], revisionId);
   await run('bunx', ['tsx', 'scripts/build-sitemap.ts'], revisionId);

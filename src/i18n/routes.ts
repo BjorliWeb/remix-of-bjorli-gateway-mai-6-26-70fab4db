@@ -18,7 +18,7 @@
  * NOTE: Norwegian = root (no prefix). x-default points at English per the
  *       international tourism strategy.
  */
-import type { Locale } from './locales/types';
+import type { Locale } from './locales/types.ts';
 
 /**
  * Canonical route keys. The string is the Norwegian slug (without leading

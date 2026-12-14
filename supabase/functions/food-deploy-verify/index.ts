@@ -42,7 +42,11 @@ Deno.serve(async (req) => {
     return json({ status: 'failed', error: 'deploy_timeout' }, 504);
   }
 
-  const origin = Deno.env.get('FOOD_PUBLIC_SITE_URL');
+  const backendUrl = new URL(Deno.env.get('SUPABASE_URL')!);
+  const isolatedBackend = ['127.0.0.1', 'localhost', '::1'].includes(backendUrl.hostname);
+  // The isolated draft uses a local static server as simulated Cloudflare.
+  // Production has no fallback: FOOD_PUBLIC_SITE_URL must be explicitly configured.
+  const origin = Deno.env.get('FOOD_PUBLIC_SITE_URL') ?? (isolatedBackend ? 'http://127.0.0.1:4173' : null);
   if (!origin) return json({ status: 'not_configured', pending: true }, 202);
   let result: Awaited<ReturnType<typeof verifyFoodDeployment>>;
   try {

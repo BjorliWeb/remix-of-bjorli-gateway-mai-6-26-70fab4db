@@ -29,7 +29,7 @@ Deno.serve(async (req) => {
   // A fresh owner enrolment must not inherit an authenticator from an earlier test run.
   const { data: factors, error: factorError } = await service.auth.admin.mfa.listFactors({ userId: claims.sub });
   if (factorError) return json({ error: 'setup_failed' }, 500);
-  for (const factor of factors?.all ?? []) {
+  for (const factor of factors?.factors ?? []) {
     const { error } = await service.auth.admin.mfa.deleteFactor({ userId: claims.sub, id: factor.id });
     if (error) return json({ error: 'setup_failed' }, 500);
   }

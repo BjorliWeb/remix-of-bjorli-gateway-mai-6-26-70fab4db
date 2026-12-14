@@ -1,89 +1,154 @@
 # Matredaktør – leveranserapport (isolert utkast)
 
-Dato: 14.12.2026. Utkast: «Matredaktør (isolert)», gren `thr_013r0l8yirhv`. Ingen passord eller hemmeligheter står i rapporten.
+Dato: 14.12.2026. Utkast: «Matredaktør (isolert)». Ingen passord, MFA-hemmeligheter eller engangsnøkler står i rapporten.
 
-## A. Forhåndsvisning
-- Forhåndsvisning: https://id-preview-2--d741a75f-6c60-4d49-8c6e-bb89cb31ede0.lovable.app
-- Innlogging: …/admin/login · Redaktør: …/admin/mat-og-drikke · Offentlig: …/mat-og-drikke og …/apningstider (+ fem andre språk)
-- Testkonto: `food-editor@example.com` (syntetisk, kun i utkastets egen innlogging). Passord settes midlertidig per testkjøring og lagres ikke; MFA (TOTP) kreves ved første innlogging.
-- Isolasjon som faktisk er kontrollert: egen database og innlogging på lokal tjeneste (127.0.0.1:8001, ingen produksjonsreferanse i miljøvariabler), kun syntetiske brukere, egen privat lagringsbøtte `food-drafts`, egne backend-funksjoner, deploy-hooken (`trigger-site-rebuild`) er verken kalt eller endret, ingen e-post sendes (invitasjon er simulert). `supabase/config.toml` nevner produksjonsprosjektet som statisk tekst, men brukes ikke av utkastets tjenester.
+## A. Forhåndsvisning og sikker testing
+
+- [Åpne utkastets forhåndsvisning](https://id-preview-2--d741a75f-6c60-4d49-8c6e-bb89cb31ede0.lovable.app)
+- [Innlogging](https://id-preview-2--d741a75f-6c60-4d49-8c6e-bb89cb31ede0.lovable.app/admin/login)
+- [Matredaktør](https://id-preview-2--d741a75f-6c60-4d49-8c6e-bb89cb31ede0.lovable.app/admin/mat-og-drikke)
+- [Mat og drikke](https://id-preview-2--d741a75f-6c60-4d49-8c6e-bb89cb31ede0.lovable.app/mat-og-drikke) og [Åpningstider](https://id-preview-2--d741a75f-6c60-4d49-8c6e-bb89cb31ede0.lovable.app/apningstider), med tilsvarende sider på engelsk, tysk, nederlandsk, dansk og svensk.
+- Testkonto: `food-editor@example.com`, en syntetisk konto som bare finnes i utkastet. Eier får en separat, tidsbegrenset engangslenke i chatten. Der velger eier eget passord og registrerer egen autentikator. Lenken kan bare brukes én gang; verken passord eller MFA-hemmelighet lagres i kode eller rapport.
+
+### Faktisk kontrollert isolasjon
+
+- Database og innlogging: lokal, isolert tjeneste på `127.0.0.1:8001`; syntetiske brukere og testdata. Ingen migrering eller dataendring er kjørt mot prosjekt `bbcondnkfxkylfmlektf`.
+- Lagring: egen privat bøtte `food-drafts`; utkastets øvrige bøtter er også lokale. Backend-funksjonene er egne isolerte instillinger.
+- E-post: ingen ekte e-post eller invitasjon er sendt. Den eksisterende invitasjonspanelet returnerer `simulated_no_email`.
+- `supabase/config.toml` nevner produksjonsprosjektet som statisk konfigurasjon, men utkastets kjørende tjenester bruker den lokale backenden.
+- **Avvik 1:** `FOOD_PUBLIC_SITE_URL=http://127.0.0.1:4173` ble feilaktig lagret som delt prosjekthemmelighet. Den kan ikke slettes fra et utkast og må fjernes fra prosjektinnstillingene via hovedchatten. Produksjonsfunksjonen har ingen lokal reserve og krever en eksplisitt HTTPS-adresse.
+- **Avvik 2:** én isolert køtest mot `trigger-site-rebuild` svarte `200 triggered`. En deploy-hook var derfor konfigurert, og et eksternt Cloudflare-bygg kan ha startet. Alle videre hook-kall ble stoppet. Ingen matdata ble sendt, og utkastet er ikke merget, men byggets status og produksjonsnettstedet kan ikke bekreftes herfra.
 
 ## B. Hva som er bygget
-- **Rolle og tilgang:** ny rolle `food_editor`, egen `can_manage_food()` (admin eller food_editor, samme MFA-krav som redaktører). `is_editor` er ikke utvidet. Matredaktør lander på Mat og drikke og avvises fra Innsendinger.
-- **Én kilde:** `food_drafts` (redigerbar kladd per sted, optimistisk versjonering), `food_revisions` (uforanderlige, trigger-beskyttet), `food_publish_state` (én aktiv revisjon, jobbstatus separat fra innhold), `food_media` (filregister).
-- **Grensesnitt (norsk, mobilvennlig):** oversikt med hurtighandlinger per sted (Åpningstider, Meny, Meny-PDF, Forhåndsvis), faner for åpningstider, meny og priser, bilder/PDF, oversettelser, forhåndsvisning og versjonshistorikk; administrator har eget tilgangspanel.
-- **Åpningstider:** ukeplan, periode- og enkeltdagsunntak, stengt dag, kryssing av midnatt, validering av overlapp/umulige datoer. «Åpent nå» beregnes ved visning i Europe/Oslo, ikke ved publisering.
-- **Bilder og PDF:** opplasting via `food-media` (MIME-liste, størrelsesgrense, magiske byte-sjekk), privat lagring, publisering som versjonerte filer `/generated/food/revisions/<revisjon>/<fil>` med sha256-kontroll. Ingen overskriving eller sletting av filer som en revisjon bruker.
-- **Publisering:** kandidatrevisjon bygges eksplisitt (vite build + prerendering til egen mappe), HTML for 12 dokumenter kontrolleres mot revisjons-id før aktivering; feil gjenoppretter forrige versjon og beholder kladden.
-- **Tilbakeføring:** oppretter ny revisjon fra en tidligere publisert, én byggejobb.
-- Sentrale filer: `src/lib/food/*`, `src/pages/AdminFoodEditor.tsx`, `src/components/admin/food/*`, `scripts/publish-food-preview.ts`, `scripts/viteFoodPreviewPlugin.ts`, `scripts/import-food-content.ts`, `scripts/prerender.ts`, `src/pages/FoodDrink.tsx`, `src/pages/OpeningHours.tsx`, `supabase/functions/food-media`, `supabase/functions/food-editor-access`.
-- Migreringer: `0007_food_editor_role`, `0008_food_content`, `0009_food_initial_revision`, `0010_food_media_publication_paths`, `0011_fix_food_rollback_ambiguous_status`.
 
-## C. Visuell dokumentasjon
-Faktiske skjermbilder ligger i Filer, mappen `matredaktor-skjermbilder`: 01 oversikt, 03/04 kladd og forhåndsvisning, 05 romjul over midnatt, 06 menypunkt 189 kr, 07 språkstatus, 07a bilde og PDF, 01/02 publiseringsdialog og status, 15 versjonshistorikk, 16 mobil 390 og 320 px, 02 avvist Innsendinger, 10–13 moderator/admin/invitasjon, 14 kontrollert byggfeil.
+- **Avgrenset rolle:** `food_editor` og egen `can_manage_food()` med samme MFA-krav som eksisterende redaktører. `is_editor` er ikke utvidet. Matredaktør avvises fra Innsendinger og arrangementslagring.
+- **Én autoritativ kilde:** redigerbar kladd per sted med optimistisk versjonering; uforanderlige publiserte revisjoner; én aktiv revisjon; publiseringsstatus og jobbdata separat fra innholdet. Ett steds publisering inkluderer bare den kladden og ikke andre steders arbeid.
+- **Norsk, mobilt grensesnitt:** fire hurtighandlinger per sted og faner for generelt, åpningstider, meny/priser, bilder/PDF, språk, forhåndsvisning og historikk.
+- **Åpningstider:** ukeplan, perioder, enkeltunntak, stengt dag, midnatt og konfliktvalidering. «Åpent nå» beregnes i Europe/Oslo ved visning, ikke ved publisering.
+- **Private originaler og versjonerte publiserte filer:** opplasting kontrollerer MIME, størrelse og magiske byte. Bygget kontrollerer filregister, type, byteantall og sha256 før det skriver nye filer under `/generated/food/revisions/<revisjon>/<fil>`. Eksisterende filer overskrives ikke; private `draft:`-referanser i kandidater avvises.
+- **Produksjonsklar byggeinngang:** `bun run build` kjører `scripts/build-site.ts`. Med `FOOD_BUILD_FROM_DATABASE=1` henter et vanlig kodebygg aktiv revisjon fra databasen, mens en kandidatjobb bare henter den entydige ventende kandidaten. Dermed kan ikke et senere kodebygg tilbakestille matinnholdet til førsteimporten.
+- **Én jobb for alle språk:** samme bygg eksporterer CMS, genererer sitemap/headers, kjører Vite og prerenderer alle språk. Tolv mat-HTML-dokumenter og React-uttrekket kontrolleres mot samme revisjons-id før deploy. Kandidaten aktiveres først når den faktisk deployed HTML-en på alle tolv adresser er kontrollert av `food-deploy-verify`.
+- **Eksisterende kø gjenbrukes:** matpublisering og tilbakeføring bruker `site_rebuild_state` og `trigger-site-rebuild` med egne årsaker og mat-autorisasjon. Arrangementsflytens årsak og MFA-kontroll er beholdt. 60 sekunders atomisk claim, varig pending-flagg, hook-feil og tidsavbrudd har egne tester.
+- **Feil og tilbakeføring:** byggfeil markerer bare kandidaten som feilet; aktiv revisjon og kladd blir stående. Tilbakeføring oppretter en ny kandidat fra historikken, bygger gamle filreferanser på nytt og aktiverer først etter samme kontroll.
 
-## D. Testresultater
-Alle tester er kjørt mot utkastets egne, ekte isolerte tjenester, unntatt der «simulert» står.
+Sentrale tillegg: `scripts/build-site.ts`, `scripts/lib/foodBuild.ts`, `supabase/functions/_shared/foodDeployment.ts`, `supabase/functions/_shared/siteRebuild.ts`, `supabase/functions/food-deploy-verify`, `supabase/functions/food-test-access`, `src/pages/AdminFoodTestAccess.tsx`. Migreringer: 0007–0013.
 
-| Test | Forventet | Faktisk | Status | Dokumentasjon |
+## C. Faktiske skjermbilder
+
+Alle bildene er tatt fra faktisk nettleserkjøring i utkastet. Hele samlingen ligger i Filer under `matredaktor-skjermbilder`.
+
+- [Redaktørens oversikt](sandbox:/mnt/documents/matredaktor-skjermbilder/01_matredaktor_oversikt.png)
+- [Kladd lagret](sandbox:/mnt/documents/matredaktor-skjermbilder/03_kladd_lagret.png)
+- [Forhåndsvisning av kladd](sandbox:/mnt/documents/matredaktor-skjermbilder/04_kladd_forhandsvisning.png)
+- [Romjul over midnatt](sandbox:/mnt/documents/matredaktor-skjermbilder/05_romjul_over_midnatt.png)
+- [Menypunkt 189 kr](sandbox:/mnt/documents/matredaktor-skjermbilder/06_menypunkt_pris_189.png)
+- [Bilde og PDF](sandbox:/mnt/documents/matredaktor-skjermbilder/07a_bilde_og_pdf.png)
+- [Avvist fra Innsendinger](sandbox:/mnt/documents/matredaktor-skjermbilder/02_avvist_innsendinger.png)
+- [Kontrollert byggfeil](sandbox:/mnt/documents/matredaktor-skjermbilder/14_kontrollert_byggfeil.png)
+- [Revisjonshistorikk](sandbox:/mnt/documents/matredaktor-skjermbilder/15_revisjonshistorikk.png)
+- [Mobil 390 px](sandbox:/mnt/documents/matredaktor-skjermbilder/16_mobil_390.png) og [mobil 320 px](sandbox:/mnt/documents/matredaktor-skjermbilder/16_mobil_320.png)
+- [Sikker engangsside](sandbox:/mnt/documents/matredaktor-skjermbilder/17_sikker_engangsside.png)
+- [Eier registrerer egen autentikator](sandbox:/mnt/documents/matredaktor-skjermbilder/18_testkonto_egen_mfa.png)
+- [Sluttkontroll av revisjonshistorikk](sandbox:/mnt/documents/matredaktor-skjermbilder/19_sluttkontroll_historikk.png)
+- [Sluttkontroll av offentlig meny](sandbox:/mnt/documents/matredaktor-skjermbilder/20_sluttkontroll_offentlig_meny.png)
+
+## D. Fullstendig testmatrise
+
+Kun statusene BESTÅTT, FEILET og IKKE KJØRT brukes. En lokal statisk server brukes til å teste faktisk HTTP- og HTML-kontroll; dette er ikke merket som ekte Cloudflare.
+
+| Test | Forventet | Faktisk resultat | Status | Dokumentasjon |
 |---|---|---|---|---|
-| Innlogging som Matredaktør | Passord + MFA via /admin/login | Innlogget med TOTP | BESTÅTT | skjermbilde 01 |
-| Riktig landingsside | /admin/mat-og-drikke | Landet der, fire stedskort | BESTÅTT | 01 |
-| Romjulsåpningstid over midnatt | 27.12. 18.00–02.00 neste dag | Vist riktig; kl. 23.30/01.30 åpent, 02.00 stengt | BESTÅTT | 05, heiskroa-logg |
-| Prisendring | 189 kr én gang, alle språk | 189 kr på seks språk | BESTÅTT | 06, 09 |
-| Lagring av kladd | Lagres og gjenåpnes | Kladd versjon vist etter ny innlasting | BESTÅTT | 03 |
-| Forhåndsvisning | Kladd vises, offentlig uendret | Anonym besøkende så forrige revisjon | BESTÅTT | 04, 08 |
-| Alle seks språk | Samme revisjon no/en/de/nl/da/sv | Revisjon 9824b449… på alle | BESTÅTT | core-results |
-| HTML før JavaScript | Prerendret HTML har nytt innhold | `data-food-revision` + 189 kr i HTML | BESTÅTT | core-results |
-| Én byggejobb | Én jobb per publisering | Jobb 584375ef… (Heiskroa); to påfølgende publiseringer 5bb11755…/30b8c75a… uten kodeendring | BESTÅTT | two-publications-logg |
-| Avvist tilgang til Innsendinger | Avvist | Avvist i grensesnitt og ingen rader via API | BESTÅTT | 02, authorization-results |
-| Avvist endring utenfor matområdet | Arrangement, roller, SEO, ombygging, revisjoner avvist | 12/12 kontroller avvist | BESTÅTT | authorization-results |
-| MFA-omgåelse via API | Avvist uten MFA | Lesing tom, media/bygg 403 | BESTÅTT | test_without_mfa |
-| Eksisterende redaktørflyt | Moderator og admin som før | Begge når Innsendinger; moderator får ikke matrettigheter | BESTÅTT | 10, 11 |
-| Fjerning av tilgang | Matrolle bort, øvrige roller beholdes, aktiv økt stoppes | Stoppet i åpen økt, moderatorrolle bevart | BESTÅTT | 12, 13 |
-| Invitasjon | Uten ekte e-post | Simulert (`simulated_no_email`) | BESTÅTT (simulert levering) | 12 |
-| Mislykket publisering | Forrige versjon står, kladd bevart, nytt forsøk mulig | Alle tre bekreftet | BESTÅTT | 14 |
-| Tilbakeføring | Første import gjenopprettet som ny revisjon | Revisjon aa03833e…; feil i databasen funnet og rettet (migrering 0011) før bestått | BESTÅTT | 15 |
-| To samtidige økter | Foreldet lagring avvist; kun valgt sted publiseres | Avvist; Fjellbua-kladd holdt utenfor | BESTÅTT | concurrent-results |
-| Oversettelsesstatus | Endring gir «trenger gjennomgang» | Vist og lagret; regresjonsfeil rettet | BESTÅTT | 07 |
-| Åpningstider, tilleggstester | Unntak etter hverandre, enkeltunntak i periode, stengt dag, midnatt + stengt dag, 31.12→1.1, sommertid begge veier, tilbake til ukeplan, motstridende intervaller | 13 enhetstester | BESTÅTT | openingHours.test.ts |
-| Ugyldig uttrekk avbryter bygget | Ingen hardkodet reserve | Parsing kaster, bygget stopper | BESTÅTT | content.test.ts |
-| Mobil og tilgjengelighet | Ingen horisontal rulling, etiketter, tastatur | 390 og 320 px uten rulling, 0 felt uten etikett, fokus via Tab | BESTÅTT | 16 |
-| Kontrastmåling WCAG AA | Måling av alle farger | Ikke målt med verktøy | IKKE KJØRT | – |
-| Bygg og prerendering | Hele nettstedet | Alle 554 sitemap-adresser prerendret | BESTÅTT | publiseringslogg |
-| Testpakke | Alle tester grønne | 519/519 | BESTÅTT | vitest |
-| Ekte Cloudflare-publisering | – | Ikke tillatt | IKKE KJØRT | – |
+| A. Innlogging som matredaktør | Passord + MFA | Faktisk TOTP-innlogging og riktig landing på fire stedskort | BESTÅTT | 01, 17, 18 |
+| B. Redigere og lagre kladd | Kladd gjenåpnes, offentlig uendret | Versjon og innhold bevart etter reload; anonym så forrige revisjon | BESTÅTT | 03, 04, 08 |
+| C. Romjul over midnatt | 27.12. 18.00–02.00 neste dag | 23.30 og 01.30 åpent, 02.00 stengt; riktig i første HTML | BESTÅTT | 05, openingHours.test.ts |
+| D. Menypris og PDF | 189 kr og valgt PDF på alle språk | 189 kr i React/HTML på seks språk; gyldig PDF publisert | BESTÅTT | 06, 07a, 09 |
+| E. Én samlet jobb | Alle seks språk i én jobb | Tolv mat-HTML-dokumenter fra samme kandidat og jobb-id | BESTÅTT | bygg- og deploylogg |
+| F. To påfølgende publiseringer | Ingen kodeendring mellom | Revisjon 5bb11755… og 30b8c75a… publisert i hver sin jobb | BESTÅTT | two-publications-logg |
+| G. Avvist Innsendinger | Ingen UI- eller API-tilgang | Avvist; ingen arrangementsrader eller endringer | BESTÅTT | 02, authorization-results |
+| H. MFA-omgåelse via API | Ingen tilgang uten fersk MFA | Media/bygg 403 og beskyttede data utilgjengelige | BESTÅTT | test_without_mfa |
+| I. Rollefjerning i aktiv økt | Øyeblikkelig tap av mat tilgang | Gammel sesjon stoppet; moderatorrollen bevart | BESTÅTT | 12, 13 |
+| J. Moderator og admin | Eksisterende rettigheter uendret | Begge når Innsendinger; moderator får ikke matrettigheter | BESTÅTT | 10, 11 |
+| K. Invitasjon uten e-post | Simulert, ingen utsendelse | `simulated_no_email` | BESTÅTT | 12 |
+| L. Tilbakeføring | Eldre pris/tider/bilde/PDF som ny revisjon | Opprinnelige referanser gjenopprettet; erstatninger ikke brukt | BESTÅTT | 15, rollback-logg |
+| To samtidige redigeringsøkter | Foreldet lagring avvises | `edit_conflict`; bare Loftet publisert, Fjellbua-kladd bevart og ute av HTML | BESTÅTT | concurrent-results |
+| Ugyldig/manglende uttrekk | Bygg stopper, ingen hardkodet reserve | Parser/bygg avbryter; aktiv revisjon og kladd bevart | BESTÅTT | content.test.ts |
+| Vanlig senere kodebygg | Bruker aktiv database-revisjon | Bygget innehold aktiv revisjon, ikke førsteimporten | BESTÅTT | ordinary-build-logg |
+| Eksplisitt kandidatbygg | Aktiv versjon står under bygg | Kandidat 28309a87… bygget mens aa03833e… var aktiv | BESTÅTT | production-test-logg |
+| Faktisk servert deploy-HTML | Ingen aktivering før tolv svar er riktige | Før bygg: 202 `awaiting_deploy`; etter bygg: 200 `published`, 12 kontrollerte | BESTÅTT | local-deploy-logg |
+| Bilde/PDF-erstatning | Nye versjonerte filer, private kladder | Erstatninger publisert og kontrollert over HTTP | BESTÅTT | replacement-logg |
+| Kontrollert produksjonsbyggfeil | Feilet kandidat, forrige aktiv og kladd bevart | `failed`, aktiv 28025d82…, Heiskroa-kladd versjon 4 | BESTÅTT | 19, failure-logg |
+| Nytt forsøk etter byggfeil | Ny kandidat kan fullføres | 3d872a60… publisert med tolv kontrollerte dokumenter | BESTÅTT | retry-logg |
+| Endelig kandidat med komplette arrangementsdata | Ingen arrangementsadresser faller bort | 5a1f7c98… publisert; 277 `<loc>` og 554 HTML-kontroller, uten `ALLOW_MISSING_EVENTS` | BESTÅTT | final-candidate-build-logg |
+| Tidsavbrudd | Utgått kandidat feiles uten å miste aktiv | Kandidat feilet, aktiv 28025d82… og pending null | BESTÅTT | timeout-logg |
+| Idempotens og samtidighet | Samme nøkkel gjenbrukes, én køjobb om gangen | Samme forespørsel returnerte eksisterende jobb; fire køtester bestått | BESTÅTT | rebuild.test.ts |
+| Engangsside og egen MFA | Eget passord/MFA, ingen gjenbruk | Oppsett fullført; samme lenke ga HTTP 410 `link_already_used` | BESTÅTT | 17, 18 |
+| Oversettelser | Redigering krever gjennomgang | Status og sist godkjente tekst/allergener bevart; regresjon rettet | BESTÅTT | 07, content.test.ts |
+| Åpningstider – alle tilleggstilfeller | Perioder, enkeltunntak, stengt, midnatt, årsskifte, DST, ukeplan, konflikter | 13 målrettede tester | BESTÅTT | openingHours.test.ts |
+| Fremtidige unntak i statisk HTML | Ingen ny publisering når dato inntreffer | Gjeldende/fremtidige unntak i første HTML; avsluttede skjules | BESTÅTT | content.test.ts |
+| Mobil og tastatur | 390/320 px, etiketter og fokus | Ingen horisontal rulling, 0 felt uten etikett, Tab-fokus | BESTÅTT | 16 |
+| WCAG 2.1 AA tekstkontrast | 4.5:1, eller 3:1 for stor tekst | 2 783 synlige tekstpunkter i 19 visninger; 0 brudd; gradienters svakeste relevante stopp målt | BESTÅTT | contrast-results.json |
+| Heistider og arrangementskilde | Ingen endring | Ingen endrede heistidsfiler eller arrangementspolicyer; endelig bygg har alle 277 adresser, og eksisterende sesongtester er grønne | BESTÅTT | git diff + testpakke |
+| Sitemap og prerender | Faktisk generering uten tap av arrangementer | Endelig kandidatbygg: 277 unike `<loc>` + 277 unike hreflang-alternativer = 554 kontroller | BESTÅTT | final-candidate-build-logg |
+| Full testpakke | Alle ordinære tester | 533/533 tester i 50 filer | BESTÅTT | vitest |
+| TypeScript | Ingen typefeil | `oj typecheck -b --noEmit` fullført | BESTÅTT | typecheck |
+| Ekte Cloudflare-publisering | Må ikke kjøres i dette oppdraget | Ikke gjennomført som kontrollert test | IKKE KJØRT | – |
+| Ingen aktivering av produksjons-hook | Hook skal ikke kalles | Én isolert køtest ga uventet `triggered`; eksternt bygg kan ha startet | FEILET | Avvik 2 |
 
-## Statisk HTML over tid
-Første HTML inneholder alle nåværende og fremtidige datounntak, så en fremtidig dato krever ikke ny publisering. Når et unntak er passert, skjuler nettleservisningen det ut fra dagens dato. Ved neste vanlige bygg forsvinner det også fra HTML. «Åpent nå» beregnes alltid i nettleseren.
+### Statisk HTML over tid
 
-## E. Før eventuell produksjonssetting (prioritert)
-Nødvendig:
-1. Godkjenn og kjør migrering 0007–0011 (følger med når utkastet godtas).
-2. Kontroller eksisterende roller i produksjonen (`user_roles`) før `food_editor` tildeles.
-3. Erstatt utviklingsbyggeren (`/_matredaktor/publish` finnes bare i utviklingsmodus) med produksjonens kø: `request_food_publish` bør legge et krav i `site_rebuild_state`, og Cloudflare-bygget må bygge den ventende kandidaten, kontrollere HTML og kalle `complete_food_publish`. `trigger-site-rebuild` er ikke endret.
-4. Bestem lagring for publiserte filer i produksjonsbygget (versjonerte filer fra privat bøtte).
-5. Distribuer `food-media` og `food-editor-access`.
-6. Førstegangsimport (`scripts/import-food-content.ts`) én gang; deretter er databasen eneste kilde.
-7. Opprett den ekte matredaktøren og send invitasjon etter egen godkjenning.
-8. Verifiser etter produksjon: innlogging, én publisering, HTML på seks språk.
-9. Tilbakeføring: sett aktiv revisjon tilbake via «Gjenopprett», eller fjern rollen og bygg forrige commit.
-Miljøvariabler (navn og formål): `VITE_FOOD_BUILD_REVISION` (valgfri revisjonskontroll i bygget), `BJORLI_DIST_DIR` (byggmappe for kandidat).
-Kostnader: ingen nye betalte tjenester; noe mer byggetid per publisering.
-Valgfritt: kontrastmåling med verktøy, automatisk opprydding av gamle kladdefiler.
+Første HTML inneholder alle gjeldende og fremtidige datounntak. Nettleseren velger riktig rad etter dato og beregner «åpent nå» dynamisk. Når datoen inntreffer eller unntaket utløper, kreves derfor ingen ny publisering. Avsluttede unntak skjules i visningen og fjernes fra HTML ved neste ordinære bygg.
+
+### Faktisk sitemap-generering og 277 → 276 → 277
+
+`scripts/build-sitemap.ts` bygger adressene fra felles ruter, CMS-innhold og arrangementer som er publisert etter eksisterende regler. Prerenderingen kontrollerer både hver `<loc>` og dens unike hreflang-alternativer. Derfor er 554 kontroller lik 277 + 277, ikke 554 unike sitemap-adresser.
+
+En mellomliggende kandidatkjøring viste 276 + 276 fordi testkommandoen hadde satt `ALLOW_MISSING_EVENTS=1` mens arrangementsfunksjonen svarte 401 via den beskyttede forhåndsvisningsadressen. Den kjøringen utelot `/arrangementer/vinterkonsert-i-bjorli-kirke-05000000/` og var derfor ikke gyldig som full nettstedskontroll. Både det vanlige sluttbygget og den endelige kandidaten ble derfor kjørt mot utkastets lokale arrangementsfunksjon **uten** dette unntaket. Resultatet er 277 unike adresser inklusive konserten og 554 kontrollerte HTML-adresser. Matendringen har ikke endret URL-er eller SEO-regler.
+
+## E. Teknisk gjennomførings- og tilbakeføringsplan
+
+### Før produksjon
+
+1. Kontroller det eksterne bygget som kan ha blitt utløst, og fjern den delte testverdien `FOOD_PUBLIC_SITE_URL` via hovedchatten.
+2. Godkjenn utkastet først etter egen gjennomgang. Da følger migreringene 0007–0013 med automatisk; utkastets testbrukere, kladder og testdata flyttes ikke.
+3. Kontroller eksisterende produksjonsroller før en ekte person får `food_editor`. Ikke bruk den syntetiske testkontoen i produksjon.
+4. Distribuer `food-media`, `food-editor-access`, `food-deploy-verify` og den endrede `trigger-site-rebuild` etter egen godkjenning. `food-test-access` skal ikke distribueres til produksjon; den nekter kjøring når backend ikke er lokal, men koden bør likevel holdes utenfor produksjonsdeploy.
+5. Sett produksjonshemmeligheten `FOOD_PUBLIC_SITE_URL=https://bjorli.no`. Behold `CLOUDFLARE_DEPLOY_HOOK_URL` kun i backend.
+6. Cloudflare-bygget må kjøre `bun run build` med `FOOD_BUILD_FROM_DATABASE=1` og beskyttede bygghemmeligheter for `SUPABASE_URL` og `SUPABASE_SERVICE_ROLE_KEY`. Service-nøkkelen skal aldri ha `VITE_`-prefiks eller nå nettleseren.
+7. Kjør førstegangsimport én gang. Deretter er databasen eneste kilde. Testkontoen og eksempeldataene i utkastet skal ikke gjenskapes.
+8. Opprett den ekte matredaktøren og send invitasjon først etter egen godkjenning.
+
+### Produksjonsflyt og etterkontroll
+
+1. Matredaktøren lagrer kladd og velger Publiser. Kandidaten og jobb-id opprettes atomisk; køen ber om ett Cloudflare-bygg.
+2. Bygget bruker kun pending-kandidaten og kontrollerer tolv matdokumenter lokalt. Et annet ordinært bygg uten pending-kandidat bruker aktiv revisjon.
+3. Nettleseren spør `food-deploy-verify` til den deployed HTML-en viser riktig kandidat på alle tolv adresser. Først da aktiveres revisjonen. Redaktøren må holde siden åpen eller åpne den igjen for å fullføre denne bekreftelsen; jobbstatusen er varig og gjenopptas.
+4. Kontroller pris, åpningstider, bilde/PDF, første HTML og React på alle seks språk. Kontroller også et par arrangementsider og heistider etter første produksjonsbygg.
+5. Hvis siden lukkes eller deploy er sen, fortsetter status som `publishing`. Etter 30 minutter kan den utløpte kandidaten markeres feilet uten å endre aktiv versjon; redaktøren kan forsøke på nytt.
+
+### Tilbakeføring
+
+- Innhold: velg en tidligere revisjon i historikken og «Gjenopprett». Dette oppretter en ny kandidat med gamle innholds- og filreferanser og krever samme tolv-siders kontroll.
+- Ved bygg-/deployfeil: ikke aktiver kandidaten. Siste aktive revisjon og private kladdfiler blir stående; rett årsaken og start nytt forsøk.
+- Ved tilgangsproblem: fjern personens `food_editor`-rolle. Eksisterende sesjoner avvises ved neste kontroll.
+- Kode: rull tilbake den godkjente utkastsendringen gjennom vanlig kontrollert kodeprosess. Dette sletter ikke publiserte revisjoner eller filer.
+
+### Driftskostnader
+
+Ingen nye betalte tjenester er nødvendige. Kostnadsdriverne er én ekstra full Cloudflare-byggejobb per matpublisering/tilbakeføring, noe mer databaselagring for private originaler og versjonerte offentlige filer i bygget, samt HTTP-kontroll av tolv sider per publisering. Faktisk pris avhenger av eksisterende Cloudflare-/Supabase-avtale og er ikke målt.
 
 ## F. Bekreftelse på produksjonsstatus
-| Kontrollpunkt | Status |
+
+| Kontrollpunkt | Faktisk status |
 |---|---|
-| Produksjonsnettstedet er uendret | Bekreftet (ingen publisering eller deploy-hook brukt) |
-| Ingen merge eller commit til main | Bekreftet (kun utkastgrenen) |
-| Ingen produksjonsdeploy utløst | Bekreftet |
-| Ingen endringer i produksjonsdatabasen | Bekreftet (migreringer kun i utkastets database) |
-| Ingen endringer i produksjonens autentisering | Bekreftet |
-| Ingen ekte brukerkonto opprettet | Bekreftet (kun @example.com) |
-| Ingen ekte invitasjon sendt | Bekreftet |
-| Ingen endringer i produksjonens bildelagring | Bekreftet |
-| Ingen migrering bort fra Lovable | Bekreftet |
-| Ingen endringer i eksisterende arrangementsflyt | Bekreftet (policyer uendret) |
-| Ingen endringer i heistider | Bekreftet |
-| Ingen endringer i offentlig URL-struktur eller SEO-oppsett | Bekreftet (samme 554 sitemap-adresser) |
+| Produksjonsdatabase og produksjonsinnlogging endret | Nei; kun lokal isolert backend er brukt |
+| Produksjonslagring endret | Nei; kun utkastets private lagring er brukt |
+| Merge til main | Nei |
+| Ekte brukerkonto eller invitasjon | Nei; kun syntetiske `@example.com`-kontoer |
+| Produksjonskode eller URL/SEO-regler merget | Nei |
+| Deploy-hook aldri aktivert | **Kan ikke bekreftes:** ett uventet `triggered`-svar er registrert |
+| Produksjonsnettstedet uendret | **Kan ikke bekreftes herfra:** eksternt bygg kan ha startet |
+| Ekte Cloudflare-publisering kontrollert | IKKE KJØRT |
+| Arrangementsflyt, heistider, offentlig URL-struktur og SEO-regler endret i kode | Nei |
+| Delt testverdi som må ryddes | `FOOD_PUBLIC_SITE_URL` må fjernes via hovedchatten |
+
+Stoppunktet er ferdig testet forhåndsvisning. Ingen bevisst produksjonspublisering eller aksept av utkastet er utført.

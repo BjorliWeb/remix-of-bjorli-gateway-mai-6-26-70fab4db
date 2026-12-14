@@ -48,7 +48,29 @@ describe('published food snapshot', () => {
     expect(savedAgain.menu[0].allergens).toEqual(previous.menu[0].allergens);
   });
 
-  it('keeps every dated exception in static output so future dates need no rebuild', () => {
+  it('keeps the last approved translation and allergens while numeric prices and hours change in every language', () => {
+    const snapshot = parseFoodSnapshot(raw);
+    const previous = structuredClone(venueFromSnapshot(snapshot, 'fjellkafe'));
+    const changed = structuredClone(previous);
+    const approvedEnglish = previous.translations.en.description;
+    const allergens = structuredClone(previous.menu[0].allergens);
+    changed.translations.no.description = 'Syntetisk endret norsk kilde for isolert test';
+    changed.menu[0].priceNok = 189;
+    changed.opening.exceptions = [{ id: 'future', startDate: '2027-12-27', endDate: '2027-12-27', closed: false,
+      intervals: [{ id: 'late', open: '18:00', close: '02:00', closesNextDay: true }], note: '' }];
+    const saved = markFoodTranslationsForReview(previous, changed);
+    expect(saved.translations.en.description).toBe(approvedEnglish);
+    expect(saved.translations.en.status).toBe('needs_review');
+    expect(saved.menu[0].allergens).toEqual(allergens);
+    const published = { ...snapshot, venues: snapshot.venues.map((venue) => venue.slug === saved.slug ? saved : venue) };
+    for (const locale of ['no', 'en', 'de', 'nl', 'da', 'sv'] as const) {
+      expect(fjellkafeView(published, locale).pizzas[0].price).toBe(189);
+      expect(foodOpeningDisplay(saved, locale, '2026-12-14').rows[0].text).toContain('18:00');
+      expect(foodOpeningDisplay(saved, locale, '2026-12-14').rows[0].text).toContain('02:00');
+    }
+  });
+
+  it('hides ended dated exceptions while retaining current and future exceptions in first HTML', () => {
     const snapshot = parseFoodSnapshot(raw);
     const venue = structuredClone(venueFromSnapshot(snapshot, 'fjellkafe'));
     venue.opening.exceptions = [
