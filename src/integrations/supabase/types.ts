@@ -7,6 +7,11 @@ export type Json =
   | Json[]
 
 export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "14.5"
+  }
   public: {
     Tables: {
       alerts: {
@@ -25,6 +30,7 @@ export type Database = {
           starts_at: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           cta_href?: string | null
@@ -66,6 +72,7 @@ export type Database = {
           name: string
           phone: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -95,6 +102,7 @@ export type Database = {
           session_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           code_hmac: string
@@ -127,6 +135,7 @@ export type Database = {
           user_id: string
           verified_at: string
         }
+        ComputedFields: never
         Insert: {
           expires_at: string
           id?: string
@@ -152,6 +161,7 @@ export type Database = {
           roles_changed_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           roles_changed_at?: string
           user_id: string
@@ -205,6 +215,7 @@ export type Database = {
           upload_token: string
           website: string | null
         }
+        ComputedFields: never
         Insert: {
           ai_polished_description?: string | null
           ai_polished_summary?: string | null
@@ -294,16 +305,17 @@ export type Database = {
       food_drafts: {
         Row: {
           base_revision_id: string
-          content: Json
+          content: NonNullable<Json>
           created_at: string
           updated_at: string
           updated_by: string
           venue_id: string
           version: number
         }
+        ComputedFields: never
         Insert: {
           base_revision_id: string
-          content: Json
+          content: NonNullable<Json>
           created_at?: string
           updated_at?: string
           updated_by: string
@@ -312,7 +324,7 @@ export type Database = {
         }
         Update: {
           base_revision_id?: string
-          content?: Json
+          content?: NonNullable<Json>
           created_at?: string
           updated_at?: string
           updated_by?: string
@@ -346,6 +358,7 @@ export type Database = {
           mime_type: string
           sha256: string
         }
+        ComputedFields: never
         Insert: {
           byte_size: number
           created_at?: string
@@ -378,6 +391,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active_revision_id?: string | null
           build_job_id?: string | null
@@ -422,7 +436,7 @@ export type Database = {
           activated_at: string | null
           build_error: string | null
           build_job_id: string
-          content: Json
+          content: NonNullable<Json>
           content_sha256: string | null
           created_at: string
           created_by: string | null
@@ -433,11 +447,12 @@ export type Database = {
           status: string
           venue_slug: string | null
         }
+        ComputedFields: never
         Insert: {
           activated_at?: string | null
           build_error?: string | null
           build_job_id?: string
-          content: Json
+          content: NonNullable<Json>
           content_sha256?: string | null
           created_at?: string
           created_by?: string | null
@@ -452,7 +467,7 @@ export type Database = {
           activated_at?: string | null
           build_error?: string | null
           build_job_id?: string
-          content?: Json
+          content?: NonNullable<Json>
           content_sha256?: string | null
           created_at?: string
           created_by?: string | null
@@ -480,6 +495,7 @@ export type Database = {
           id: string
           slug: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_order: number
@@ -507,6 +523,7 @@ export type Database = {
           updated_at: string
           value: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           icon?: string
@@ -543,6 +560,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           description?: string | null
           id?: string
@@ -573,6 +591,7 @@ export type Database = {
           slug: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -604,6 +623,7 @@ export type Database = {
           requested_at: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           failed_attempts?: number
           id?: boolean
@@ -638,6 +658,7 @@ export type Database = {
           ua_digest: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           expires_at: string
@@ -668,6 +689,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -686,6 +708,7 @@ export type Database = {
           id: boolean
           token: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: boolean
@@ -709,6 +732,7 @@ export type Database = {
           payload: Json | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           error_count?: number
           expires_at?: string | null
@@ -754,6 +778,7 @@ export type Database = {
           time_source: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           approvals_total?: number
           captured_at?: string | null
@@ -817,9 +842,10 @@ export type Database = {
           last_result: string | null
           previous_path: string | null
           rejections_total: number
-          retry: Json
+          retry: NonNullable<Json>
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           approvals_total?: number
           current_captured_at?: string | null
@@ -836,7 +862,7 @@ export type Database = {
           last_result?: string | null
           previous_path?: string | null
           rejections_total?: number
-          retry?: Json
+          retry?: NonNullable<Json>
           updated_at?: string
         }
         Update: {
@@ -855,7 +881,7 @@ export type Database = {
           last_result?: string | null
           previous_path?: string | null
           rejections_total?: number
-          retry?: Json
+          retry?: NonNullable<Json>
           updated_at?: string
         }
         Relationships: []
@@ -865,7 +891,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      can_manage_food: { Args: never; Returns: boolean }
+      can_manage_food: { Args: Record<PropertyKey, never>; Returns: boolean }
       complete_food_publish: {
         Args: {
           p_build_job_id: string
@@ -880,13 +906,16 @@ export type Database = {
         Args: { p_expected_version: number; p_venue_slug: string }
         Returns: boolean
       }
-      editor_mfa_pepper: { Args: never; Returns: string }
+      editor_mfa_pepper: { Args: Record<PropertyKey, never>; Returns: string }
       event_submission_path_declared: {
         Args: { _path: string }
         Returns: boolean
       }
       food_menu_source_text: { Args: { value: Json }; Returns: Json }
-      has_current_editor_mfa: { Args: never; Returns: boolean }
+      has_current_editor_mfa: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -902,7 +931,10 @@ export type Database = {
         Args: { _session_id: string; _user_id: string }
         Returns: Json
       }
-      recover_expired_food_publish: { Args: never; Returns: undefined }
+      recover_expired_food_publish: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       request_food_publish: {
         Args: {
           p_expected_version: number
@@ -1072,4 +1104,3 @@ export const Constants = {
     },
   },
 } as const
-
