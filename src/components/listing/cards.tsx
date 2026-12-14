@@ -47,7 +47,7 @@ export const NewsCard = ({ item, to, index }: CardProps) => (
 );
 
 export const EventCard = ({ item, to, index = 0 }: CardProps) => {
-  const { locale } = useLanguage();
+  const { locale, d } = useLanguage();
   const target = resolveEventTarget(
     { id: item.id, slug: item.slug, ctaHref: item.ctaHref, bookingUrl: item.bookingUrl },
     to,
@@ -100,13 +100,13 @@ export const EventCard = ({ item, to, index = 0 }: CardProps) => {
           )}
           {target.kind === 'external' && (
             <span className="inline-flex items-center gap-1.5 text-sm font-medium text-secondary mt-auto">
-              <span>Besøk nettsted</span>
+              <span>{d.listing.eventVisitWebsite}</span>
               <ExternalLink className="h-4 w-4" />
             </span>
           )}
           {target.kind === 'internal' && (
             <span className="inline-flex items-center gap-1.5 text-sm font-medium text-secondary mt-auto">
-              <span>Les mer</span>
+              <span>{d.common.readMore}</span>
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </span>
           )}
