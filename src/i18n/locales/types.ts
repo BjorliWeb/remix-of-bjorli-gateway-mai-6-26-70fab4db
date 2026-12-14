@@ -310,6 +310,7 @@ export interface Dictionary {
     filterCategory?: string;
     filterSeason?: string;
     filterDate?: string;
+    datePlaceholder?: string;
     filterReset?: string;
     seasonWinter?: string;
     seasonSummer?: string;
