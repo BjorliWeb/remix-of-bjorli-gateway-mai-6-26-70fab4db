@@ -534,7 +534,9 @@ const FoodDrink = () => {
                 alt={fk.alt.guest}
                 loading="lazy"
                 decoding="async"
-                className="col-start-7 col-end-13 row-start-1 self-end -mb-10 md:-mb-16 w-full aspect-[3/4] object-cover object-[30%_40%] rounded-2xl border-[6px] md:border-8 border-background shadow-[0_18px_40px_-20px_hsl(var(--foreground)/0.5)]"
+                className={foodImageHidden(fjellkafe, 'pizza')
+                  ? 'col-start-1 col-end-10 lg:col-end-9 row-start-1 w-full aspect-[4/5] object-cover object-[30%_40%] rounded-2xl shadow-[0_18px_40px_-20px_hsl(var(--foreground)/0.45)]'
+                  : 'col-start-7 col-end-13 row-start-1 self-end -mb-10 md:-mb-16 w-full aspect-[3/4] object-cover object-[30%_40%] rounded-2xl border-[6px] md:border-8 border-background shadow-[0_18px_40px_-20px_hsl(var(--foreground)/0.5)]'}
               />
               )}
             </div>

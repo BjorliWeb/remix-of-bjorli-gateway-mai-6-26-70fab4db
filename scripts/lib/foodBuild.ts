@@ -123,7 +123,12 @@ export async function prepareFoodBuild(options: {
   env?: NodeJS.ProcessEnv;
 }): Promise<FoodBuildContext | null> {
   const env = options.env ?? process.env;
-  if (env.FOOD_BUILD_FROM_DATABASE !== '1') return null;
+  if (env.FOOD_BUILD_FROM_DATABASE !== '1') {
+    // Hosted (Cloudflare Pages) builds must never silently fall back to the committed snapshot:
+    // a failed build keeps the previously deployed site, an old-content build would not.
+    if (env.CF_PAGES === '1' && env.FOOD_ALLOW_GIT_SNAPSHOT !== '1') throw new Error('food_build_requires_database_on_cloudflare');
+    return null;
+  }
   const source = env.FOOD_BUILD_SOURCE_URL && env.FOOD_BUILD_TOKEN
     ? await readFromEndpoint(env.FOOD_BUILD_SOURCE_URL, env.FOOD_BUILD_TOKEN)
     : await readWithServiceKey(env);

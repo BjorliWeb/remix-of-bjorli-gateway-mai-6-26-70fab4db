@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import raw from '../../src/generated/food-content.json';
 import { parseFoodSnapshot } from '../../src/lib/food/content';
-import { collectFoodMediaReferences, serializeFoodSnapshot } from './foodBuild';
+import { collectFoodMediaReferences, prepareFoodBuild, serializeFoodSnapshot } from './foodBuild';
 
 const snapshot = parseFoodSnapshot(structuredClone(raw));
 
@@ -32,5 +32,18 @@ describe('production food build preparation', () => {
     expect(first.hash).toMatch(/^[0-9a-f]{64}$/);
     expect(first.hash).toBe(second.hash);
     expect(JSON.parse(first.serialized).revisionId).toBe(snapshot.revisionId);
+  });
+});
+
+describe('Cloudflare fallback guard', () => {
+  it('refuses the committed snapshot on Cloudflare without database configuration', async () => {
+    await expect(prepareFoodBuild({ root: '/nonexistent', env: { CF_PAGES: '1' } })).rejects.toThrow('food_build_requires_database_on_cloudflare');
+  });
+  it('allows the committed snapshot only with explicit opt-in or outside Cloudflare', async () => {
+    await expect(prepareFoodBuild({ root: '/nonexistent', env: { CF_PAGES: '1', FOOD_ALLOW_GIT_SNAPSHOT: '1' } })).resolves.toBeNull();
+    await expect(prepareFoodBuild({ root: '/nonexistent', env: {} })).resolves.toBeNull();
+  });
+  it('fails when database mode is on but neither token source nor service key is configured', async () => {
+    await expect(prepareFoodBuild({ root: '/nonexistent', env: { CF_PAGES: '1', FOOD_BUILD_FROM_DATABASE: '1' } })).rejects.toThrow('food_build_backend_not_configured');
   });
 });
