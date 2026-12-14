@@ -49,37 +49,41 @@ function writeWithoutOverwrite(path: string, bytes: Uint8Array) {
   writeFileSync(path, bytes, { flag: 'wx' });
 }
 
-async function materializeMedia(service: SupabaseClient, root: string, snapshot: FoodSnapshot) {
+export interface FoodMediaRow { id: string; mime_type: string; byte_size: number; sha256: string; fetchBytes: () => Promise<Uint8Array> }
+
+async function materializeMedia(rows: FoodMediaRow[], root: string, snapshot: FoodSnapshot) {
   const refs = collectFoodMediaReferences(snapshot);
   if (!refs.length) return;
-  const { data: mediaRows, error } = await service.from('food_media')
-    .select('id,draft_path,mime_type,byte_size,sha256')
-    .in('id', refs.map((ref) => ref.mediaId));
-  if (error) throw new Error(`media_registry_read_failed: ${error.message}`);
-  const byId = new Map((mediaRows ?? []).map((row) => [row.id as string, row]));
+  const byId = new Map(rows.map((row) => [row.id, row]));
   for (const ref of refs) {
     const media = byId.get(ref.mediaId);
     if (!media) throw new Error(`unregistered_media: ${ref.mediaId}`);
-    const expectedExtension = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'application/pdf': 'pdf' }[media.mime_type as string];
+    const expectedExtension = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'application/pdf': 'pdf' }[media.mime_type];
     if (expectedExtension !== ref.extension) throw new Error(`media_extension_mismatch: ${ref.mediaId}`);
-    const { data: blob, error: downloadError } = await service.storage.from('food-drafts').download(media.draft_path as string);
-    if (downloadError || !blob) throw new Error(`media_download_failed: ${ref.mediaId}`);
-    const bytes = new Uint8Array(await blob.arrayBuffer());
+    const bytes = await media.fetchBytes();
     const digest = createHash('sha256').update(bytes).digest('hex');
     if (digest !== media.sha256 || bytes.length !== media.byte_size) throw new Error(`media_integrity_failed: ${ref.mediaId}`);
     writeWithoutOverwrite(resolve(root, 'public/generated/food/revisions', ref.revisionId, `${ref.mediaId}.${ref.extension}`), bytes);
   }
 }
 
-/** Ordinary production builds use the active DB revision; candidate builds use only the pending candidate. */
-export async function prepareFoodBuild(options: {
-  root: string;
-  env?: NodeJS.ProcessEnv;
-}): Promise<FoodBuildContext | null> {
-  const env = options.env ?? process.env;
-  if (env.FOOD_BUILD_FROM_DATABASE !== '1') return null;
+interface FoodBuildSource { candidate: boolean; revisionId: string; revisionStatus: string; buildJobId: string | null; content: unknown; media: FoodMediaRow[] }
+
+/** Hosted builds (Cloudflare) have no service-role key: they read through the token-protected food-build-source function. */
+async function readFromEndpoint(url: string, token: string): Promise<FoodBuildSource> {
+  const response = await fetch(url, { headers: { 'x-food-build-token': token } });
+  if (!response.ok) throw new Error(`food_build_source_failed: HTTP ${response.status}`);
+  const body = await response.json() as Omit<FoodBuildSource, 'media'> & { media: Array<Omit<FoodMediaRow, 'fetchBytes'> & { url: string }> };
+  return { ...body, media: body.media.map((row) => ({ ...row, fetchBytes: async () => {
+    const res = await fetch(row.url);
+    if (!res.ok) throw new Error(`media_download_failed: ${row.id}`);
+    return new Uint8Array(await res.arrayBuffer());
+  } })) };
+}
+
+async function readWithServiceKey(env: NodeJS.ProcessEnv): Promise<FoodBuildSource> {
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) throw new Error('food_build_backend_not_configured');
-  const service = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, {
+  const service: SupabaseClient = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
   let { data: state, error: stateError } = await service.from('food_publish_state').select('*').eq('id', true).single();
@@ -99,10 +103,36 @@ export async function prepareFoodBuild(options: {
   const { data: revision, error: revisionError } = await service.from('food_revisions')
     .select('id,content,status,build_job_id').eq('id', revisionId).single();
   if (revisionError || !revision) throw new Error(`food_revision_read_failed: ${revisionError?.message ?? revisionId}`);
-  if (revision.status !== (candidate ? 'publishing' : 'published')) throw new Error('food_revision_status_changed');
+  const ids = collectFoodMediaReferences(parseFoodSnapshot(revision.content)).map((ref) => ref.mediaId);
+  let media: FoodMediaRow[] = [];
+  if (ids.length) {
+    const { data: rows, error } = await service.from('food_media').select('id,draft_path,mime_type,byte_size,sha256').in('id', ids);
+    if (error) throw new Error(`media_registry_read_failed: ${error.message}`);
+    media = (rows ?? []).map((row) => ({ id: row.id, mime_type: row.mime_type, byte_size: row.byte_size, sha256: row.sha256, fetchBytes: async () => {
+      const { data: blob, error: downloadError } = await service.storage.from('food-drafts').download(row.draft_path as string);
+      if (downloadError || !blob) throw new Error(`media_download_failed: ${row.id}`);
+      return new Uint8Array(await blob.arrayBuffer());
+    } }));
+  }
+  return { candidate, revisionId, revisionStatus: revision.status, buildJobId: candidate ? revision.build_job_id : null, content: revision.content, media };
+}
+
+/** Ordinary production builds use the active DB revision; candidate builds use only the pending candidate. */
+export async function prepareFoodBuild(options: {
+  root: string;
+  env?: NodeJS.ProcessEnv;
+}): Promise<FoodBuildContext | null> {
+  const env = options.env ?? process.env;
+  if (env.FOOD_BUILD_FROM_DATABASE !== '1') return null;
+  const source = env.FOOD_BUILD_SOURCE_URL && env.FOOD_BUILD_TOKEN
+    ? await readFromEndpoint(env.FOOD_BUILD_SOURCE_URL, env.FOOD_BUILD_TOKEN)
+    : await readWithServiceKey(env);
+  const { candidate, revisionId } = source;
+  if (source.revisionStatus !== (candidate ? 'publishing' : 'published')) throw new Error('food_revision_status_changed');
+  const revision = { content: source.content, build_job_id: source.buildJobId };
   const snapshot = parseFoodSnapshot(revision.content);
   if (snapshot.revisionId !== revisionId) throw new Error('food_revision_id_mismatch');
-  await materializeMedia(service, options.root, snapshot);
+  await materializeMedia(source.media, options.root, snapshot);
   const { serialized, hash } = serializeFoodSnapshot(snapshot);
   const generated = resolve(options.root, 'src/generated/food-content.json');
   const temporary = `${generated}.building`;
@@ -131,6 +161,14 @@ export function verifyFoodBuildOutput(root: string, distDir: string, context: Fo
 
 export async function recordFoodBuildFailure(root: string, context: FoodBuildContext, message: string) {
   if (!context.candidate || !context.buildJobId) return;
+  if (process.env.FOOD_BUILD_SOURCE_URL && process.env.FOOD_BUILD_TOKEN) {
+    const response = await fetch(process.env.FOOD_BUILD_SOURCE_URL, {
+      method: 'POST', headers: { 'x-food-build-token': process.env.FOOD_BUILD_TOKEN, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'failed', revisionId: context.revisionId, buildJobId: context.buildJobId, error: message.slice(0, 500) }),
+    });
+    if (!response.ok) throw new Error(`could_not_record_food_build_failure: HTTP ${response.status}`);
+    return;
+  }
   if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) return;
   const service = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
   const { data, error } = await service.rpc('complete_food_publish', {

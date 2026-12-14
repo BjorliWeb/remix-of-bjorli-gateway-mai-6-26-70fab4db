@@ -47,6 +47,8 @@ export interface FoodImage {
   /** Built-in asset key, ordinary /path, or draft:<registered media UUID>. */
   source: string;
   alt: Record<Locale, string>;
+  /** Editor chose to hide this image publicly; a hidden fixed-slot image never falls back to the original. */
+  hidden?: boolean;
 }
 
 export interface MenuItemTranslation {

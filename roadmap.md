@@ -58,5 +58,7 @@
 - [x] Matredaktør: sikker engangsside der eier setter eget passord og registrerer egen autentikator for food-editor@example.com, med klikkbare lenker.
 - [x] Matredaktør: produksjonsklar gjennomførings- og tilbakeføringsplan med kostnadsoverslag; ingen bevisst aktivering mot produksjon.
 - [ ] Matredaktør: fjern delt FOOD_PUBLIC_SITE_URL via hovedchatten og kontroller det eksterne bygget som kan ha startet etter uventet `triggered`-svar.
+- [x] Matredaktør: skjul/gjenopprett/erstatt bilder med fast plass; byggekilde uten service-nøkkel (`food-build-source`); avklaringsrapport del H.
+- [ ] Matredaktør: Cloudflare-oppsett (FOOD_BUILD_FROM_DATABASE, FOOD_BUILD_SOURCE_URL, FOOD_BUILD_TOKEN) og kontroll av autobygg fra main i `bjorli-staging` (venter på eier).
 - [ ] Matredaktør: faktisk produksjonssetting og Cloudflare-verifisering (venter på separat godkjenning).
 - [ ] Webkamera 7: publisering til bjorli.no ble avbrutt to ganger og er ikke kjørt.

@@ -18,7 +18,7 @@ const translationSchema = z.object({
 });
 const venueSchema = z.object({
   slug: z.string().regex(/^[a-z0-9-]+$/), visible: z.boolean(), translations: localeRecord(translationSchema),
-  images: z.array(z.object({ id: z.string().min(1), source: z.string().min(1), alt: localeRecord(z.string().max(500)) })),
+  images: z.array(z.object({ id: z.string().min(1), source: z.string().min(1), alt: localeRecord(z.string().max(500)), hidden: z.boolean().optional() })),
   menuPdf: z.string().nullable(), menuPdfLanguages: z.array(z.enum(FOOD_LOCALES)),
   menu: z.array(z.object({
     id: z.string().min(1), position: z.number().int().nonnegative(), visible: z.boolean(),

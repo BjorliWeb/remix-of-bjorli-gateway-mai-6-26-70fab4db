@@ -206,3 +206,75 @@ Uendret fra E: ingen nye betalte tjenester; ett ekstra Cloudflare-bygg per publi
 
 ### Anbefaling
 **CONDITIONAL GO – klar under spesifiserte forutsetninger:** (1) Bekreft i Cloudflare om `bjorli-staging` bygger automatisk fra `main`, og sett `FOOD_BUILD_FROM_DATABASE=1` + bygghemmeligheter før første matpublisering. (2) Avklar avviket der en tidligere test fikk svaret «triggered» fra byggekroken, og rydd `FOOD_PUBLIC_SITE_URL`. (3) Kjør ny kontrastmåling og én ekte publisering etter produksjonssetting. Funksjonaliteten er ferdig og testet isolert; det som gjenstår, er driftsoppsett som ikke kan verifiseres fra utkastet.
+
+---
+
+## H. Siste tekniske avklaringer før Accept draft (14.12.2026)
+
+Statusord: **Implementert** = koden finnes i utkastet. **Simulert** = testet mot utkastets egen backend/lokal Cloudflare-simulering. **Produksjon** = verifisert mot bjorli.no (ingenting her).
+
+### H1. Produksjonsintegrasjon
+
+`/_matredaktor/publish` er fortsatt bare en lokal utviklingsbro (`scripts/viteFoodPreviewPlugin.ts`). Den brukes ikke i produksjon. Produksjonsløpet er: editor → `request_food_publish` → `trigger-site-rebuild` (årsak `food_publish`) → Cloudflare-bygg (`bun run build` = `scripts/build-site.ts`) → `food-deploy-verify` kontrollerer 12 sider → `complete_food_publish` aktiverer.
+
+| Spørsmål | Svar | Dokumentasjon | Nivå |
+|---|---|---|---|
+| Produksjonsklar publiseringskode ferdig | **JA**, men se rad 7 | `scripts/build-site.ts`, `scripts/lib/foodBuild.ts`, `src/pages/AdminFoodEditor.tsx` | Implementert, simulert |
+| `request_food_publish` | **JA** | migrering 0008, rettet i 0012/0013 | Implementert, simulert |
+| `complete_food_publish` | **JA** | 0008/0012/0013; kalles fra `food-deploy-verify` og ved byggfeil | Implementert, simulert |
+| Integrasjon mot `site_rebuild_state` | **JA** | `supabase/functions/_shared/siteRebuild.ts` (60 s atomisk claim, kø) | Implementert, simulert |
+| Integrasjon mot `trigger-site-rebuild` | **JA** | `supabase/functions/trigger-site-rebuild/index.ts` (årsaker `food_publish`/`food_rollback`) | Implementert; ekte hook ikke bevisst kalt |
+| Bilder og PDF i produksjon | **JA** | `food-media` (privat bøtte `food-drafts`), `materializeMedia` i `foodBuild.ts` (SHA-256-kontroll, aldri overskriving), migrering 0010 | Implementert, simulert |
+| Redaktøren publiserer uten GitHub-commit eller hjelp | **DELVIS → nå JA etter konfigurasjon** | Mangel funnet i denne runden: Cloudflare-bygget trengte service-nøkkelen, som ikke finnes utenfor Lovable Cloud. Rettet med ny skrivebeskyttet funksjon `food-build-source` (token `FOOD_BUILD_TOKEN`) | Implementert, simulert lokalt (se H3) |
+| Én publisering = én byggejobb for seks språk | **JA** | `foodDeploymentPaths()` (12 sider), `verifyFoodBuildOutput` | Simulert |
+| Senere kodepubliseringer bevarer innholdet | **JA, forutsatt** `FOOD_BUILD_FROM_DATABASE=1` i Cloudflare | Uten variabelen bygger Cloudflare fra `src/generated/food-content.json` i Git, dvs. importrevisjonen – redaktørens endringer ville da forsvinne fra nettsiden ved neste kodebygg | Simulert |
+| Arrangementspublisering uavhengig | **JA** | `trigger-site-rebuild` beholder eksisterende årsaker; samme kø, egne årsaker; arrangementsflyten er ikke endret | Simulert |
+
+### H2. Bildehåndtering
+
+Bilder med fast plass (Fjellkafe: pizza, gjest, servering, peisestue, bakker; Heiskroa; Fjellbua) har nå tre bevisste valg: **Erstatt bilde**, **Gjenopprett originalbildet** (vises bare når bildet er erstattet) og **Skjul fra nettsiden** / **Vis bildet igjen**. «Fjern bilde» finnes bare for bilder redaktøren selv har lagt til. Et skjult bilde rendres ikke (ingen tom flate, ingen fallback til originalen); for Heiskroa/Fjellbua faller tekstkolonnen tilbake til full bredde. Prerendret HTML inneholder ingen matbilder, så første HTML og hydrert visning er like. Filer: `FoodMediaEditor.tsx`, `views.ts` (`foodImageHidden`), `editorAssets.ts` (`isFixedSlotImage`), `FoodDrink.tsx`, `types.ts`/`content.ts` (`hidden` valgfritt felt – ingen databaseendring). Tester: `imageVisibility.test.ts` (3). Nettleser: skjul/vis på pizza-bildet, ingen konsollfeil.
+
+Kjent begrensning: skjules pizzabildet i Fjellkafe-scenen, står gjestebildet alene i sin kolonne (ikke tomt eller ødelagt, men mindre balansert).
+
+### H3. Tester denne runden
+
+| Test | Status |
+|---|---|
+| Full testpakke | BESTÅTT – 541/541 |
+| Kontrast nye elementer (skjul-status, nye knapper, forklaringstekst) | BESTÅTT – 15,06:1 og 8,31:1 (krav 4,5:1) |
+| Siste publiserte revisjon på alle seks språk (no, en, de, nl, da, sv), begge sider | BESTÅTT – 12/12 dokumenter har `ce257975-…` |
+| HTML før JavaScript, 12 dokumenter | BESTÅTT – alle 15–16 kB med åpningstider og stedsnavn i ren HTML |
+| Produksjonsbygg med `FOOD_BUILD_FROM_DATABASE=1` (service-nøkkel) | BESTÅTT |
+| Produksjonsbygg via `food-build-source` uten service-nøkkel | BESTÅTT – 12/12 med riktig revisjon |
+| `food-build-source` feil token → 401, ugyldig body → 400 | BESTÅTT |
+| Bygg når kilden ikke svarer | BESTÅTT – stopper, generert fil gjenopprettet |
+| `food-build-source` med opplastede medier | IKKE KJØRT (aktiv revisjon har ingen opplastede filer; samme kontroll som service-nøkkelstien) |
+| Sitemap | 276 adresser i dette bygget fordi arrangementer var slått av lokalt (`ALLOW_MISSING_EVENTS=1`); 277 med arrangementer |
+| Ekte Cloudflare-publisering | IKKE KJØRT |
+
+### H4. Hva skjer ved Accept draft
+
+1. **Automatisk:** koden slås sammen med main og sendes til GitHub. Databaseendringene 0007–0013 kjøres mot appens database før sammenslåingen; feiler én, stoppes godtakingen.
+2. **Migreringer:** 0007 `food_editor`-rolle · 0008 tabeller, `can_manage_food`, publiserings-/kladdfunksjoner, RLS · 0009 første revisjon · 0010 mediestier · 0011 tilbakeføringsrettelse · 0012 tidsavbrudd/gjenoppretting · 0013 variabelkonflikter. Alle er additive; eksisterende tabeller endres ikke.
+3. **Første revisjon:** JA, 0009 oppretter `10000000-…-000000000001` med dagens matinnhold og setter den som aktiv.
+4. **Risiko for tomt innhold:** Lav. Uten databasevariabler bygger Cloudflare fra den innsjekkede filen (samme innhold som 0009). Med variablene og en feilende kilde stopper bygget i stedet for å publisere tomt. Bygget avbrytes også ved ugyldig snapshot.
+5. **Backend-funksjoner som distribueres automatisk:** `food-media`, `food-editor-access`, `food-deploy-verify`, `food-test-access`, `food-build-source` og endret `trigger-site-rebuild`.
+6. **Miljø/hemmeligheter:** Lovable Cloud: `FOOD_BUILD_TOKEN` (ny, minst 32 tegn), `FOOD_PUBLIC_SITE_URL=https://bjorli.no`, eksisterende `CLOUDFLARE_DEPLOY_HOOK_URL`. Cloudflare: `FOOD_BUILD_FROM_DATABASE=1`, `FOOD_BUILD_SOURCE_URL=<backend>/functions/v1/food-build-source`, `FOOD_BUILD_TOKEN` (samme verdi). Ingen service-nøkkel i Cloudflare.
+7. **Manuelt etterpå:** sette variablene over; fjerne den delte `FOOD_PUBLIC_SITE_URL` hvis den peker feil; tildele `food_editor` til matansvarlig og la henne registrere MFA; slå av `food-test-access` eller la den være (den virker bare med gyldig engangsnøkkel).
+8. **Verifisere første produksjonspublisering:** endre én synlig testverdi som eier har godkjent, publiser, vent på Cloudflare-bygg, sjekk at editoren viser «Publisert», og at alle 12 sider har samme `data-food-revision` i Vis kilde. Tilbakefør deretter til forrige versjon og sjekk igjen.
+9. **Tilbakeføring ved feil:** innholdsfeil → «Gjenopprett forrige versjon» i editoren. Kodefeil → forrige deploy i Cloudflare (Rollback). Databasen trenger ikke tilbakeføres; tabellene er nye og kan stå ubrukt. `FOOD_BUILD_FROM_DATABASE` fjernes for å bygge fra Git igjen.
+
+**Er det trygt hvis Cloudflare bygger automatisk rett etter GitHub-synk?** JA, med forbehold. Uten de nye Cloudflare-variablene bygges nettsiden fra Git med samme matinnhold som i dag, og bygget kaller ingen produksjonsfunksjoner. Eneste synlige endring er koden for skjul-bilder (ingen effekt uten `hidden`) og de nye admin-sidene bak innlogging. Det som ikke kan verifiseres herfra, er om Cloudflare-bygget har `ALLOW_MISSING_EVENTS` eller andre egne variabler som endrer oppførselen – det må sjekkes i `bjorli-staging`.
+
+### H5. Gjenstående produksjonsavhengigheter
+
+| # | Avhengighet | Ansvar | Prioritet | Handling |
+|---|---|---|---|---|
+| 1 | Avklare om `bjorli-staging` bygger automatisk fra main, og byggkommando | Eier | Høy | Les Cloudflare → Settings → Builds |
+| 2 | Cloudflare-variabler (`FOOD_BUILD_FROM_DATABASE`, `FOOD_BUILD_SOURCE_URL`, `FOOD_BUILD_TOKEN`) | Eier | Høy | Legges inn etter Accept draft |
+| 3 | `FOOD_BUILD_TOKEN` og `FOOD_PUBLIC_SITE_URL` i Lovable Cloud | Lovable (hovedchat) | Høy | Settes etter godkjenning |
+| 4 | Kontroll av den uventede `triggered`-responsen fra tidligere test | Eier | Middels | Se Cloudflare-deployhistorikk for 14.12 |
+| 5 | Første produksjonspublisering og tilbakeføring | Eier + Lovable | Høy | Etter punkt 1–3 |
+| 6 | Ekte invitasjon og MFA for matansvarlig | Eier | Middels | Etter punkt 5 |
+
+**Konklusjon:** Løsningen er teknisk ferdig implementert i utkastet og avventer bare ekstern konfigurasjon (punkt 1–3) og produksjonsgodkjenning. Anbefaling uendret: **CONDITIONAL GO**.

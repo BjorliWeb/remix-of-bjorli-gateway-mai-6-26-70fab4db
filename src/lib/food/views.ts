@@ -9,6 +9,11 @@ export function foodImage(venue: FoodVenueContent, id: string): FoodImage | unde
   return venue.images.find((image) => image.id === id);
 }
 
+/** Fixed-slot images the editor hid are not rendered at all (no empty frame, no fallback). */
+export function foodImageHidden(venue: FoodVenueContent, id: string): boolean {
+  return foodImage(venue, id)?.hidden === true;
+}
+
 export function foodImageAlt(venue: FoodVenueContent, id: string, locale: Locale, fallback = ''): string {
   const image = foodImage(venue, id);
   return image?.alt[locale] || image?.alt.no || fallback;

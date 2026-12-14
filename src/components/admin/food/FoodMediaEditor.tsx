@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { ArrowDown, ArrowUp, Eye, FileText, ImagePlus, Loader2, Star, Trash2, Upload } from 'lucide-react';
+import { ArrowDown, ArrowUp, Eye, EyeOff, FileText, ImagePlus, Loader2, RotateCcw, Star, Trash2, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -9,7 +9,7 @@ import { useToast } from '@/hooks/use-toast';
 import type { FoodImage, FoodVenueContent } from '@/lib/food/types';
 import { FOOD_LOCALES } from '@/lib/food/types';
 import type { Locale } from '@/i18n/locales/types';
-import { editorFoodImage, isMenuPreviewImage } from '@/lib/food/editorAssets';
+import { editorFoodImage, isFixedSlotImage, isMenuPreviewImage } from '@/lib/food/editorAssets';
 
 interface Props {
   venue: FoodVenueContent;
@@ -42,6 +42,7 @@ export function FoodMediaEditor({ venue, onChange, signedDrafts, setSignedDraft 
   const gallery = venue.images.filter((image) => !isMenuPreviewImage(image));
   const menuPreview = venue.images.find(isMenuPreviewImage);
   const setGallery = (next: FoodImage[]) => onChange({ ...venue, images: menuPreview ? [...next, menuPreview] : next });
+  const update = (id: string, patch: Partial<FoodImage>) => setGallery(gallery.map((item) => item.id === id ? { ...item, ...patch } : item));
   const move = (index: number, delta: number) => {
     const next = [...gallery]; const [item] = next.splice(index, 1); next.splice(index + delta, 0, item); setGallery(next);
   };
@@ -56,7 +57,7 @@ export function FoodMediaEditor({ venue, onChange, signedDrafts, setSignedDraft 
       if (data.previewUrl) setSignedDraft(data.source, data.previewUrl);
       if (target === 'pdf') onChange({ ...venue, menuPdf: data.source, menuPdfLanguages: ['no'] });
       else if (target === 'new') setGallery([...gallery, { id: `bilde-${crypto.randomUUID().slice(0, 8)}`, source: data.source, alt: emptyAlt() }]);
-      else setGallery(gallery.map((image) => image.id === target ? { ...image, source: data.source } : image));
+      else setGallery(gallery.map((image) => image.id === target ? { ...image, source: data.source, hidden: false } : image));
       toast({ title: target === 'pdf' ? 'Ny meny er lastet opp' : 'Bildet er lastet opp', description: 'Filen er bare synlig for redaktører til du lagrer og publiserer. Tidligere filer beholdes.' });
     } catch {
       toast({ title: 'Filen kunne ikke lastes opp', description: 'Bruk et bilde (JPG, PNG eller WebP, maks 8 MB) eller en PDF (maks 12 MB).', variant: 'destructive' });
@@ -97,12 +98,22 @@ export function FoodMediaEditor({ venue, onChange, signedDrafts, setSignedDraft 
                   <Button type="button" size="icon" variant="outline" disabled={index === gallery.length - 1} aria-label={`Flytt ${image.alt.no || 'bildet'} ned`} onClick={() => move(index, 1)}><ArrowDown /></Button>
                 </div>
                 <FilePicker id={`image-upload-${image.id}`} label="Erstatt bilde" icon={<Upload />} accept="image/jpeg,image/png,image/webp" disabled={busy !== null} onFile={(file) => void upload(file, image.id)} />
-                <Button type="button" size="sm" variant="ghost" className="text-destructive" onClick={() => setGallery(gallery.filter((item) => item.id !== image.id))}><Trash2 /> Fjern bilde</Button>
+                {image.hidden && <p className="text-sm font-medium" role="status">Skjult – bildet og plassen vises ikke på nettsiden.</p>}
+                {isFixedSlotImage(image) ? (
+                  <div className="flex flex-wrap gap-2">
+                    {image.hidden
+                      ? <Button type="button" size="sm" variant="outline" onClick={() => update(image.id, { hidden: false })}><Eye /> Vis bildet igjen</Button>
+                      : <Button type="button" size="sm" variant="outline" onClick={() => update(image.id, { hidden: true })}><EyeOff /> Skjul fra nettsiden</Button>}
+                    {image.source !== `builtin:${image.id}` && <Button type="button" size="sm" variant="outline" onClick={() => update(image.id, { source: `builtin:${image.id}`, hidden: false })}><RotateCcw /> Gjenopprett originalbildet</Button>}
+                  </div>
+                ) : (
+                  <Button type="button" size="sm" variant="ghost" className="text-destructive" onClick={() => setGallery(gallery.filter((item) => item.id !== image.id))}><Trash2 /> Fjern bilde</Button>
+                )}
               </li>
             );
           })}
         </ol>
-        <p className="text-xs text-muted-foreground">Fjerner du et bilde som har en fast plass på nettsiden, vises det opprinnelige bildet der igjen. Filen slettes aldri.</p>
+        <p className="text-xs text-muted-foreground">Bilder med fast plass på nettsiden kan erstattes, skjules eller gjenopprettes til originalen. Et skjult bilde vises ikke, heller ikke originalen. Filer slettes aldri.</p>
       </section>
       <section aria-labelledby="food-pdf-heading" className="rounded-lg border border-border p-4 space-y-4">
         <div><h3 id="food-pdf-heading" className="font-display text-xl font-semibold">Meny-PDF</h3><p className="text-sm text-muted-foreground">PDF-en er et eget dokument. Priser og allergener i nettmenyen endres ikke av PDF-en.</p></div>
