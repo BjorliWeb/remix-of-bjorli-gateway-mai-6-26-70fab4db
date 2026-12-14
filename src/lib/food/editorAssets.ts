@@ -7,7 +7,19 @@ import cafe from '@/assets/photos/bank/04-servering/bjorli-fjellkafe-cafe-interi
 import heiskroa from '@/assets/photos/bank/04-servering/bjorli-winter-heiskroa-sunny-afterski-terrace.webp';
 import fjellbua from '@/assets/photos/bank/04-servering/bjorli-winter-fjellbua-fjellheisen-boarding.webp';
 
-export const EDITOR_FOOD_ASSETS: Record<string, string> = { pizza, guest, dining, lounge, slopes, cafe, heiskroa, fjellbua };
+import type { FoodImage } from './types';
+import { FJELLKAFE_MENU_PREVIEW } from '@/lib/fjellkafe/fjellkafeCopy';
+
+export const EDITOR_FOOD_ASSETS: Record<string, string> = { pizza, guest, dining, lounge, slopes, cafe, heiskroa, fjellbua, menu: FJELLKAFE_MENU_PREVIEW };
+
+/** The Fjellkafe menu cover is a thumbnail of the PDF, not a gallery photo. */
+export const isMenuPreviewImage = (image: FoodImage) => image.id === 'menu';
+
+/** First real photo for overview cards; never the menu cover. */
+export function representativeImage(images: FoodImage[], signedDrafts: Record<string, string>): string | null {
+  const first = images.find((image) => !isMenuPreviewImage(image));
+  return first ? editorFoodImage(first.source, signedDrafts) : null;
+}
 
 export function editorFoodImage(source: string, signedDrafts: Record<string, string>): string | null {
   if (source.startsWith('builtin:')) return EDITOR_FOOD_ASSETS[source.slice(8)] ?? null;

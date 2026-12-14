@@ -19,15 +19,15 @@ import { markFoodTranslationsForReview, parseFoodSnapshot, venueFromSnapshot } f
 import type { FoodDraftRow, FoodPublishStateRow, FoodRevisionRow, FoodSnapshot, FoodVenueContent, TranslationStatus } from '@/lib/food/types';
 import { FOOD_LOCALES } from '@/lib/food/types';
 import type { Locale } from '@/i18n/locales/types';
-import { foodOpeningDisplay } from '@/lib/food/views';
-import { editorFoodImage } from '@/lib/food/editorAssets';
-import { formatOpeningDay, resolveOpeningDay, validateOpeningHours } from '@/lib/food/openingHours';
+import { representativeImage } from '@/lib/food/editorAssets';
+import { venueStatusAt } from '@/lib/food/editorTools';
+import { formatOpeningDay, nextException, osloLocalDateTime, resolveOpeningDay, validateOpeningHours } from '@/lib/food/openingHours';
 import { osloToday } from '@/lib/openingHours/season';
 import { FoodOpeningEditor } from '@/components/admin/food/FoodOpeningEditor';
 import { FoodMenuEditor } from '@/components/admin/food/FoodMenuEditor';
 import { FoodMediaEditor } from '@/components/admin/food/FoodMediaEditor';
 import { FoodPreview } from '@/components/admin/food/FoodPreview';
-import { Clock, Eye, FileText, History, Loader2, LogOut, Menu, Pencil, Save, Trash2, UserPlus, XCircle } from 'lucide-react';
+import { ArrowLeft, Clock, Eye, FileText, History, ImagePlus, Loader2, LogOut, Pencil, Save, Trash2, UserPlus, XCircle } from 'lucide-react';
 
 type Tab = 'about' | 'hours' | 'menu' | 'media' | 'languages' | 'preview' | 'history';
 const TABS: Array<{ id: Tab; label: string }> = [
@@ -66,6 +66,8 @@ export default function AdminFoodEditor() {
   const [rollbackId, setRollbackId] = useState<string | null>(null);
   const [historyPreview, setHistoryPreview] = useState<FoodRevisionRow | null>(null);
   const [inviteEmail, setInviteEmail] = useState('');
+  const [returnTab, setReturnTab] = useState<{ tab: Tab; scroll: number } | null>(null);
+  const [typing, setTyping] = useState(false);
   const [editors, setEditors] = useState<Array<{ userId: string; email: string | null }>>([]);
 
   const readContent = useCallback(async () => {
@@ -125,7 +127,7 @@ export default function AdminFoodEditor() {
       setDirty(false);
       if (isFullAdmin(assigned)) await loadEditors();
     } catch {
-      toast({ title: 'Kunne ikke åpne Mat og drikke', description: 'Tilgangen eller det lagrede innholdet kunne ikke kontrolleres. Prøv igjen.', variant: 'destructive' });
+      toast({ title: 'Kunne ikke åpne Mat og drikke', description: 'Siden kunne ikke lastes. Sjekk nettforbindelsen og prøv igjen.', variant: 'destructive' });
     } finally { setAuthChecked(true); setLoading(false); }
   }, [loadEditors, navigate, readContent, selectedSlug, toast]);
 
@@ -157,9 +159,9 @@ export default function AdminFoodEditor() {
         setContent(clone(nextDrafts[selectedSlug]?.content ?? venueFromSnapshot(nextSnapshot, selectedSlug)));
         setVersion(nextDrafts[selectedSlug]?.version ?? 0);
         setDirty(false);
-        toast({ title: 'Publisert i forhåndsvisningen', description: `Alle seks språk er bygget fra revisjon ${pending.slice(0, 8)}.` });
+        toast({ title: 'Publisert i forhåndsvisningen', description: 'Endringene vises nå på alle seks språk.' });
       } else if (state.status === 'failed') {
-        toast({ title: 'Publisering feilet', description: `${state.last_error ?? 'Ukjent feil'} Forrige versjon og kladden er bevart.`, variant: 'destructive' });
+        toast({ title: 'Publisering feilet', description: 'Forrige versjon vises fortsatt, og kladden er bevart. Prøv igjen.', variant: 'destructive' });
       }
     };
     const timer = window.setInterval(() => void check(), 2000);
@@ -179,6 +181,16 @@ export default function AdminFoodEditor() {
     setDirty(false);
     setHistoryPreview(null);
     if (nextTab) setTab(nextTab);
+  };
+  const openPreview = () => {
+    if (tab !== 'preview') setReturnTab({ tab, scroll: window.scrollY });
+    selectTab('preview');
+  };
+  const backToEditing = () => {
+    if (!returnTab) return;
+    const { tab: back, scroll } = returnTab;
+    setReturnTab(null); setTab(back);
+    window.requestAnimationFrame(() => window.scrollTo({ top: scroll }));
   };
   const selectTab = (next: Tab) => {
     if (next !== 'history') setHistoryPreview(null);
@@ -208,7 +220,7 @@ export default function AdminFoodEditor() {
     setContent(clone(toSave));
     setDrafts((current) => ({ ...current, [selectedSlug]: row }));
     setDirty(false);
-    toast({ title: 'Kladd lagret', description: 'Ingen byggejobb er startet, og offentlig innhold er uendret.' });
+    toast({ title: 'Kladd lagret', description: 'Besøkende ser fortsatt den publiserte versjonen til du publiserer.' });
     return true;
   };
 
@@ -227,7 +239,7 @@ export default function AdminFoodEditor() {
       const state = data as FoodPublishStateRow;
       setPublishState(state);
       if (state.status === 'published' && state.active_revision_id === revisionId) return true;
-      if (state.status === 'failed') throw new Error(state.last_error ?? 'Publiseringen feilet.');
+      if (state.status === 'failed') throw new Error('Publiseringen ble ikke fullført.');
     }
     throw new Error('Publiseringen tar fortsatt på. Kladden er bevart; last siden på nytt for oppdatert status.');
   };
@@ -265,7 +277,7 @@ export default function AdminFoodEditor() {
       setContent(clone(nextDrafts[selectedSlug]?.content ?? venueFromSnapshot(nextSnapshot, selectedSlug)));
       setVersion(nextDrafts[selectedSlug]?.version ?? 0);
       setDirty(false);
-      toast({ title: 'Publisert i forhåndsvisningen', description: `Alle seks språk er bygget fra revisjon ${revisionId.slice(0, 8)}.` });
+      toast({ title: 'Publisert i forhåndsvisningen', description: 'Endringene vises nå på alle seks språk.' });
     } catch (error) {
       await readContent().catch(() => undefined);
       toast({ title: 'Publisering feilet', description: `${error instanceof Error ? error.message : 'Ukjent feil'} Forrige fungerende versjon og kladden er bevart.`, variant: 'destructive' });
@@ -325,6 +337,18 @@ export default function AdminFoodEditor() {
   };
   const signOut = async () => { await supabase.auth.signOut(); navigate('/admin/login', { replace: true }); };
 
+  // On phones the on-screen keyboard shrinks the viewport; let the bar scroll away while typing.
+  useEffect(() => {
+    const small = () => window.matchMedia('(max-width: 767px)').matches;
+    const isField = (el: EventTarget | null) => el instanceof HTMLElement && el.matches('input:not([type=checkbox]):not([type=file]), textarea, select');
+    const onIn = (e: FocusEvent) => { if (small() && isField(e.target)) setTyping(true); };
+    const onOut = () => setTyping(false);
+    document.addEventListener('focusin', onIn); document.addEventListener('focusout', onOut);
+    return () => { document.removeEventListener('focusin', onIn); document.removeEventListener('focusout', onOut); };
+  }, []);
+  const validationIssues = useMemo(() => content ? validateOpeningHours(content.opening) : [], [content]);
+  const lastSaved = drafts[selectedSlug]?.updated_at ?? null;
+
   const changes = useMemo(() => {
     if (!content || !activeVenue) return [] as string[];
     const list: string[] = [];
@@ -345,6 +369,7 @@ export default function AdminFoodEditor() {
   if (!snapshot || !content || !activeVenue) return <div className="container max-w-3xl py-16"><h1 className="font-display text-2xl">Mat og drikke kunne ikke åpnes</h1><Button className="mt-4" onClick={() => void bootstrap()}>Prøv igjen</Button></div>;
 
   const today = osloToday();
+  const now = osloLocalDateTime();
   const statusText = publishState?.status === 'publishing' ? 'Publisering pågår' : publishState?.status === 'failed' ? 'Publisering feilet' : 'Publisert';
   return (
     <div className="container mx-auto max-w-7xl px-4 py-8 md:py-10">
@@ -356,8 +381,8 @@ export default function AdminFoodEditor() {
       <section aria-label="Publiseringsstatus" className="mb-8 rounded-lg border border-border bg-card p-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
         <strong data-publish-status={publishState?.status}>{statusText}</strong>
         {publishState?.last_published_at && <span>Sist publisert: {new Date(publishState.last_published_at).toLocaleString('nb-NO')}</span>}
-        <span className="text-muted-foreground">Aktiv versjon: {snapshot.revisionId.slice(0, 8)}</span>
-        {publishState?.last_error && <span role="alert" className="text-destructive">{publishState.last_error} Kladden er bevart.</span>}
+        <span className="text-muted-foreground" data-active-revision={snapshot.revisionId}>Versjon {snapshot.revisionId.slice(0, 8)}</span>
+        {publishState?.status === 'failed' && <span role="alert" className="text-destructive">Siste publisering ble ikke fullført. Forrige versjon vises fortsatt, og kladden er bevart.</span>}
       </section>
 
       <section aria-labelledby="food-venues-heading" className="mb-10">
@@ -367,17 +392,19 @@ export default function AdminFoodEditor() {
             const draft = drafts[venue.slug];
             const shown = draft?.content ?? venue;
             const name = shown.translations.no.name;
-            const hours = foodOpeningDisplay(shown, 'no', today);
-            const image = shown.images[0] ? editorFoodImage(shown.images[0].source, signedDrafts) : null;
+            const image = representativeImage(shown.images, signedDrafts);
             const unpublished = draft && !same(draft.content, venue);
             const review = FOOD_LOCALES.filter((locale) => locale !== 'no' && shown.translations[locale].status === 'needs_review').length;
+            const status = venueStatusAt(shown.opening, now);
+            const upcoming = nextException(shown.opening, today);
+            const statusTone = status.kind === 'open' ? 'bg-emerald-700 text-white' : status.kind === 'unspecified' ? 'bg-muted text-foreground' : 'bg-secondary/15 text-foreground';
             return (
-              <article key={venue.slug} className={`rounded-xl border bg-card p-5 ${selectedSlug === venue.slug ? 'border-secondary' : 'border-border'}`}>
+              <article key={venue.slug} data-venue-card={venue.slug} className={`rounded-xl border bg-card p-5 ${selectedSlug === venue.slug ? 'border-secondary' : 'border-border'}`}>
                 <div className="flex gap-4">
-                  <div className="h-20 w-20 shrink-0 rounded-lg bg-muted overflow-hidden flex items-center justify-center">{image ? <img src={image} alt="" className="h-full w-full object-contain" /> : <Menu className="text-muted-foreground" />}</div>
-                  <div className="min-w-0 flex-1"><h3 className="font-display text-xl font-semibold">{name}</h3><p className="text-sm text-muted-foreground mt-1">I dag: {formatOpeningDay('no', resolveOpeningDay(shown.opening, today))}</p>{hours.rows[0] && <p className="text-xs text-muted-foreground mt-1">Neste unntak: {hours.rows[0].label}</p>}<p className="text-xs mt-2">{unpublished ? 'Kladd med upubliserte endringer' : 'Ingen upubliserte endringer'}{review ? ` · ${review} språk trenger gjennomgang` : ' · Oversettelser kontrollert'}</p><p className="text-xs text-muted-foreground mt-1">Sist endret: {new Date(draft?.updated_at ?? revisions.find((r) => r.id === snapshot.revisionId)?.created_at ?? '').toLocaleString('nb-NO')}</p></div>
+                  <div className="h-24 w-24 shrink-0 rounded-lg bg-muted overflow-hidden flex items-center justify-center">{image ? <img src={image} alt="" className="h-full w-full object-cover" /> : <button type="button" className="h-full w-full flex flex-col items-center justify-center gap-1 text-xs text-muted-foreground hover:bg-muted/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring" onClick={() => selectVenue(venue.slug, 'media')}><ImagePlus aria-hidden="true" /> Legg til bilde</button>}</div>
+                  <div className="min-w-0 flex-1"><h3 className="font-display text-xl font-semibold">{name}</h3><p className="mt-1"><span className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${statusTone}`} data-venue-status={status.kind}>{status.text}</span></p><p className="text-sm text-muted-foreground mt-1">I dag: {formatOpeningDay('no', resolveOpeningDay(shown.opening, today))}</p>{upcoming && <p className="text-xs text-muted-foreground mt-1">Neste unntak: {new Intl.DateTimeFormat('nb-NO', { weekday: 'short', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${upcoming.startDate}T12:00:00Z`))} · {formatOpeningDay('no', resolveOpeningDay(shown.opening, upcoming.startDate))}</p>}<p className="text-xs mt-2">{unpublished ? 'Upubliserte endringer' : 'Ingen upubliserte endringer'}{review ? ` · ${review} språk trenger gjennomgang` : ''}</p><p className="text-xs text-muted-foreground mt-1">Sist oppdatert: {new Date(draft?.updated_at ?? revisions.find((r) => r.id === snapshot.revisionId)?.created_at ?? '').toLocaleString('nb-NO')}</p></div>
                 </div>
-                <div className="mt-4 grid grid-cols-2 gap-2"><Button size="sm" variant="outline" onClick={() => selectVenue(venue.slug, 'hours')}><Clock /> Åpningstider</Button><Button size="sm" variant="outline" onClick={() => selectVenue(venue.slug, 'menu')}><Pencil /> Meny</Button><Button size="sm" variant="outline" onClick={() => selectVenue(venue.slug, 'media')}><FileText /> Meny-PDF</Button><Button size="sm" variant="outline" onClick={() => selectVenue(venue.slug, 'preview')}><Eye /> Forhåndsvis</Button></div>
+                <div className="mt-4 grid grid-cols-2 gap-2"><Button size="sm" variant="outline" onClick={() => selectVenue(venue.slug, 'hours')}><Clock /> Rediger åpningstider</Button><Button size="sm" variant="outline" onClick={() => selectVenue(venue.slug, 'menu')}><Pencil /> Rediger meny</Button><Button size="sm" variant="outline" onClick={() => selectVenue(venue.slug, 'media')}><FileText /> Oppdater meny-PDF</Button><Button size="sm" variant="outline" onClick={() => selectVenue(venue.slug, 'preview')}><Eye /> Forhåndsvis</Button></div>
               </article>
             );
           })}
@@ -385,16 +412,32 @@ export default function AdminFoodEditor() {
       </section>
 
       <section aria-labelledby="food-edit-heading" className="rounded-xl border border-border bg-card p-4 md:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-5"><div><h2 id="food-edit-heading" className="font-display text-2xl font-semibold">{content.translations.no.name}</h2><p className="text-sm text-muted-foreground">{dirty ? 'Ulagrede endringer' : version ? `Kladd versjon ${version}` : 'Publisert versjon åpnet'}</p></div><div className="flex flex-wrap gap-2"><Button variant="outline" disabled={busy !== null} onClick={() => setDiscardConfirm(true)}><Trash2 /> Forkast</Button><Button variant="outline" disabled={busy !== null || (!dirty && version === 0)} onClick={() => void saveDraft()}><Save /> Lagre kladd</Button><Button variant="outline" disabled={busy !== null} onClick={() => selectTab('preview')}><Eye /> Forhåndsvis</Button><Button disabled={busy !== null || dirty || version === 0 || publishState?.status === 'publishing'} onClick={() => setPublishConfirm(true)}>Publiser</Button></div></div>
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-5"><div><h2 id="food-edit-heading" className="font-display text-2xl font-semibold">{content.translations.no.name}</h2><p className="text-sm text-muted-foreground">{version ? `Kladd versjon ${version}` : 'Publisert versjon åpnet'}</p></div></div>
         <div className="mb-6"><div className="sm:hidden"><Label htmlFor="food-tab-select">Redigeringsområde</Label><Select value={tab} onValueChange={(value) => selectTab(value as Tab)}><SelectTrigger id="food-tab-select"><SelectValue /></SelectTrigger><SelectContent>{TABS.map((item) => <SelectItem key={item.id} value={item.id}>{item.label}</SelectItem>)}</SelectContent></Select></div><div className="hidden sm:flex sm:flex-wrap gap-2" role="tablist" aria-label="Rediger serveringssted">{TABS.map((item) => <Button key={item.id} type="button" role="tab" aria-selected={tab === item.id} size="sm" variant={tab === item.id ? 'default' : 'outline'} onClick={() => selectTab(item.id)}>{item.label}</Button>)}</div></div>
-        <div role="tabpanel">
+        <div role="tabpanel" className="[&_input]:scroll-mb-32 [&_textarea]:scroll-mb-32 [&_button]:scroll-mb-32">
           {tab === 'about' && <div className="space-y-4 max-w-3xl"><div><Label htmlFor="food-name">Navn</Label><Input id="food-name" value={content.translations.no.name} onChange={(e) => updateTranslation('no', 'name', e.target.value)} /></div><div><Label htmlFor="food-short">Kort beskrivelse</Label><Textarea id="food-short" rows={3} value={content.translations.no.shortDescription} onChange={(e) => updateTranslation('no', 'shortDescription', e.target.value)} /></div><div><Label htmlFor="food-description">Utfyllende beskrivelse</Label><Textarea id="food-description" rows={7} value={content.translations.no.description} onChange={(e) => updateTranslation('no', 'description', e.target.value)} /></div><div><Label htmlFor="food-practical">Praktisk informasjon</Label><Textarea id="food-practical" rows={4} value={content.translations.no.practicalInfo} onChange={(e) => updateTranslation('no', 'practicalInfo', e.target.value)} /></div><div><Label htmlFor="food-location">Beliggenhet og kontaktinformasjon</Label><Input id="food-location" value={content.translations.no.location} onChange={(e) => updateTranslation('no', 'location', e.target.value)} /></div><label className="flex min-h-11 items-center gap-2"><Checkbox checked={content.visible} onCheckedChange={(checked) => updateContent({ ...content, visible: checked === true })} /> Synlig i matinnholdet</label></div>}
           {tab === 'hours' && <FoodOpeningEditor venue={content} onChange={updateContent} />}
           {tab === 'menu' && <FoodMenuEditor venue={content} onChange={updateContent} />}
           {tab === 'media' && <FoodMediaEditor venue={content} onChange={updateContent} signedDrafts={signedDrafts} setSignedDraft={(source, url) => setSignedDrafts((current) => ({ ...current, [source]: url }))} />}
           {tab === 'languages' && <div className="space-y-6"><div className="flex flex-wrap gap-2">{FOOD_LOCALES.map((locale) => <Button key={locale} type="button" size="sm" variant={language === locale ? 'default' : 'outline'} onClick={() => setLanguage(locale)}>{LANGUAGE[locale]}</Button>)}</div><div className="max-w-xs"><Label htmlFor="translation-status">Oversettelsesstatus</Label><Select value={content.translations[language].status} onValueChange={(value) => updateTranslation(language, 'status', value)}><SelectTrigger id="translation-status"><SelectValue /></SelectTrigger><SelectContent>{Object.entries(STATUS).map(([value, label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}</SelectContent></Select></div><div className="space-y-4 max-w-3xl"><div><Label htmlFor="translated-name">Navn</Label><Input id="translated-name" value={content.translations[language].name} onChange={(e) => updateTranslation(language, 'name', e.target.value)} /></div><div><Label htmlFor="translated-short">Kort beskrivelse</Label><Textarea id="translated-short" rows={3} value={content.translations[language].shortDescription} onChange={(e) => updateTranslation(language, 'shortDescription', e.target.value)} /></div><div><Label htmlFor="translated-description">Utfyllende beskrivelse</Label><Textarea id="translated-description" rows={6} value={content.translations[language].description} onChange={(e) => updateTranslation(language, 'description', e.target.value)} /></div><div><Label htmlFor="translated-practical">Praktisk informasjon</Label><Textarea id="translated-practical" rows={4} value={content.translations[language].practicalInfo} onChange={(e) => updateTranslation(language, 'practicalInfo', e.target.value)} /></div></div>{content.menu.length > 0 && <section><h3 className="font-display text-xl mb-4">Menytekster – {LANGUAGE[language]}</h3><div className="space-y-4">{content.menu.map((item) => <div key={item.id} className="rounded-lg border border-border p-4 grid md:grid-cols-2 gap-4"><div><Label htmlFor={`${item.id}-${language}-name`}>Navn</Label><Input id={`${item.id}-${language}-name`} value={item.translations[language].name} onChange={(e) => updateContent({ ...content, menu: content.menu.map((entry) => entry.id === item.id ? { ...entry, translations: { ...entry.translations, [language]: { ...entry.translations[language], name: e.target.value } } } : entry) })} /></div><div><Label htmlFor={`${item.id}-${language}-description`}>Beskrivelse</Label><Textarea id={`${item.id}-${language}-description`} value={item.translations[language].description} onChange={(e) => updateContent({ ...content, menu: content.menu.map((entry) => entry.id === item.id ? { ...entry, translations: { ...entry.translations, [language]: { ...entry.translations[language], description: e.target.value } } } : entry) })} /></div></div>)}</div></section>}</div>}
-          {tab === 'preview' && <FoodPreview snapshot={historyPreview?.content ?? snapshot} venue={historyPreview ? venueFromSnapshot(historyPreview.content, selectedSlug) : content} />}
-          {tab === 'history' && <div className="space-y-3"><p className="text-sm text-muted-foreground">Publiserte versjoner er uforanderlige. Tilbakeføring oppretter en ny versjon og én samlet byggejobb.</p>{revisions.map((revision) => <article key={revision.id} className="rounded-lg border border-border p-4 flex flex-wrap items-center gap-3" data-revision-id={revision.id}><History className="text-muted-foreground" /><div className="min-w-0 flex-1"><h3 className="font-semibold">{revision.kind === 'import' ? 'Første import' : revision.kind === 'rollback' ? 'Tilbakeføring' : `Publisering av ${revision.venue_slug}`}</h3><p className="text-sm text-muted-foreground">{new Date(revision.created_at).toLocaleString('nb-NO')} · {revision.created_by === userId ? userEmail : revision.created_by ? 'Annen matredaktør' : 'Systemimport'}</p><p className="text-xs mt-1">{revision.id === snapshot.revisionId ? 'Gjeldende publiserte versjon' : revision.status === 'failed' ? `Publisering feilet: ${revision.build_error}` : revision.status === 'publishing' ? 'Publisering pågår' : 'Tidligere publisert versjon'}</p></div><Button size="sm" variant="outline" onClick={() => { setHistoryPreview(revision); setTab('preview'); }}><Eye /> Forhåndsvis</Button>{revision.status === 'published' && revision.id !== snapshot.revisionId && <Button size="sm" variant="outline" disabled={busy !== null} onClick={() => setRollbackId(revision.id)}>Gjenopprett</Button>}</article>)}</div>}
+          {tab === 'preview' && <div className="space-y-3">{returnTab && returnTab.tab !== 'preview' && <Button type="button" variant="outline" size="sm" onClick={backToEditing}><ArrowLeft /> Tilbake til {TABS.find((t) => t.id === returnTab.tab)?.label.toLowerCase()}</Button>}<FoodPreview mode={historyPreview ? 'history' : dirty ? 'unsaved' : version ? 'draft' : 'published'} snapshot={historyPreview?.content ?? snapshot} venue={historyPreview ? venueFromSnapshot(historyPreview.content, selectedSlug) : content} /></div>}
+          {tab === 'history' && <div className="space-y-3"><p className="text-sm text-muted-foreground">Publiserte versjoner er uforanderlige. Gjenoppretter du en eldre versjon, lagres den som en ny versjon og vises på alle språk.</p>{revisions.map((revision) => <article key={revision.id} className="rounded-lg border border-border p-4 flex flex-wrap items-center gap-3" data-revision-id={revision.id}><History className="text-muted-foreground" /><div className="min-w-0 flex-1"><h3 className="font-semibold">{revision.kind === 'import' ? 'Første import' : revision.kind === 'rollback' ? 'Tilbakeføring' : `Publisering av ${snapshot.venues.find((v) => v.slug === revision.venue_slug)?.translations.no.name ?? 'serveringssted'}`}</h3><p className="text-sm text-muted-foreground">{new Date(revision.created_at).toLocaleString('nb-NO')} · {revision.created_by === userId ? userEmail : revision.created_by ? 'Annen matredaktør' : 'Systemimport'}</p><p className="text-xs mt-1">{revision.id === snapshot.revisionId ? 'Gjeldende publiserte versjon' : revision.status === 'failed' ? 'Publiseringen ble ikke fullført – denne versjonen ble aldri synlig' : revision.status === 'publishing' ? 'Publisering pågår' : 'Tidligere publisert versjon'}</p></div><Button size="sm" variant="outline" onClick={() => { setHistoryPreview(revision); setTab('preview'); }}><Eye /> Forhåndsvis</Button>{revision.status === 'published' && revision.id !== snapshot.revisionId && <Button size="sm" variant="outline" disabled={busy !== null} onClick={() => setRollbackId(revision.id)}>Gjenopprett</Button>}</article>)}</div>}
+        </div>
+        <div className={`${typing ? 'static' : 'sticky bottom-0'} z-30 -mx-4 md:-mx-6 mt-8 -mb-4 md:-mb-6 rounded-b-xl border-t border-border bg-card/95 backdrop-blur px-4 md:px-6 py-3`} role="region" aria-label="Handlinger for kladden">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <p className="flex-1 min-w-[12rem] text-xs leading-5" aria-live="polite">
+              <strong className={dirty ? 'text-destructive' : ''}>{dirty ? 'Ulagrede endringer' : version ? 'Kladd lagret' : 'Ingen endringer'}</strong>
+              {lastSaved && <span className="text-muted-foreground"> · Sist lagret {new Date(lastSaved).toLocaleString('nb-NO', { dateStyle: 'short', timeStyle: 'short' })}</span>}
+              <span className="text-muted-foreground"> · {statusText}</span>
+              {validationIssues.length > 0 && <span className="block text-destructive">{validationIssues.length === 1 ? '1 feil i åpningstidene' : `${validationIssues.length} feil i åpningstidene`} – se fanen Åpningstider</span>}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" variant="outline" disabled={busy !== null || (!dirty && version === 0)} onClick={() => setDiscardConfirm(true)}><Trash2 /> Forkast endringer</Button>
+              <Button size="sm" variant="outline" disabled={busy !== null || (!dirty && version === 0)} onClick={() => void saveDraft()}><Save /> Lagre kladd</Button>
+              <Button size="sm" variant="outline" disabled={busy !== null} onClick={() => openPreview()}><Eye /> Forhåndsvis</Button>
+              <Button size="sm" disabled={busy !== null || dirty || version === 0 || publishState?.status === 'publishing'} title={dirty ? 'Lagre kladden før du publiserer' : version === 0 ? 'Det er ingen kladd å publisere' : undefined} onClick={() => setPublishConfirm(true)}>Publiser</Button>
+            </div>
+          </div>
         </div>
       </section>
 

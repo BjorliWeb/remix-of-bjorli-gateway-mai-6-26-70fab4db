@@ -152,3 +152,57 @@ Ingen nye betalte tjenester er nødvendige. Kostnadsdriverne er én ekstra full 
 | Delt testverdi som må ryddes | `FOOD_PUBLIC_SITE_URL` må fjernes via hovedchatten |
 
 Stoppunktet er ferdig testet forhåndsvisning. Ingen bevisst produksjonspublisering eller aksept av utkastet er utført.
+
+## G. Ferdigstillingsrunde 14.12.2026 (beslutningsgrunnlag)
+
+### 1. Forbedret i denne runden
+- **Åpningstider:** datounntak vises som sammenleggbare rader (ukedag, dato, tid med «+1 dag», merknad, «Rediger»). Kommende unntak sorteres etter dato; utløpte ligger i en egen sammenleggbar «Utløpte datounntak». Nye knapper «Dupliser» og «Kopier til flere dager» (periode og/eller enkeltdatoer, også over nyttår). Validering, periodeunntak og over-midnatt er uendret.
+- **Fast handlingslinje** nederst i redigeringsområdet: Forkast endringer, Lagre kladd, Forhåndsvis, Publiser, med status for ulagrede endringer, sist lagret, publiseringsstatus og antall feil. På mobil slipper linjen taket mens et felt har fokus, så skjermtastaturet aldri får den over feltet; felter får ekstra rullemarg.
+- **Serveringskort:** representativt bilde (aldri menyforsiden), status beregnet dynamisk i Europe/Oslo («Åpent nå · stenger kl. 16.00», «Åpner kl. 18.00», «Stengt i dag», «Åpningstid ikke registrert»), dagens tid, neste unntak, upubliserte endringer og sist oppdatert. Hurtighandlingene heter nå Rediger åpningstider, Rediger meny, Oppdater meny-PDF og Forhåndsvis. Manglende tider tolkes aldri som stengt (egen test).
+- **Bilder – rotårsaker:** (a) Fjellkafes siste «bilde» var menyens forside (`menu`), som redaktøren behandlet som vanlig bilde uten kjent fil → ødelagt. Den vises nå bare som del av meny-PDF. (b) Heiskroas røde flate var et syntetisk erstatningsbilde fra tidligere erstatnings-/tilbakeføringstest som lå i aktiv testversjon og kladd. Testkladdene er forkastet og den opprinnelige importversjonen gjenopprettet som ny versjon `ce257975`. (c) Loftet har ikke noe verifisert bilde i prosjektet; kortet viser nøytral plassholder «Legg til bilde». Ingen nye AI- eller stockbilder.
+- **Bildehåndtering:** velg hovedbilde, legg til, erstatt, flytt opp/ned, fjern, forhåndsvis og rediger alternativ tekst på alle seks språk. Originalfiler slettes aldri. Begrensning: nettsiden har faste bildeplasser; fjernes et bilde med fast plass, vises det opprinnelige bildet der igjen, og nye bilder for Loftet vises i redaktøren men har ingen plass på den offentlige siden ennå.
+- **Norsk grensesnitt:** filvelgere er norske knapper (Velg PDF / Last opp ny meny / Legg til bilde / Erstatt bilde / Fjern bilde, «Ingen fil valgt»). Revisjons-ID-er, rå byggfeil og interne navn er fjernet fra meldinger og historikk.
+- **Forhåndsvisning:** tydelig merke KLADD (ulagret/lagret), PUBLISERT eller TIDLIGERE VERSJON; dato starter på dagens dato; «Tilbake til …» returnerer til samme fane og rulleposisjon.
+
+### 2–4. Testresultater denne runden
+| Test | Type | Status |
+|---|---|---|
+| Kortstatus, sortering/historikk, kopiering, periode over nyttår (`editorTools.test.ts`, 5 tester) | Automatisk | BESTÅTT |
+| Hele testpakken: 51 filer / 538 tester | Automatisk | BESTÅTT |
+| TypeScript (plattformens kontroll etter endring) | Automatisk | BESTÅTT |
+| Tre datounntak lagt inn via «Kopier til flere dager», sortert 24.–25.–31.12. | Ekte nettleser, isolert backend | BESTÅTT |
+| Ingen «No file chosen»; 3 × «Ingen fil valgt» | Ekte nettleser | BESTÅTT |
+| Ingen ødelagte bilder i redaktøren; Loftet plassholder | Ekte nettleser | BESTÅTT |
+| Forhåndsvisning merket «unsaved», tilbake til samme fane | Ekte nettleser | BESTÅTT |
+| 320/390/430 px: ingen horisontal rulling, handlingslinje ikke sticky ved tastatur | Ekte nettleser | BESTÅTT |
+| Gjenoppretting til importversjonen: ett samlet bygg, aktiv `ce257975` på norsk, engelsk og nederlandsk mat-/åpningstidsside kontrollert i bygget HTML, 277 sitemap-adresser | Isolert bygg | BESTÅTT |
+| Fullt `bun run build` uten lokal arrangementskilde | Isolert | FEILET som tiltenkt: bygget nekter å bygge uten arrangementer (sikring) |
+| Ny WCAG-kontrastmåling på de nye elementene | – | IKKE KJØRT (tidligere 0 brudd; nye elementer bruker eksisterende fargetokens) |
+| Ekte Cloudflare-publisering | – | IKKE KJØRT |
+
+Tidligere runder (A–L, MFA, roller, samtidighet, byggfeil, tilbakeføring, seks språk, HTML før JS) står i D og er ikke gjentatt fordi publiserings-, tilgangs- og databaselogikk ikke er endret i denne runden.
+
+### Sitemap
+554 var aldri antall adresser: det er 277 sitemap-adresser × 2 kontroller (adressen og dens hreflang-alternativer). Faktisk antall før og etter denne runden: **277**. Ingen URL-er er endret.
+
+### 5. Produksjonsintegrasjon – status
+Ferdig i koden siden forrige rapport: `trigger-site-rebuild` med årsakene `food_publish`/`food_rollback` over `site_rebuild_state` (60 s atomisk claim), `request_food_publish` → ett samlet bygg → `food-deploy-verify` → `complete_food_publish`, versjonerte filer, 30-minutters utløp, tilbakeføring og databasebasert produksjonsbygg (`FOOD_BUILD_FROM_DATABASE=1`) som hindrer at et ordinært kodebygg tar med gamle verdier. `/_matredaktor/publish` er fortsatt bare for utviklingsmodus; i Lovable-forhåndsvisning er publisering sperret. Etter produksjonssetting kan matredaktøren publisere uten GitHub, Lovable eller deg – **forutsatt** at Cloudflare-bygget får hemmelighetene i E punkt 6.
+
+### Svar på spørsmålene
+- **Hva skjer ved «Accept draft»?** Utkastets kode slås inn i hovedprosjektet, og ventende databasemigreringer (0007–0013 i journalen) kjøres på hovedprosjektets database før koden slås sammen. Feiler en migrering, stoppes aksepten.
+- **Slås det sammen med main?** Ja, aksept gjør nettopp det. Hovedprosjektet synkroniseres deretter til GitHub-repoet.
+- **Kjøres migreringene automatisk?** Ja. Utkastets testbrukere, kladder og eksempeldata flyttes ikke. Migreringen 0009 legger inn førstegangsimporten (verifiserte data fra eksisterende side).
+- **Utløses publisering til bjorli.no?** Lovable publiserer ikke ved aksept. Men hvis Cloudflare Pages-prosjektet `bjorli-staging` bygger automatisk fra `main` i GitHub, vil push etter aksept starte et produksjonsbygg. **Kan ikke verifiseres herfra** – sjekk innstillingen «Production branch / automatic deployments» i Cloudflare før aksept.
+- **Risiko for innhold, kontoer, arrangementer?** Migreringene legger bare til nye tabeller, funksjoner og rollen `food_editor`; eksisterende tabeller, brukere og arrangementer endres ikke. `trigger-site-rebuild` er endret (beholder arrangementsårsaken) og må distribueres bevisst. Risiko: et automatisk Cloudflare-bygg uten `FOOD_BUILD_FROM_DATABASE` bruker matdata fra den innsjekkede filen, som tilsvarer importversjonen – ikke gamle hardkodede priser.
+- **Rekkefølge?** 1) migreringer (skjer ved aksept, før koden), 2) førstegangsimport ligger i migreringen, 3) backend-funksjoner distribueres, 4) hemmeligheter settes, 5) frontend-bygg. Frontend fungerer også før punkt 3–4, fordi offentlige sider leser den innsjekkede revisjonen og redaktøren bare er tilgjengelig for nye roller.
+- **Manuelle handlinger etter sammenslåing:** fjern delt testverdi `FOOD_PUBLIC_SITE_URL` (og sett riktig verdi), sett Cloudflare-hemmelighetene, distribuer de fire funksjonene, ikke distribuer `food-test-access`, gi rollen til ekte person.
+- **Uten nedetid?** Ja, alle databaseendringer er additive og offentlige URL-er uendret. Ikke verifisert i produksjon.
+- **Personlig konto:** administrator logger inn, går til Mat og drikke → «Matredaktørtilgang» og registrerer e-posten. I utkastet er dette simulert; i produksjon sendes ekte invitasjon først etter din godkjenning. Personen setter eget passord og registrerer autentikator ved første innlogging.
+- **Fjerne/overføre tilgang:** samme panel, «Fjern matredaktørtilgang». Andre roller beholdes, åpne økter avvises ved neste kall. Overføring = fjern den ene, inviter den andre.
+- **Tilbakeføre hele implementeringen:** innhold via historikken; kode ved å gjenopprette forrige versjon i Lovable-historikken eller tilbakeføre sammenslåingen i GitHub; databasen ved en ny migrering som slår av funksjonene (tabellene kan stå urørt og ubrukt). Offentlige sider faller da tilbake til den innsjekkede revisjonen.
+
+### 6. Driftskostnader
+Uendret fra E: ingen nye betalte tjenester; ett ekstra Cloudflare-bygg per publisering.
+
+### Anbefaling
+**CONDITIONAL GO – klar under spesifiserte forutsetninger:** (1) Bekreft i Cloudflare om `bjorli-staging` bygger automatisk fra `main`, og sett `FOOD_BUILD_FROM_DATABASE=1` + bygghemmeligheter før første matpublisering. (2) Avklar avviket der en tidligere test fikk svaret «triggered» fra byggekroken, og rydd `FOOD_PUBLIC_SITE_URL`. (3) Kjør ny kontrastmåling og én ekte publisering etter produksjonssetting. Funksjonaliteten er ferdig og testet isolert; det som gjenstår, er driftsoppsett som ikke kan verifiseres fra utkastet.
