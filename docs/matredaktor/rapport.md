@@ -353,3 +353,23 @@ Grunnlaget: Kl. **12:45:56 UTC (13:45:56 norsk tid) 14.12.2026** sendte jeg et t
 10. **Ved feil:** Bruk «Gjenopprett forrige versjon» for innhold og Cloudflare Rollback for koden. Tabellene kan bli stående.
 
 **Status:** Teknisk ferdig og verifisert i utkastet. Det som gjenstår, er punkt 1–2 og 4–10. Anbefaling: **CONDITIONAL GO**.
+
+## J. Kontroll mot verifiserte Cloudflare-innstillinger (14.12.2026)
+
+Eiers kontroll: `main`, autopublisering på, `npm run build`, `dist`, Node 20.20.0, Bun 1.4.4, hook `bjorli-content-rebuild` → `main`, ingen FOOD_BUILD-variabler. Det uventede bygget (13.47.10, commit `ee06219`) var samme kode som forrige produksjonsbygg.
+
+| # | Kontroll | Status |
+|---|---|---|
+| J1 | `npm run build`, Node v20.20.0, `CF_PAGES=1`, uten service-nøkkel og uten hook-variabel, mot utkastets isolerte byggekilde | BESTÅTT (exit 0, revisjon `f0ad651e-…` i mat-sidene, `dist/404.html`, `src/generated` urørt) |
+| J1b | Samme uten FOOD-variabler | BESTÅTT (stopper: `food_build_requires_database_on_cloudflare`, tom `dist`) |
+| J1c | Samme med feil token | BESTÅTT (stopper: `food_build_source_failed`) |
+| J2 | Beholde `npm run build` | Ja – `package.json` sin `build` kjører `scripts/build-site.ts`; ingen endring i Cloudflare trengs |
+| J3 | Sette de tre variablene i Cloudflare før Accept draft | Trygt – dagens `main` leser ingen `FOOD_*`-variabler (kontrollert med `git grep` på `origin/main`) |
+| J4 | `FOOD_BUILD_TOKEN` og `FOOD_PUBLIC_SITE_URL` i Lovable Cloud før Accept draft | Token: ja, men nye hemmeligheter gjelder straks for hele prosjektet og alle utkast; ingen eksisterende funksjon bruker den før koden er godtatt |
+| J5 | Feil delt `FOOD_PUBLIC_SITE_URL` | FINNES FORTSATT og peker på en lokal adresse. Kan bare endres/slettes fra hovedchatten (ikke fra et utkast) |
+| J6 | Hindre at utkast/tester treffer produksjonens hook | Se under |
+| Ekte Cloudflare-publisering | IKKE KJØRT |
+
+**J6.** Hemmeligheter (inkl. `CLOUDFLARE_DEPLOY_HOOK_URL`) er felles for prosjektet og alle utkast, så et utkasts backend-funksjon kan nå den ekte hooken – det var slik 13.45.56-kallet skjedde. Tiltak: (1) Publiser i editoren er sperret på forhåndsvisningsverter (commit `61d1311`); (2) byggeskriptene kaller aldri hooken; (3) arbeidsregel: ingen test kaller `trigger-site-rebuild` i utkast; (4) anbefalt: sett autopublisering/hook på pause i Cloudflare under aktiveringen, og vurder en egen staging-hook senere.
+
+**Oppdatert rekkefølge (erstatter I7 der de motsier hverandre):** 1) Hovedchat: slett/rett `FOOD_PUBLIC_SITE_URL` til `https://bjorli.no/`, legg til `FOOD_BUILD_TOKEN`. 2) Cloudflare: legg inn de tre variablene (samme token) – trygt før aksept. 3) Pause autopublisering og koordiner arrangementspublisering. 4) Accept draft (migreringer 0007–0013 kjøres). 5) Kontroller at `food-build-source` svarer 200 med token og aktiv revisjon. 6) Kjør ett produksjonsbygg manuelt i Cloudflare, kontroller 12 mat-sider. 7) Slå på autopublisering igjen og test én arrangementspublisering. 8) Opprett personlig matredaktørkonto. Beholder `npm run build`.
