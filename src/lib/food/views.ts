@@ -62,10 +62,11 @@ const dateLabel = (locale: Locale, date: string): string => new Intl.DateTimeFor
 
 export interface FoodOpeningDisplay { title: string; rows: Row[]; text?: string; schedule: FoodVenueContent['opening'] }
 
-export function foodOpeningDisplay(venue: FoodVenueContent, locale: Locale, _today: string): FoodOpeningDisplay {
-  // Keep every dated exception in first HTML. A past date remains historically correct,
-  // while a future date is already present when it arrives — no rebuild is required.
+export function foodOpeningDisplay(venue: FoodVenueContent, locale: Locale, today: string): FoodOpeningDisplay {
+  // Every current and future dated exception is in first HTML, so a future date needs no rebuild.
+  // Exceptions that have ended are hidden; the hydrated view recomputes this on the visitor's date.
   const rows: Row[] = [...venue.opening.exceptions]
+    .filter((item) => item.endDate >= today)
     .sort((a, b) => a.startDate.localeCompare(b.startDate))
     .map((item) => {
       const day: ResolvedOpeningDay = {

@@ -78,6 +78,13 @@
       "when": 1797238483063,
       "tag": "0010_food_media_publication_paths",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797240607681,
+      "tag": "0011_fix_food_rollback_ambiguous_status",
+      "breakpoints": true
     }
   ]
 }

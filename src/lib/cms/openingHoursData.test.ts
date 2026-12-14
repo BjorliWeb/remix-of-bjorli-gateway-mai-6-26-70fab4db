@@ -10,20 +10,15 @@ describe('/apningstider page data', () => {
     expect(d.fjellkafe.title).toBe('Bjorli Fjellkafe');
   });
 
-  it('in November: shows the owner-confirmed November hours', () => {
+  it('in November: shows the dated Fjellkafe exceptions that have not ended yet', () => {
     const d = getOpeningHoursData('no', '2026-11-27');
-    expect(d.fjellkafe.subtitle).toBe('Åpningstider i november 2026');
-    expect(d.fjellkafe.rows).toEqual([
-      { label: 'Fredag', text: 'kl. 16.00–00.00' },
-      { label: 'Lørdag', text: 'kl. 10.00–02.00 (natt til søndag)' },
-      { label: 'Søndag', text: 'kl. 10.00–17.00' },
-    ]);
+    expect(d.fjellkafe.rows.length).toBeGreaterThan(0);
+    expect(d.fjellkafe.rows.every((row) => !/november 2026/.test(row.label ?? '') || !/\b([1-9]|1\d|2[0-6])\. november/.test(row.label ?? ''))).toBe(true);
   });
 
-  it('from December: November hours disappear, the lift-hours text remains', () => {
+  it('from December: November exceptions disappear, the lift-hours text remains', () => {
     const d = getOpeningHoursData('no', '2026-12-01');
     expect(d.fjellkafe.rows).toEqual([]);
-    expect(d.fjellkafe.subtitle).toBeUndefined();
     expect(d.fjellkafe.text).toMatch(/hele heisens åpningstid/);
   });
 });

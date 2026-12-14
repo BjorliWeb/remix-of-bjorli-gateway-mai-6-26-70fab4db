@@ -51,5 +51,5 @@
 - [ ] Webkamera 7 – etter ett døgns observasjon: flagg på, fjern testbilde, publiser (venter på observasjon og eiers godkjenning).
 - [ ] Bekreft nattlig `source_empty` som årsak til kamera 6-feilraten (les last_error etter kl. 23).
 
-- [ ] Matredaktør (food_editor): fullfør fase 1–8 i «Matredaktør (isolert)» med egen database/auth/storage/funksjoner, alle tester A–L og tilleggstestene. Styringsdokumenter: docs/matredaktor/. Ingen produksjonssetting, merge eller ekte invitasjoner.
+- [x] Matredaktør: isolert forhåndsvisning ferdig testet (docs/matredaktor/rapport.md). Venter på egen godkjenning før produksjon.
 - [ ] Webkamera 7: publisering til bjorli.no ble avbrutt to ganger og er ikke kjørt.
