@@ -56,7 +56,7 @@ const EventsListingTemplate = ({ title, intro, heroImage, basePath, items, archi
 
       <section className="container mx-auto px-4 pt-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="flex flex-wrap gap-4 items-center">
-          <DateFilter label={d.listing.filterDate ?? 'Dato'} value={date} onChange={(d) => { setDate(d); setVisible(PAGE_SIZE); }} />
+          <DateFilter label={d.listing.filterDate ?? 'Dato'} placeholder={d.listing.datePlaceholder} value={date} onChange={(d) => { setDate(d); setVisible(PAGE_SIZE); }} />
           <CategoryFilter
             label={d.listing.filterCategory}
             categories={categories}

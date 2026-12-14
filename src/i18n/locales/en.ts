@@ -298,6 +298,12 @@ const en: Dictionary = {
     learnMore: 'Find out more',
   },
   listing: {
+    filterDate: 'Date',
+    datePlaceholder: 'Select date',
+    filterAll: 'All',
+    featured: 'Featured',
+    viewList: 'List',
+    viewCalendar: 'Calendar',
     backHome: 'Back to the home page',
     breadcrumbHome: 'Home',
     notFound: 'We couldn’t find what you were looking for.',

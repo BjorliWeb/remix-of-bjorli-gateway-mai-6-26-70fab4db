@@ -30,7 +30,7 @@ const FeaturedContentCard = ({ item, to, featuredLabel, ctaLabel, eventMode }: P
   const clickable = target.kind !== 'none';
   const external = target.kind === 'external';
   const contain = eventMode || item.imageFit === 'contain';
-  const { locale } = useLanguage();
+  const { locale, d } = useLanguage();
 
   const inner = (
     <>
@@ -55,7 +55,7 @@ const FeaturedContentCard = ({ item, to, featuredLabel, ctaLabel, eventMode }: P
           {(eventMode ? itemCategories(item) : item.category ? [item.category] : []).map((c) => (
             <CategoryLabel key={c}>{eventMode ? formatEventCategory(c, locale) : c}</CategoryLabel>
           ))}
-          {item.date && <DateBadge date={item.date} />}
+          {item.date && <DateBadge date={item.date} locale={locale} />}
         </div>
         <h2
           className={`font-display text-2xl md:text-3xl font-bold text-foreground leading-tight mb-3 transition-colors ${
@@ -67,7 +67,7 @@ const FeaturedContentCard = ({ item, to, featuredLabel, ctaLabel, eventMode }: P
         {item.intro && <p className="text-muted-foreground leading-relaxed mb-4">{item.intro}</p>}
         {clickable && (
           <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-secondary mt-auto">
-            {external ? 'Besøk nettsted' : ctaLabel}
+            {external ? d.listing.eventVisitWebsite : ctaLabel}
             {external ? (
               <ExternalLink className="h-4 w-4" />
             ) : (
