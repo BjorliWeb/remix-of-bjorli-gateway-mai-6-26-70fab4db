@@ -1,3 +1,4 @@
+import { isLovablePreviewHost } from "@/lib/food/previewHost";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -92,7 +93,7 @@ const AdminResetPassword = lazyPage(() => import("./pages/AdminResetPassword"));
 const AdminEventSubmissions = lazyPage(() => import("./pages/AdminEventSubmissions"));
 const AdminMfa = lazyPage(() => import("./pages/AdminMfa"));
 const AdminFoodEditor = lazyPage(() => import("./pages/AdminFoodEditor"));
-const AdminFoodTestAccess = (import.meta.env.DEV || (typeof window !== "undefined" && /^id-preview-[^.]*\.lovable\.app$/.test(window.location.hostname))) ? lazyPage(() => import("./pages/AdminFoodTestAccess")) : null;
+const AdminFoodTestAccess = (import.meta.env.DEV || isLovablePreviewHost()) ? lazyPage(() => import("./pages/AdminFoodTestAccess")) : null;
 import { ROUTE_SLUGS, type CanonicalRoute } from "@/i18n/routes";
 import { LOCALES } from "@/i18n/translations";
 import { SKI_HOLIDAY_LOCALES, SKI_HOLIDAY_PAGES } from "@/lib/seo/skiHolidayNorwaySeo";

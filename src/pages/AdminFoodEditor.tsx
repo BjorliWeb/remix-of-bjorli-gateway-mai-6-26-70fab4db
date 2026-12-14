@@ -1,3 +1,4 @@
+import { isLovablePreviewHost } from '@/lib/food/previewHost';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
@@ -231,6 +232,10 @@ export default function AdminFoodEditor() {
     throw new Error('Publiseringen tar fortsatt på. Kladden er bevart; last siden på nytt for oppdatert status.');
   };
   const runLocalBuilder = async (revisionId: string, buildJobId: string, simulateFailure = false, rollback = false) => {
+    if (!import.meta.env.DEV && isLovablePreviewHost()) {
+      // Preview hosts must never reach the real deploy hook.
+      throw new Error('Publisering er ikke tilgjengelig i denne forhåndsvisningen. Kladden og forrige versjon er bevart.');
+    }
     if (!import.meta.env.DEV) {
       const { data, error } = await supabase.functions.invoke('trigger-site-rebuild', {
         body: { reason: rollback ? 'food_rollback' : 'food_publish', revisionId, buildJobId },
