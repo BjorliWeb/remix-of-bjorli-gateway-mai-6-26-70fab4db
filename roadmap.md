@@ -63,3 +63,7 @@
 - [ ] Matredaktør: Cloudflare-oppsett (FOOD_BUILD_FROM_DATABASE, FOOD_BUILD_SOURCE_URL, FOOD_BUILD_TOKEN) og kontroll av autobygg fra main i `bjorli-staging` (venter på eier).
 - [ ] Matredaktør: faktisk produksjonssetting og Cloudflare-verifisering (venter på separat godkjenning).
 - [ ] Webkamera 7: publisering til bjorli.no ble avbrutt to ganger og er ikke kjørt.
+
+- [x] Matredaktør – lagrefeil: rotårsak `unknown_food_venue` (tom `food_venues`), gjenskapt isolert og rettet i produksjon 15.12 (migrasjon 0014). Venter på eiers bekreftelse av lagring onsdag 10.00–17.00.
+- [ ] Matredaktør – feilretting B/C/D (feilmeldinger, rulling/fokus, åpningstidstekster, «Test åpningstidene dine», testrester, ekte invitasjoner, food-public-regel, avhengighetskontroll, ren-installasjonstest): pågår i utkastet «Matredaktør – feilretting». Ingen produksjonsendring uten ny godkjenning.
+- [ ] Sikkerhetsvarsler: bildelenker 1 t og has_role-funnet håndteres etter matredaktøren (eiers beslutning 15.12).
