@@ -21,14 +21,14 @@ const LANGUAGE: Record<Locale, string> = { no: 'Norsk', en: 'Engelsk', de: 'Tysk
 const emptyAlt = (): Record<Locale, string> => ({ no: '', en: '', de: '', nl: '', da: '', sv: '' });
 
 /** Native file inputs show browser-language text; this hides them behind Norwegian buttons. */
-function FilePicker({ id, label, accept, disabled, onFile, icon }: { id: string; label: string; accept: string; disabled: boolean; onFile: (file: File) => void; icon: ReactNode }) {
+function FilePicker({ id, label, accept, disabled, onFile, icon, quickFocus = false }: { id: string; label: string; accept: string; disabled: boolean; onFile: (file: File) => void; icon: ReactNode; quickFocus?: boolean }) {
   const ref = useRef<HTMLInputElement>(null);
   const [name, setName] = useState('');
   return (
     <div className="flex flex-wrap items-center gap-3">
       <input ref={ref} id={id} type="file" accept={accept} className="sr-only" tabIndex={-1} aria-hidden="true" disabled={disabled}
         onChange={(e) => { const file = e.target.files?.[0]; if (file) { setName(file.name); onFile(file); } e.target.value = ''; }} />
-      <Button type="button" variant="outline" size="sm" disabled={disabled} onClick={() => ref.current?.click()}>{icon} {label}</Button>
+      <Button type="button" variant="outline" size="sm" disabled={disabled} onClick={() => ref.current?.click()} {...(quickFocus ? { 'data-quick-focus': '' } : {})}>{icon} {label}</Button>
       <span className="text-xs text-muted-foreground" aria-live="polite">{name || 'Ingen fil valgt'}</span>
     </div>
   );
@@ -66,10 +66,10 @@ export function FoodMediaEditor({ venue, onChange, signedDrafts, setSignedDraft 
   const previewSource = preview ? editorFoodImage(preview.source, signedDrafts) : null;
   return (
     <div className="space-y-8">
-      <section aria-labelledby="food-images-heading" className="space-y-4">
+      <section aria-labelledby="food-images-heading" className="space-y-4" data-quick-section="image">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div><h3 id="food-images-heading" className="font-display text-xl font-semibold">Bilder</h3><p className="text-sm text-muted-foreground">Det første bildet er hovedbildet. Nye bilder erstatter aldri filer som allerede er publisert.</p></div>
-          <FilePicker id="image-upload-new" label="Legg til bilde" icon={<ImagePlus />} accept="image/jpeg,image/png,image/webp" disabled={busy !== null} onFile={(file) => void upload(file, 'new')} />
+          <FilePicker id="image-upload-new" quickFocus label="Legg til bilde" icon={<ImagePlus />} accept="image/jpeg,image/png,image/webp" disabled={busy !== null} onFile={(file) => void upload(file, 'new')} />
         </div>
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Språk for alternativ tekst">
           <span className="text-sm">Alternativ tekst:</span>
@@ -115,11 +115,11 @@ export function FoodMediaEditor({ venue, onChange, signedDrafts, setSignedDraft 
         </ol>
         <p className="text-xs text-muted-foreground">Bilder med fast plass på nettsiden kan erstattes, skjules eller gjenopprettes til originalen. Et skjult bilde vises ikke, heller ikke originalen. Filer slettes aldri.</p>
       </section>
-      <section aria-labelledby="food-pdf-heading" className="rounded-lg border border-border p-4 space-y-4">
+      <section aria-labelledby="food-pdf-heading" className="rounded-lg border border-border p-4 space-y-4" data-quick-section="pdf">
         <div><h3 id="food-pdf-heading" className="font-display text-xl font-semibold">Meny-PDF</h3><p className="text-sm text-muted-foreground">PDF-en er et eget dokument. Priser og allergener i nettmenyen endres ikke av PDF-en.</p></div>
         {menuPreview && <p className="text-sm text-muted-foreground">Nettsiden viser et lite bilde av menyens forside ved lenken. Det følger menyen og er ikke et vanlig bilde.</p>}
         {venue.menuPdf?.startsWith('/') ? <Button variant="outline" asChild><a href={venue.menuPdf} target="_blank" rel="noreferrer"><FileText /> Åpne publisert meny</a></Button> : venue.menuPdf ? <p className="text-sm font-medium">En ny meny ligger i kladden og får en egen adresse når den publiseres.</p> : <p className="text-sm text-muted-foreground">Ingen meny-PDF registrert.</p>}
-        <FilePicker id="food-menu-pdf" label={venue.menuPdf ? 'Last opp ny meny' : 'Velg PDF'} icon={<FileText />} accept="application/pdf,.pdf" disabled={busy !== null} onFile={(file) => void upload(file, 'pdf')} />
+        <FilePicker id="food-menu-pdf" quickFocus label={venue.menuPdf ? 'Last opp ny meny' : 'Velg PDF'} icon={<FileText />} accept="application/pdf,.pdf" disabled={busy !== null} onFile={(file) => void upload(file, 'pdf')} />
         {busy && <p className="flex items-center gap-2 text-sm" role="status"><Loader2 className="animate-spin" /> Kontrollerer og laster opp …</p>}
       </section>
       <Dialog open={preview !== null} onOpenChange={(open) => { if (!open) setPreview(null); }}>

@@ -30,7 +30,8 @@ export function FoodMenuEditor({ venue, onChange }: Props) {
     onChange({ ...venue, menu: [...venue.menu, { id, position: sorted.length ? sorted[sorted.length - 1].position + 1 : 0, visible: false, priceNok: 0, allergens: [], translations }] });
   };
   return (
-    <div className="space-y-6">
+    <section className="space-y-6" aria-labelledby="food-menu-heading" data-quick-section="menu">
+      <h3 id="food-menu-heading" className="font-display text-xl font-semibold">Meny og priser</h3>
       <div role="note" className="rounded-lg border border-secondary/40 bg-secondary/10 p-4 text-sm leading-relaxed">
         Nettmeny og meny-PDF sammenlignes ikke automatisk. Etter en endring må du kontrollere begge. Allergenfakta endres aldri når du endrer pris.
       </div>
@@ -39,7 +40,7 @@ export function FoodMenuEditor({ venue, onChange }: Props) {
         <fieldset key={item.id} className="rounded-lg border border-border p-4 space-y-4" data-menu-item={item.id}>
           <legend className="px-2 font-semibold">{item.translations.no.name || 'Nytt menypunkt'}</legend>
           <div className="grid md:grid-cols-2 gap-4">
-            <div><Label htmlFor={`${item.id}-name`}>Navn på norsk</Label><Input id={`${item.id}-name`} value={item.translations.no.name} onChange={(e) => updateItem(item.id, { translations: { ...item.translations, no: { ...item.translations.no, name: e.target.value } } })} /></div>
+            <div><Label htmlFor={`${item.id}-name`}>Navn på norsk</Label><Input id={`${item.id}-name`} {...(index === 0 ? { 'data-quick-focus': '' } : {})} value={item.translations.no.name} onChange={(e) => updateItem(item.id, { translations: { ...item.translations, no: { ...item.translations.no, name: e.target.value } } })} /></div>
             <div><Label htmlFor={`${item.id}-price`}>Pris i NOK</Label><Input id={`${item.id}-price`} type="number" inputMode="numeric" min={0} max={1000000} step={1} value={item.priceNok} onChange={(e) => updateItem(item.id, { priceNok: Number(e.target.value) })} /><p className="text-xs text-muted-foreground mt-1">Samme pris brukes på alle seks språk.</p></div>
           </div>
           <div><Label htmlFor={`${item.id}-description`}>Beskrivelse på norsk</Label><Textarea id={`${item.id}-description`} rows={3} value={item.translations.no.description} onChange={(e) => updateItem(item.id, { translations: { ...item.translations, no: { ...item.translations.no, description: e.target.value } } })} /></div>
@@ -51,7 +52,7 @@ export function FoodMenuEditor({ venue, onChange }: Props) {
           </div>
         </fieldset>
       ))}
-      <Button type="button" variant="outline" onClick={add}><Plus /> Legg til menypunkt</Button>
-    </div>
+      <Button type="button" variant="outline" onClick={add} {...(sorted.length === 0 ? { 'data-quick-focus': '' } : {})}><Plus /> Legg til menypunkt</Button>
+    </section>
   );
 }

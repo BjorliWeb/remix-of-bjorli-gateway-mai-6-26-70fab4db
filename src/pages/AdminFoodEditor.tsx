@@ -22,12 +22,16 @@ import type { Locale } from '@/i18n/locales/types';
 import { representativeImage } from '@/lib/food/editorAssets';
 import { venueStatusAt } from '@/lib/food/editorTools';
 import { formatOpeningDay, nextException, osloLocalDateTime, resolveOpeningDay, validateOpeningHours } from '@/lib/food/openingHours';
+import { classifyFoodError, foodErrorMessage, type FoodAction, type FoodErrorKind } from '@/lib/food/editorErrors';
+import { revealQuickTarget, type QuickTarget } from '@/lib/food/revealTarget';
+import { removedOpeningHours } from '@/lib/food/openingCheck';
+import { EDITOR_STATUS, inviteMessage, type EditorStatus } from '@/lib/food/inviteText';
 import { osloToday } from '@/lib/openingHours/season';
 import { FoodOpeningEditor } from '@/components/admin/food/FoodOpeningEditor';
 import { FoodMenuEditor } from '@/components/admin/food/FoodMenuEditor';
 import { FoodMediaEditor } from '@/components/admin/food/FoodMediaEditor';
 import { FoodPreview } from '@/components/admin/food/FoodPreview';
-import { ArrowLeft, Clock, Eye, FileText, History, ImagePlus, Loader2, LogOut, Pencil, Save, Trash2, UserPlus, XCircle } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Clock, Eye, FileText, History, ImagePlus, Loader2, LogOut, Pencil, RotateCcw, Save, Send, Trash2, UserPlus, XCircle } from 'lucide-react';
 
 type Tab = 'about' | 'hours' | 'menu' | 'media' | 'languages' | 'preview' | 'history';
 const TABS: Array<{ id: Tab; label: string }> = [
@@ -38,6 +42,20 @@ const TABS: Array<{ id: Tab; label: string }> = [
 const LANGUAGE: Record<Locale, string> = { no: 'Norsk bokmål', en: 'Engelsk', de: 'Tysk', nl: 'Nederlandsk', da: 'Dansk', sv: 'Svensk' };
 const STATUS: Record<TranslationStatus, string> = { approved: 'Godkjent', updated: 'Oppdatert', needs_review: 'Trenger gjennomgang', missing: 'Mangler oversettelse' };
 const clone = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
+/** Real test environments (local dev server, Lovable preview) stay clearly marked. */
+const TEST_ENVIRONMENT = import.meta.env.DEV || isLovablePreviewHost();
+const QUICK_TAB: Record<QuickTarget, Tab> = { hours: 'hours', menu: 'menu', pdf: 'media', image: 'media', preview: 'preview' };
+
+/** Unsaved work survives a failed save, an expired login or a reload in this browser. */
+interface UnsavedBackup { content: FoodVenueContent; version: number; at: string }
+const backupKey = (slug: string) => `bjorli-food-unsaved:${slug}`;
+const writeBackup = (slug: string, content: FoodVenueContent, version: number) => {
+  try { window.localStorage.setItem(backupKey(slug), JSON.stringify({ content, version, at: new Date().toISOString() })); } catch { /* storage full or blocked */ }
+};
+const readBackup = (slug: string): UnsavedBackup | null => {
+  try { const raw = window.localStorage.getItem(backupKey(slug)); return raw ? JSON.parse(raw) as UnsavedBackup : null; } catch { return null; }
+};
+const clearBackup = (slug: string) => { try { window.localStorage.removeItem(backupKey(slug)); } catch { /* ignore */ } };
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 export default function AdminFoodEditor() {
@@ -68,7 +86,13 @@ export default function AdminFoodEditor() {
   const [inviteEmail, setInviteEmail] = useState('');
   const [returnTab, setReturnTab] = useState<{ tab: Tab; scroll: number } | null>(null);
   const [typing, setTyping] = useState(false);
-  const [editors, setEditors] = useState<Array<{ userId: string; email: string | null }>>([]);
+  const [editors, setEditors] = useState<Array<{ userId: string; email: string | null; status?: EditorStatus; mfa?: boolean }>>([]);
+  const [inviteDelivery, setInviteDelivery] = useState<'live' | 'simulated' | null>(null);
+  const [revokeTarget, setRevokeTarget] = useState<{ userId: string; email: string | null } | null>(null);
+  const [lastError, setLastError] = useState<{ title: string; description: string; kind: FoodErrorKind } | null>(null);
+  const [removalNotice, setRemovalNotice] = useState<string[] | null>(null);
+  const [backup, setBackup] = useState<UnsavedBackup | null>(null);
+  const [reveal, setReveal] = useState<{ target: QuickTarget; n: number } | null>(null);
 
   const readContent = useCallback(async () => {
     const [stateResult, revisionResult, draftResult, mediaResult] = await Promise.all([
@@ -106,6 +130,7 @@ export default function AdminFoodEditor() {
   const loadEditors = useCallback(async () => {
     const { data, error } = await supabase.functions.invoke('food-editor-access', { body: { action: 'list' } });
     if (!error && data?.editors) setEditors(data.editors);
+    if (!error && (data?.delivery === 'live' || data?.delivery === 'simulated')) setInviteDelivery(data.delivery);
   }, []);
 
   const bootstrap = useCallback(async () => {
@@ -122,9 +147,12 @@ export default function AdminFoodEditor() {
     try {
       const { nextSnapshot, nextDrafts } = await readContent();
       const draft = nextDrafts[selectedSlug];
-      setContent(clone(draft?.content ?? venueFromSnapshot(nextSnapshot, selectedSlug)));
+      const loaded = draft?.content ?? venueFromSnapshot(nextSnapshot, selectedSlug);
+      setContent(clone(loaded));
       setVersion(draft?.version ?? 0);
       setDirty(false);
+      const saved = readBackup(selectedSlug);
+      setBackup(saved && !same(saved.content, loaded) ? saved : null);
       if (isFullAdmin(assigned)) await loadEditors();
     } catch {
       toast({ title: 'Kunne ikke åpne Mat og drikke', description: 'Siden kunne ikke lastes. Sjekk nettforbindelsen og prøv igjen.', variant: 'destructive' });
@@ -159,7 +187,7 @@ export default function AdminFoodEditor() {
         setContent(clone(nextDrafts[selectedSlug]?.content ?? venueFromSnapshot(nextSnapshot, selectedSlug)));
         setVersion(nextDrafts[selectedSlug]?.version ?? 0);
         setDirty(false);
-        toast({ title: 'Publisert i forhåndsvisningen', description: 'Endringene vises nå på alle seks språk.' });
+        toast({ title: TEST_ENVIRONMENT ? 'Publisert i testmiljøet' : 'Publisert', description: 'Endringene vises nå på alle seks språk.' });
       } else if (state.status === 'failed') {
         toast({ title: 'Publisering feilet', description: 'Forrige versjon vises fortsatt, og kladden er bevart. Prøv igjen.', variant: 'destructive' });
       }
@@ -171,16 +199,55 @@ export default function AdminFoodEditor() {
 
   const activeVenue = snapshot ? venueFromSnapshot(snapshot, selectedSlug) : null;
   const updateContent = (next: FoodVenueContent) => { setContent(next); setDirty(true); setHistoryPreview(null); };
-  const selectVenue = (slug: string, nextTab?: Tab) => {
-    if (!snapshot || slug === selectedSlug) { if (nextTab) setTab(nextTab); return; }
-    if (dirty && !window.confirm('Du har ulagrede endringer. Vil du forkaste dem og bytte serveringssted?')) return;
+  const selectVenue = (slug: string, nextTab?: Tab): boolean => {
+    if (!snapshot || slug === selectedSlug) { if (nextTab) selectTab(nextTab); return !!snapshot; }
+    if (dirty && !window.confirm('Du har ulagrede endringer. Vil du forkaste dem og bytte serveringssted?')) return false;
     const draft = drafts[slug];
+    const loaded = draft?.content ?? venueFromSnapshot(snapshot, slug);
     setSelectedSlug(slug);
-    setContent(clone(draft?.content ?? venueFromSnapshot(snapshot, slug)));
+    setContent(clone(loaded));
     setVersion(draft?.version ?? 0);
     setDirty(false);
     setHistoryPreview(null);
+    setLastError(null);
+    const saved = readBackup(slug);
+    setBackup(saved && !same(saved.content, loaded) ? saved : null);
     if (nextTab) setTab(nextTab);
+    return true;
+  };
+  /** Shortcut buttons: always move scroll and focus, also when venue and tab are already open. */
+  const quick = (slug: string, target: QuickTarget) => {
+    if (target === 'preview' && tab !== 'preview' && slug === selectedSlug) setReturnTab({ tab, scroll: window.scrollY });
+    if (!selectVenue(slug, QUICK_TAB[target])) return;
+    setReveal({ target, n: Date.now() });
+  };
+  useEffect(() => {
+    if (!reveal) return;
+    let frame = 0; let tries = 0;
+    const run = () => {
+      if (revealQuickTarget(reveal.target) || tries++ > 20) return;
+      frame = window.requestAnimationFrame(run);
+    };
+    frame = window.requestAnimationFrame(run);
+    return () => window.cancelAnimationFrame(frame);
+  }, [reveal]);
+  const restoreBackup = () => {
+    if (!backup) return;
+    // Keep the version the copy was based on: if someone saved since, saving reports a conflict instead of overwriting.
+    setContent(clone(backup.content)); setVersion(backup.version); setDirty(true); setBackup(null);
+  };
+  const dropBackup = () => { clearBackup(selectedSlug); setBackup(null); };
+
+  /** Shows a specific, plain-language error. Unsaved work is never touched here. */
+  const reportFoodError = async (error: unknown, action: FoodAction) => {
+    let kind = classifyFoodError(error);
+    if (kind === 'access') {
+      const { data } = await supabase.auth.getSession();
+      kind = !data.session ? 'session' : (await hasCurrentEditorMfa().catch(() => false)) ? 'forbidden' : 'session';
+    }
+    const message = foodErrorMessage(kind, action);
+    setLastError({ ...message, kind });
+    toast({ ...message, variant: 'destructive' });
   };
   const openPreview = () => {
     if (tab !== 'preview') setReturnTab({ tab, scroll: window.scrollY });
@@ -197,23 +264,37 @@ export default function AdminFoodEditor() {
     setTab(next);
   };
 
-  const saveDraft = async (): Promise<boolean> => {
+  const saveDraft = async (confirmedRemoval = false): Promise<boolean> => {
     if (!content || !snapshot) return false;
     const issues = validateOpeningHours(content.opening);
     if (issues.length || content.menu.some((item) => !Number.isInteger(item.priceNok) || item.priceNok < 0)) {
-      toast({ title: 'Kladden kan ikke lagres', description: issues[0] ?? 'Priser må være hele, ikke-negative NOK-beløp.', variant: 'destructive' });
+      const message = { title: 'Kladden kan ikke lagres ennå', description: `${issues[0] ?? 'Priser må være hele kronebeløp på 0 eller mer.'} Endringene dine står fortsatt i skjemaet.` };
+      setLastError({ ...message, kind: 'invalid' });
+      toast({ ...message, variant: 'destructive' });
       return false;
     }
+    const baseline = drafts[selectedSlug]?.content ?? activeVenue;
+    const removed = baseline ? removedOpeningHours(baseline.opening, content.opening, osloToday()) : [];
+    if (removed.length && !confirmedRemoval) { setRemovalNotice(removed); return false; }
+    setRemovalNotice(null);
     setBusy('save');
     const toSave = markFoodTranslationsForReview(drafts[selectedSlug]?.content ?? activeVenue ?? content, content);
-    const { data, error } = await supabase.rpc('save_food_draft', {
-      p_venue_slug: selectedSlug, p_content: toSave as never, p_base_revision_id: snapshot.revisionId, p_expected_version: version,
-    });
+    let data: Array<{ version: number; updated_at: string }> | null = null;
+    let error: unknown = null;
+    try {
+      const result = await supabase.rpc('save_food_draft', {
+        p_venue_slug: selectedSlug, p_content: toSave as never, p_base_revision_id: snapshot.revisionId, p_expected_version: version,
+      });
+      data = result.data as typeof data; error = result.error;
+    } catch (caught) { error = caught; }
     setBusy(null);
     if (error || !data?.[0]) {
-      toast({ title: error?.message === 'edit_conflict' ? 'Nyere arbeid finnes' : 'Kladden ble ikke lagret', description: error?.message === 'edit_conflict' ? 'En annen redigeringsøkt har lagret før deg. Åpne kladden på nytt før du fortsetter; ingenting er overskrevet.' : 'Tilgangen kan ha gått ut, eller innholdet er ugyldig. Teksten står fortsatt i skjemaet.', variant: 'destructive' });
+      writeBackup(selectedSlug, content, version);
+      await reportFoodError(error, 'save');
       return false;
     }
+    clearBackup(selectedSlug);
+    setLastError(null);
     const nextVersion = data[0].version;
     const row: FoodDraftRow = { venue_id: '', content: clone(toSave), base_revision_id: snapshot.revisionId, version: nextVersion, updated_by: userId, updated_at: data[0].updated_at };
     setVersion(nextVersion);
@@ -246,14 +327,16 @@ export default function AdminFoodEditor() {
   const runLocalBuilder = async (revisionId: string, buildJobId: string, simulateFailure = false, rollback = false) => {
     if (!import.meta.env.DEV && isLovablePreviewHost()) {
       // Preview hosts must never reach the real deploy hook.
-      throw new Error('Publisering er ikke tilgjengelig i denne forhåndsvisningen. Kladden og forrige versjon er bevart.');
+      throw new Error('Publisering er sperret i Lovable-forhåndsvisningen.');
     }
     if (!import.meta.env.DEV) {
       const { data, error } = await supabase.functions.invoke('trigger-site-rebuild', {
         body: { reason: rollback ? 'food_rollback' : 'food_publish', revisionId, buildJobId },
       });
-      if (error) throw new Error('Byggejobben kunne ikke startes. Kladden og forrige versjon er bevart.');
-      if (data?.status === 'not_configured') throw new Error('Byggetjenesten er ikke konfigurert. Kladden og forrige versjon er bevart.');
+      if (error) throw new Error('Byggingen av nettsiden kunne ikke startes.');
+      if (data?.status === 'not_configured') throw new Error('Byggetjenesten er ikke satt opp.');
+      // Backend refused to call Cloudflare because it could not identify itself as production.
+      if (data?.status === 'simulated') throw new Error('Byggingen ble ikke startet fordi dette er et testmiljø.');
       return;
     }
     const { data } = await supabase.auth.getSession();
@@ -261,14 +344,14 @@ export default function AdminFoodEditor() {
       method: 'POST', headers: { Authorization: `Bearer ${data.session?.access_token ?? ''}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ revisionId, buildJobId, simulateFailure }),
     });
-    if (!response.ok) throw new Error('Den isolerte byggejobben kunne ikke startes. Kladden er bevart.');
+    if (!response.ok) throw new Error('Den lokale testbyggingen kunne ikke startes.');
   };
   const publish = async () => {
     if (!content || !snapshot || version === 0 || dirty) return;
     setBusy('publish'); setPublishConfirm(false);
     try {
       const { data, error } = await supabase.rpc('request_food_publish', { p_venue_slug: selectedSlug, p_expected_version: version, p_request_key: crypto.randomUUID() });
-      if (error || !data?.[0]) throw new Error(error?.message === 'publish_in_progress' ? 'En annen matpublisering pågår. Prøv igjen når den er ferdig.' : 'Kandidatrevisjonen kunne ikke opprettes.');
+      if (error || !data?.[0]) { await reportFoodError(error, 'publish'); return; }
       const { revision_id: revisionId, build_job_id: jobId } = data[0];
       setPublishState((current) => current ? { ...current, status: 'publishing', pending_revision_id: revisionId, build_job_id: jobId } : current);
       await runLocalBuilder(revisionId, jobId);
@@ -277,10 +360,13 @@ export default function AdminFoodEditor() {
       setContent(clone(nextDrafts[selectedSlug]?.content ?? venueFromSnapshot(nextSnapshot, selectedSlug)));
       setVersion(nextDrafts[selectedSlug]?.version ?? 0);
       setDirty(false);
-      toast({ title: 'Publisert i forhåndsvisningen', description: 'Endringene vises nå på alle seks språk.' });
+      setLastError(null);
+      toast({ title: TEST_ENVIRONMENT ? 'Publisert i testmiljøet' : 'Publisert', description: 'Endringene vises nå på alle seks språk.' });
     } catch (error) {
       await readContent().catch(() => undefined);
-      toast({ title: 'Publisering feilet', description: `${error instanceof Error ? error.message : 'Ukjent feil'} Forrige fungerende versjon og kladden er bevart.`, variant: 'destructive' });
+      const message = { title: 'Publiseringen ble ikke fullført', description: `${error instanceof Error ? error.message : 'Ukjent feil.'} Den publiserte versjonen er uendret, og kladden er bevart. Prøv igjen senere.` };
+      setLastError({ ...message, kind: 'technical' });
+      toast({ ...message, variant: 'destructive' });
     } finally { setBusy(null); }
   };
   const rollback = async () => {
@@ -288,7 +374,7 @@ export default function AdminFoodEditor() {
     setBusy('rollback');
     try {
       const { data, error } = await supabase.rpc('request_food_rollback', { p_source_revision_id: rollbackId, p_request_key: crypto.randomUUID() });
-      if (error || !data?.[0]) throw new Error('Tilbakeføringen kunne ikke startes.');
+      if (error || !data?.[0]) { await reportFoodError(error, 'rollback'); return; }
       const { revision_id: revisionId, build_job_id: jobId } = data[0];
       await runLocalBuilder(revisionId, jobId, false, true);
       await waitForBuild(revisionId);
@@ -297,7 +383,7 @@ export default function AdminFoodEditor() {
       setDirty(false);
       toast({ title: 'Tidligere matversjon er gjenopprettet', description: 'Alle språk ble bygget samlet, og hele historikken er bevart.' });
     } catch (error) {
-      toast({ title: 'Tilbakeføring feilet', description: error instanceof Error ? error.message : 'Prøv igjen.', variant: 'destructive' });
+      toast({ title: 'Tilbakeføringen ble ikke fullført', description: `${error instanceof Error ? error.message : 'Ukjent feil.'} Den publiserte versjonen er uendret. Prøv igjen senere.`, variant: 'destructive' });
     } finally { setBusy(null); setRollbackId(null); }
   };
   const discard = async () => {
@@ -305,8 +391,9 @@ export default function AdminFoodEditor() {
     setBusy('discard');
     const { error } = await supabase.rpc('discard_food_draft', { p_venue_slug: selectedSlug, p_expected_version: version });
     if (error && version > 0) {
-      toast({ title: 'Kladden ble ikke forkastet', description: 'Den kan ha blitt endret i en annen økt. Last inn på nytt.', variant: 'destructive' });
+      await reportFoodError(error, 'discard');
     } else {
+      clearBackup(selectedSlug); setBackup(null); setLastError(null);
       setDrafts((current) => { const next = { ...current }; delete next[selectedSlug]; return next; });
       setContent(clone(venueFromSnapshot(snapshot, selectedSlug))); setVersion(0); setDirty(false);
       toast({ title: 'Endringene er forkastet' });
@@ -321,14 +408,22 @@ export default function AdminFoodEditor() {
     if (locale === 'no' && field !== 'status') for (const other of FOOD_LOCALES.filter((item) => item !== 'no')) next.translations[other].status = next.translations[other].name ? 'needs_review' : 'missing';
     updateContent(next);
   };
-  const invite = async () => {
-    setBusy('invite');
-    const { data, error } = await supabase.functions.invoke('food-editor-access', { body: { action: 'invite', email: inviteEmail } });
+  const invite = async (email: string, resend = false) => {
+    setBusy(resend ? `resend-${email}` : 'invite');
+    const { data, error } = await supabase.functions.invoke('food-editor-access', { body: { action: 'invite', email, resend } });
+    let body = data as { outcome?: string; delivery?: string } | null;
+    if (error) {
+      // Non-2xx answers still carry the outcome (for example delivery_failed).
+      try { body = await (error as { context?: Response }).context?.json() ?? null; } catch { body = null; }
+    }
     setBusy(null);
-    if (error) toast({ title: 'Invitasjonen ble ikke registrert', variant: 'destructive' });
-    else { toast({ title: 'Simulert invitasjon fullført', description: data.message }); setInviteEmail(''); await loadEditors(); }
+    const message = inviteMessage(body?.outcome, body?.delivery);
+    toast({ title: message.title, description: message.description, variant: message.ok ? undefined : 'destructive' });
+    if (message.ok && !resend) setInviteEmail('');
+    await loadEditors();
   };
   const revoke = async (id: string) => {
+    setRevokeTarget(null);
     setBusy(`revoke-${id}`);
     const { error } = await supabase.functions.invoke('food-editor-access', { body: { action: 'revoke', userId: id } });
     setBusy(null);
@@ -374,7 +469,7 @@ export default function AdminFoodEditor() {
   return (
     <div className="container mx-auto max-w-7xl px-4 py-8 md:py-10">
       <header className="flex flex-wrap items-start justify-between gap-4 mb-8">
-        <div><h1 className="font-display text-3xl font-semibold">Mat og drikke</h1><p className="text-sm text-muted-foreground mt-1">Administrer serveringstilbudet i en isolert forhåndsvisning.</p></div>
+        <div><h1 className="font-display text-3xl font-semibold">Mat og drikke</h1><p className="text-sm text-muted-foreground mt-1">Rediger serveringsstedene på bjorli.no. Besøkende ser endringene først når du publiserer.</p>{TEST_ENVIRONMENT && <p className="mt-2 inline-block rounded-md border border-secondary/50 bg-secondary/10 px-2 py-1 text-xs font-semibold" data-test-environment>Testmiljø – endringer her påvirker ikke bjorli.no.</p>}</div>
         <div className="flex flex-wrap gap-2">{canAccessEditor(roles) && <Button variant="outline" asChild><Link to="/admin/innsendinger">Innsendinger</Link></Button>}<Button variant="outline" onClick={signOut}><LogOut /> Logg ut</Button></div>
       </header>
 
@@ -401,10 +496,10 @@ export default function AdminFoodEditor() {
             return (
               <article key={venue.slug} data-venue-card={venue.slug} className={`rounded-xl border bg-card p-5 ${selectedSlug === venue.slug ? 'border-secondary' : 'border-border'}`}>
                 <div className="flex gap-4">
-                  <div className="h-24 w-24 shrink-0 rounded-lg bg-muted overflow-hidden flex items-center justify-center">{image ? <img src={image} alt="" className="h-full w-full object-cover" /> : <button type="button" className="h-full w-full flex flex-col items-center justify-center gap-1 text-xs text-muted-foreground hover:bg-muted/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring" onClick={() => selectVenue(venue.slug, 'media')}><ImagePlus aria-hidden="true" /> Legg til bilde</button>}</div>
+                  <div className="h-24 w-24 shrink-0 rounded-lg bg-muted overflow-hidden flex items-center justify-center">{image ? <img src={image} alt="" className="h-full w-full object-cover" /> : <button type="button" className="h-full w-full flex flex-col items-center justify-center gap-1 text-xs text-muted-foreground hover:bg-muted/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring" onClick={() => quick(venue.slug, 'image')}><ImagePlus aria-hidden="true" /> Legg til bilde</button>}</div>
                   <div className="min-w-0 flex-1"><h3 className="font-display text-xl font-semibold">{name}</h3><p className="mt-1"><span className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${statusTone}`} data-venue-status={status.kind}>{status.text}</span></p><p className="text-sm text-muted-foreground mt-1">I dag: {formatOpeningDay('no', resolveOpeningDay(shown.opening, today))}</p>{upcoming && <p className="text-xs text-muted-foreground mt-1">Neste unntak: {new Intl.DateTimeFormat('nb-NO', { weekday: 'short', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${upcoming.startDate}T12:00:00Z`))} · {formatOpeningDay('no', resolveOpeningDay(shown.opening, upcoming.startDate))}</p>}<p className="text-xs mt-2">{unpublished ? 'Upubliserte endringer' : 'Ingen upubliserte endringer'}{review ? ` · ${review} språk trenger gjennomgang` : ''}</p><p className="text-xs text-muted-foreground mt-1">Sist oppdatert: {new Date(draft?.updated_at ?? revisions.find((r) => r.id === snapshot.revisionId)?.created_at ?? '').toLocaleString('nb-NO')}</p></div>
                 </div>
-                <div className="mt-4 grid grid-cols-2 gap-2"><Button size="sm" variant="outline" onClick={() => selectVenue(venue.slug, 'hours')}><Clock /> Rediger åpningstider</Button><Button size="sm" variant="outline" onClick={() => selectVenue(venue.slug, 'menu')}><Pencil /> Rediger meny</Button><Button size="sm" variant="outline" onClick={() => selectVenue(venue.slug, 'media')}><FileText /> Oppdater meny-PDF</Button><Button size="sm" variant="outline" onClick={() => selectVenue(venue.slug, 'preview')}><Eye /> Forhåndsvis</Button></div>
+                <div className="mt-4 grid grid-cols-2 gap-2"><Button size="sm" variant="outline" onClick={() => quick(venue.slug, 'hours')}><Clock /> Rediger åpningstider</Button><Button size="sm" variant="outline" onClick={() => quick(venue.slug, 'menu')}><Pencil /> Rediger meny</Button><Button size="sm" variant="outline" onClick={() => quick(venue.slug, 'pdf')}><FileText /> Oppdater meny-PDF</Button><Button size="sm" variant="outline" onClick={() => quick(venue.slug, 'preview')}><Eye /> Forhåndsvis</Button></div>
               </article>
             );
           })}
@@ -413,6 +508,7 @@ export default function AdminFoodEditor() {
 
       <section aria-labelledby="food-edit-heading" className="rounded-xl border border-border bg-card p-4 md:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-5"><div><h2 id="food-edit-heading" className="font-display text-2xl font-semibold">{content.translations.no.name}</h2><p className="text-sm text-muted-foreground">{version ? `Kladd versjon ${version}` : 'Publisert versjon åpnet'}</p></div></div>
+        {backup && <div role="status" className="mb-5 rounded-lg border border-secondary/50 bg-secondary/10 p-4 text-sm flex flex-wrap items-center gap-3" data-unsaved-backup><RotateCcw aria-hidden="true" /><p className="flex-1 min-w-[14rem]">Ulagrede endringer fra {new Date(backup.at).toLocaleString('nb-NO', { dateStyle: 'short', timeStyle: 'short' })} er tatt vare på i denne nettleseren.</p><Button size="sm" onClick={restoreBackup}>Hent tilbake endringene</Button><Button size="sm" variant="outline" onClick={dropBackup}>Forkast kopien</Button></div>}
         <div className="mb-6"><div className="sm:hidden"><Label htmlFor="food-tab-select">Redigeringsområde</Label><Select value={tab} onValueChange={(value) => selectTab(value as Tab)}><SelectTrigger id="food-tab-select"><SelectValue /></SelectTrigger><SelectContent>{TABS.map((item) => <SelectItem key={item.id} value={item.id}>{item.label}</SelectItem>)}</SelectContent></Select></div><div className="hidden sm:flex sm:flex-wrap gap-2" role="tablist" aria-label="Rediger serveringssted">{TABS.map((item) => <Button key={item.id} type="button" role="tab" aria-selected={tab === item.id} size="sm" variant={tab === item.id ? 'default' : 'outline'} onClick={() => selectTab(item.id)}>{item.label}</Button>)}</div></div>
         <div role="tabpanel" className="[&_input]:scroll-mb-32 [&_textarea]:scroll-mb-32 [&_button]:scroll-mb-32">
           {tab === 'about' && <div className="space-y-4 max-w-3xl"><div><Label htmlFor="food-name">Navn</Label><Input id="food-name" value={content.translations.no.name} onChange={(e) => updateTranslation('no', 'name', e.target.value)} /></div><div><Label htmlFor="food-short">Kort beskrivelse</Label><Textarea id="food-short" rows={3} value={content.translations.no.shortDescription} onChange={(e) => updateTranslation('no', 'shortDescription', e.target.value)} /></div><div><Label htmlFor="food-description">Utfyllende beskrivelse</Label><Textarea id="food-description" rows={7} value={content.translations.no.description} onChange={(e) => updateTranslation('no', 'description', e.target.value)} /></div><div><Label htmlFor="food-practical">Praktisk informasjon</Label><Textarea id="food-practical" rows={4} value={content.translations.no.practicalInfo} onChange={(e) => updateTranslation('no', 'practicalInfo', e.target.value)} /></div><div><Label htmlFor="food-location">Beliggenhet og kontaktinformasjon</Label><Input id="food-location" value={content.translations.no.location} onChange={(e) => updateTranslation('no', 'location', e.target.value)} /></div><label className="flex min-h-11 items-center gap-2"><Checkbox checked={content.visible} onCheckedChange={(checked) => updateContent({ ...content, visible: checked === true })} /> Synlig i matinnholdet</label></div>}
@@ -423,7 +519,8 @@ export default function AdminFoodEditor() {
           {tab === 'preview' && <div className="space-y-3">{returnTab && returnTab.tab !== 'preview' && <Button type="button" variant="outline" size="sm" onClick={backToEditing}><ArrowLeft /> Tilbake til {TABS.find((t) => t.id === returnTab.tab)?.label.toLowerCase()}</Button>}<FoodPreview mode={historyPreview ? 'history' : dirty ? 'unsaved' : version ? 'draft' : 'published'} snapshot={historyPreview?.content ?? snapshot} venue={historyPreview ? venueFromSnapshot(historyPreview.content, selectedSlug) : content} /></div>}
           {tab === 'history' && <div className="space-y-3"><p className="text-sm text-muted-foreground">Publiserte versjoner er uforanderlige. Gjenoppretter du en eldre versjon, lagres den som en ny versjon og vises på alle språk.</p>{revisions.map((revision) => <article key={revision.id} className="rounded-lg border border-border p-4 flex flex-wrap items-center gap-3" data-revision-id={revision.id}><History className="text-muted-foreground" /><div className="min-w-0 flex-1"><h3 className="font-semibold">{revision.kind === 'import' ? 'Første import' : revision.kind === 'rollback' ? 'Tilbakeføring' : `Publisering av ${snapshot.venues.find((v) => v.slug === revision.venue_slug)?.translations.no.name ?? 'serveringssted'}`}</h3><p className="text-sm text-muted-foreground">{new Date(revision.created_at).toLocaleString('nb-NO')} · {revision.created_by === userId ? userEmail : revision.created_by ? 'Annen matredaktør' : 'Systemimport'}</p><p className="text-xs mt-1">{revision.id === snapshot.revisionId ? 'Gjeldende publiserte versjon' : revision.status === 'failed' ? 'Publiseringen ble ikke fullført – denne versjonen ble aldri synlig' : revision.status === 'publishing' ? 'Publisering pågår' : 'Tidligere publisert versjon'}</p></div><Button size="sm" variant="outline" onClick={() => { setHistoryPreview(revision); setTab('preview'); }}><Eye /> Forhåndsvis</Button>{revision.status === 'published' && revision.id !== snapshot.revisionId && <Button size="sm" variant="outline" disabled={busy !== null} onClick={() => setRollbackId(revision.id)}>Gjenopprett</Button>}</article>)}</div>}
         </div>
-        <div className={`${typing ? 'static' : 'sticky bottom-0'} z-30 -mx-4 md:-mx-6 mt-8 -mb-4 md:-mb-6 rounded-b-xl border-t border-border bg-card/95 backdrop-blur px-4 md:px-6 py-3`} role="region" aria-label="Handlinger for kladden">
+        <div data-sticky-actions className={`${typing ? 'static' : 'sticky bottom-0'} z-30 -mx-4 md:-mx-6 mt-8 -mb-4 md:-mb-6 rounded-b-xl border-t border-border bg-card/95 backdrop-blur px-4 md:px-6 py-3`} role="region" aria-label="Handlinger for kladden">
+          {lastError && <div role="alert" className="mb-3 flex items-start gap-2 rounded-md border border-destructive/60 bg-destructive/10 p-3 text-sm" data-food-error={lastError.kind}><AlertTriangle className="mt-0.5 shrink-0 text-destructive" aria-hidden="true" /><div className="flex-1"><strong className="block">{lastError.title}</strong>{lastError.description}{lastError.kind === 'session' && <> <a className="underline underline-offset-4 font-semibold" href="/admin/login/" target="_blank" rel="noopener">Logg inn på nytt i en ny fane</a></>}</div><Button type="button" size="sm" variant="ghost" onClick={() => setLastError(null)} aria-label="Lukk feilmeldingen"><XCircle /></Button></div>}
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <p className="flex-1 min-w-[12rem] text-xs leading-5" aria-live="polite">
               <strong className={dirty ? 'text-destructive' : ''}>{dirty ? 'Ulagrede endringer' : version ? 'Kladd lagret' : 'Ingen endringer'}</strong>
@@ -441,11 +538,21 @@ export default function AdminFoodEditor() {
         </div>
       </section>
 
-      {isFullAdmin(roles) && <section aria-labelledby="food-access-heading" className="mt-10 rounded-xl border border-border bg-card p-5"><h2 id="food-access-heading" className="font-display text-2xl font-semibold">Matredaktørtilgang</h2><p className="text-sm text-muted-foreground mt-1">Kun administratorer ser dette. I utkastet registreres invitasjoner simulert; ingen e-post sendes.</p><div className="mt-4 flex flex-wrap items-end gap-3"><div className="min-w-[min(100%,280px)] flex-1"><Label htmlFor="invite-email">Personlig e-postadresse</Label><Input id="invite-email" type="email" value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} /></div><Button disabled={busy !== null || !inviteEmail.includes('@')} onClick={() => void invite()}><UserPlus /> Registrer simulert invitasjon</Button></div><ul className="mt-5 space-y-2">{editors.map((editor) => <li key={editor.userId} className="flex flex-wrap items-center gap-3 rounded-lg border border-border p-3"><span className="flex-1">{editor.email ?? editor.userId}</span><Button size="sm" variant="outline" disabled={busy !== null} onClick={() => void revoke(editor.userId)}>Fjern matredaktørtilgang</Button></li>)}</ul></section>}
+      {isFullAdmin(roles) && <section aria-labelledby="food-access-heading" className="mt-10 rounded-xl border border-border bg-card p-5">
+        <h2 id="food-access-heading" className="font-display text-2xl font-semibold">Matredaktørtilgang</h2>
+        <p className="text-sm text-muted-foreground mt-1">Kun administratorer ser dette. En matredaktør kan bare redigere Mat og drikke – ikke arrangementer eller resten av nettstedet.</p>
+        <p className="text-sm mt-2">Personen får en personlig e-post med en lenke som varer i 24 timer, velger eget passord, setter opp tofaktor og logger inn på /admin/login/. Finnes kontoen allerede, sendes ingen lenke; rollen legges bare til.</p>
+        {inviteDelivery === 'simulated' && <p className="mt-2 inline-block rounded-md border border-secondary/50 bg-secondary/10 px-2 py-1 text-xs font-semibold" data-invite-simulated>Testmiljø: invitasjoner registreres, men ingen e-post sendes.</p>}
+        <div className="mt-4 flex flex-wrap items-end gap-3"><div className="min-w-[min(100%,280px)] flex-1"><Label htmlFor="invite-email">Personlig e-postadresse</Label><Input id="invite-email" type="email" autoComplete="off" value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} /></div><Button disabled={busy !== null || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inviteEmail.trim())} onClick={() => void invite(inviteEmail.trim())}><UserPlus /> Send invitasjon</Button></div>
+        <ul className="mt-5 space-y-2">{editors.map((editor) => <li key={editor.userId} className="flex flex-wrap items-center gap-3 rounded-lg border border-border p-3" data-editor-status={editor.status}><div className="flex-1 min-w-[12rem]"><span className="block">{editor.email ?? 'Ukjent konto'}</span><span className="text-xs text-muted-foreground">{editor.status ? EDITOR_STATUS[editor.status] : 'Status ukjent'}{editor.status === 'active' || editor.status === 'confirmed_never_signed_in' ? ` · ${editor.mfa ? 'Tofaktor registrert' : 'Tofaktor ikke registrert'}` : ''}</span></div>{(editor.status === 'invited' || editor.status === 'invitation_expired') && editor.email && <Button size="sm" variant="outline" disabled={busy !== null} onClick={() => void invite(editor.email!, true)}><Send /> Send ny invitasjon</Button>}<Button size="sm" variant="outline" disabled={busy !== null} onClick={() => setRevokeTarget(editor)}>Fjern matredaktørtilgang</Button></li>)}</ul>
+        {editors.length === 0 && <p className="mt-4 text-sm text-muted-foreground">Ingen matredaktører er registrert.</p>}
+      </section>}
 
-      <AlertDialog open={publishConfirm} onOpenChange={setPublishConfirm}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Publiser endringene i forhåndsvisningen?</AlertDialogTitle><AlertDialogDescription asChild><div><p className="mb-3">Én samlet jobb bygger Mat og drikke og Åpningstider på alle seks språk fra samme versjon.</p><ul className="list-disc pl-5 space-y-1">{changes.map((change) => <li key={change}>{change}</li>)}</ul></div></AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Avbryt</AlertDialogCancel><AlertDialogAction onClick={() => void publish()}>Bekreft publisering</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
+      <AlertDialog open={publishConfirm} onOpenChange={setPublishConfirm}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{TEST_ENVIRONMENT ? 'Publiser endringene i testmiljøet?' : 'Publiser endringene på bjorli.no?'}</AlertDialogTitle><AlertDialogDescription asChild><div><p className="mb-3">Én samlet jobb bygger Mat og drikke og Åpningstider på alle seks språk fra samme versjon.</p><ul className="list-disc pl-5 space-y-1">{changes.map((change) => <li key={change}>{change}</li>)}</ul></div></AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Avbryt</AlertDialogCancel><AlertDialogAction onClick={() => void publish()}>Bekreft publisering</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
       <AlertDialog open={discardConfirm} onOpenChange={setDiscardConfirm}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Forkast endringene?</AlertDialogTitle><AlertDialogDescription>Kladden for dette serveringsstedet fjernes. Publisert innhold og andre steders kladder påvirkes ikke.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Avbryt</AlertDialogCancel><AlertDialogAction onClick={() => void discard()}>Forkast kladd</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
       <AlertDialog open={rollbackId !== null} onOpenChange={(open) => { if (!open) setRollbackId(null); }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Gjenopprette denne matversjonen?</AlertDialogTitle><AlertDialogDescription>Priser, åpningstider, tekster, bilder og PDF-referanser fra valgt versjon bygges som en ny versjon på alle språk. Historikken og andre sider påvirkes ikke.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Avbryt</AlertDialogCancel><AlertDialogAction onClick={() => void rollback()}>Bekreft tilbakeføring</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
+      <AlertDialog open={removalNotice !== null} onOpenChange={(open) => { if (!open) setRemovalNotice(null); }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Kontroller åpningstidene før du lagrer</AlertDialogTitle><AlertDialogDescription asChild><div><p className="mb-3">Endringen gjør at disse tidligere registrerte åpningstidene ikke lenger gjelder:</p><ul className="list-disc pl-5 space-y-1">{(removalNotice ?? []).map((line) => <li key={line}>{line}</li>)}</ul><p className="mt-3">Det lagres bare som kladd. Besøkende ser ingenting før du publiserer.</p></div></AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Gå tilbake og endre</AlertDialogCancel><AlertDialogAction onClick={() => void saveDraft(true)}>Lagre kladden likevel</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
+      <AlertDialog open={revokeTarget !== null} onOpenChange={(open) => { if (!open) setRevokeTarget(null); }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Fjerne matredaktørtilgang?</AlertDialogTitle><AlertDialogDescription>{revokeTarget?.email ?? 'Kontoen'} mister tilgangen til Mat og drikke ved neste handling, også i en åpen økt. Kontoen og eventuelle andre roller beholdes.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Avbryt</AlertDialogCancel><AlertDialogAction onClick={() => revokeTarget && void revoke(revokeTarget.userId)}>Fjern tilgangen</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
       {busy === 'publish' || busy === 'rollback' ? <div className="fixed bottom-4 right-4 rounded-lg bg-primary text-primary-foreground p-4 shadow-lg" role="status"><Loader2 className="animate-spin inline mr-2" /> Publisering pågår …</div> : null}
     </div>
   );
