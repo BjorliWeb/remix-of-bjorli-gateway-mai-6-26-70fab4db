@@ -194,3 +194,29 @@ Slik kommer Simona i gang:
 - Etterkontrollen (trinn 4) bekrefter at leveringssperren står på `live` i produksjonen før første invitasjon eller publisering.
 
 Ekte e-post og bygg skal først prøves med eieren til stede.
+
+---
+
+## Tillegg: lesende produksjonskontroll 15.12.2026 (utført av eier)
+
+Eieren kjørte den lesende kontrollspørringen i Lovable Cloud. Ingenting ble endret.
+
+| Rad | Resultat | Vurdering |
+|---|---|---|
+| 1–2 | fjellkafe, loftet, heiskroa, fjellbua i riktig rekkefølge, i tabellen og i aktiv revisjon | Retting A (0014) er bekreftet i produksjon. |
+| 3–4 | `published`, ingen ventende revisjon, 0 kladder | Klar for utrulling. |
+| 5–6 | MFA-funksjonen og begge tabellene finnes | A1 gjelder bare nye miljøer. Ikke til hinder for utrulling. |
+| 7–8 | `food-drafts` finnes, `food-public`-regelen finnes | A2 er ikke et problem i produksjon. Regelen venter på egen godkjenning. |
+| 9 | Ingen i kø. Siste status `triggered` 13.12 kl. 14.36 | Bygget ble startet. Om det besto er ikke kjent: sjekk lesende i Cloudflare Pages. |
+| 10 | Simona: rolle `food_editor`, invitert og bekreftelse sendt 14.12 kl. 23.01, ikke e-postbekreftet, aldri innlogget, 0 tofaktormetoder | Invitasjonen er registrert sendt, men mottak er ikke dokumentert. Lenken har ikke blitt brukt, og med 24 timers levetid er den trolig utløpt. |
+
+De sju nøkkelnavnene finnes (fire i Lovable Secrets, tre i Cloudflare Pages `bjorli-staging` → Production). Verdiene er ikke åpnet.
+
+**Simona:** trenger en ny invitasjon. Den bør sendes *etter* utrulling med «Send ny invitasjon». Da får hun norsk e-post med skannertrygg lenke. Å sende krever eierens beslutning.
+
+**Oppdatert anbefaling: GO for utrulling av koden**, når eieren har gått gjennom grenen. Etterkontrollen i punkt 9, trinn 4 gjelder fortsatt.
+
+Ennå ikke verifisert:
+- `SUPABASE_URL` i edge-funksjonene (A8).
+- Ekte e-post.
+- Et ekte publiseringsbygg.
