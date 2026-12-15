@@ -90,6 +90,7 @@ const HeroCompare = import.meta.env.DEV ? lazyPage(() => import("./pages/HeroCom
 const SubmitEvent = lazyPage(() => import("./pages/SubmitEvent"));
 const AdminLogin = lazyPage(() => import("./pages/AdminLogin"));
 const AdminResetPassword = lazyPage(() => import("./pages/AdminResetPassword"));
+const AdminAcceptInvite = lazyPage(() => import("./pages/AdminAcceptInvite"));
 const AdminEventSubmissions = lazyPage(() => import("./pages/AdminEventSubmissions"));
 const AdminMfa = lazyPage(() => import("./pages/AdminMfa"));
 const AdminFoodEditor = lazyPage(() => import("./pages/AdminFoodEditor"));
@@ -266,6 +267,8 @@ const AppRoutes = () => (
     <Route path="/admin/login" element={<AdminLogin />} />
     {/* Password recovery landing — no editor authorization, no editor content */}
     <Route path="/admin/reset-password" element={<AdminResetPassword />} />
+    {/* Food-editor invitation landing — spends the token only on a button press */}
+    <Route path="/admin/invitasjon" element={<AdminAcceptInvite />} />
     {/* Two-step verification — reached only after a password sign-in */}
     <Route path="/admin/mfa" element={<AdminMfa />} />
     <Route path="/admin/innsendinger" element={<AdminEventSubmissions />} />
