@@ -4,6 +4,7 @@ import type { OpeningException, OpeningSchedule, TimeInterval, WeeklyOpening } f
 export const OSLO_TIME_ZONE = 'Europe/Oslo';
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
+const WEEKDAY_NAMES = ['Mandag', 'Tirsdag', 'Onsdag', 'Torsdag', 'Fredag', 'Lørdag', 'Søndag'];
 const INTL: Record<Locale, string> = { no: 'nb-NO', en: 'en-GB', de: 'de-DE', nl: 'nl-NL', da: 'da-DK', sv: 'sv-SE' };
 
 export class OpeningHoursValidationError extends Error {
@@ -46,14 +47,14 @@ function validateIntervals(intervals: TimeInterval[], label: string, issues: str
     const start = minutes(interval.open);
     let end = minutes(interval.close);
     if (interval.closesNextDay) {
-      if (end > start) issues.push(`${label}: «neste dag» skal bare brukes når stengetiden er tidligere enn eller lik åpningstiden.`);
+      if (end > start) issues.push(`${label}: «Stenger etter midnatt» skal bare brukes når stengetiden er tidligere enn eller lik åpningstiden.`);
       end += 1440;
     } else if (end <= start) {
-      issues.push(`${label}: stengetiden må være senere enn åpningstiden, eller merkes som neste dag.`);
+      issues.push(`${label}: stengetiden må være senere enn åpningstiden, eller merkes «Stenger etter midnatt».`);
       continue;
     }
     if (ranges.some((range) => start < range.end && end > range.start)) {
-      issues.push(`${label}: åpningstidsintervaller kan ikke overlappe.`);
+      issues.push(`${label}: åpningstidene samme dag kan ikke overlappe.`);
     }
     ranges.push({ start, end });
   }
@@ -64,11 +65,11 @@ export function validateOpeningHours(schedule: OpeningSchedule): string[] {
   const seenWeekdays = new Set<number>();
   for (const day of schedule.weekly) {
     if (!Number.isInteger(day.weekday) || day.weekday < 1 || day.weekday > 7) issues.push('Ukedag må være mellom mandag og søndag.');
-    if (seenWeekdays.has(day.weekday)) issues.push('Hver ukedag kan bare ha én planlinje; legg flere intervaller i samme linje.');
+    if (seenWeekdays.has(day.weekday)) issues.push('Hver ukedag kan bare registreres én gang; legg flere åpningstider på samme dag.');
     seenWeekdays.add(day.weekday);
-    if (day.closed && day.intervals.length) issues.push('En stengt ukedag kan ikke ha åpningstidsintervaller.');
-    if (!day.closed && day.intervals.length === 0) issues.push('En åpen ukedag må ha minst ett tidsintervall, eller merkes som stengt.');
-    validateIntervals(day.intervals, `Ukedag ${day.weekday}`, issues);
+    if (day.closed && day.intervals.length) issues.push('En ukedag som er stengt hele dagen kan ikke ha åpningstider.');
+    if (!day.closed && day.intervals.length === 0) issues.push(`${WEEKDAY_NAMES[day.weekday - 1] ?? 'Ukedag'}: legg inn minst én åpningstid, eller velg «Stengt hele dagen» eller «Ikke registrert».`);
+    validateIntervals(day.intervals, WEEKDAY_NAMES[day.weekday - 1] ?? `Ukedag ${day.weekday}`, issues);
   }
   const singles = new Set<string>();
   const ranges: OpeningException[] = [];
@@ -77,8 +78,8 @@ export function validateOpeningHours(schedule: OpeningSchedule): string[] {
     const datesValid = isIsoDate(exception.startDate) && isIsoDate(exception.endDate);
     if (!datesValid) issues.push(`${label}: bruk gyldige datoer.`);
     if (datesValid && exception.endDate < exception.startDate) issues.push(`${label}: sluttdato kan ikke være før startdato.`);
-    if (exception.closed && exception.intervals.length) issues.push(`${label}: en stengt dag eller periode kan ikke ha tidsintervaller.`);
-    if (!exception.closed && exception.intervals.length === 0) issues.push(`${label}: registrer åpningstid eller merk som stengt.`);
+    if (exception.closed && exception.intervals.length) issues.push(`${label}: en stengt dag eller periode kan ikke ha åpningstider.`);
+    if (!exception.closed && exception.intervals.length === 0) issues.push(`${label}: legg inn minst én åpningstid, eller merk datoen som stengt.`);
     validateIntervals(exception.intervals, label, issues);
     if (exception.startDate === exception.endDate) {
       if (singles.has(exception.startDate)) issues.push(`${label}: det finnes allerede et enkeltstående unntak for datoen.`);

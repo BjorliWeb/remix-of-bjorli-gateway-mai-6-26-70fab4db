@@ -20,7 +20,7 @@ describe('shared food and event rebuild queue', () => {
     const now = Date.parse('2026-12-14T12:00:00Z');
     const service = mockService({ claimed: [], state: { pending: true, last_triggered_at: '2026-12-14T11:59:30Z' } });
     let calls = 0;
-    const result = await flushRebuild(service, 'food_publish', { hook: 'https://api.cloudflare.com/simulated', now: () => now,
+    const result = await flushRebuild(service, 'food_publish', { hook: 'https://api.cloudflare.com/simulated', mode: 'live', now: () => now,
       fetchImpl: async () => { calls += 1; return new Response(null, { status: 204 }); } });
     expect(result.status).toBe('queued');
     expect(result.retryInMs).toBe(30500);
@@ -30,7 +30,7 @@ describe('shared food and event rebuild queue', () => {
 
   it('keeps the rebuild owed and permits retry after a simulated Cloudflare failure', async () => {
     const service = mockService({ claimed: [{ id: true }], state: { failed_attempts: 2 } });
-    const result = await flushRebuild(service, 'food_publish', { hook: 'https://api.cloudflare.com/simulated',
+    const result = await flushRebuild(service, 'food_publish', { hook: 'https://api.cloudflare.com/simulated', mode: 'live',
       fetchImpl: async () => new Response(null, { status: 503 }) });
     expect(result).toMatchObject({ status: 'hook_failed', http: 502 });
     expect(service.patches.at(-1)).toMatchObject({ pending: true, last_triggered_at: null, last_status: 'hook_failed', failed_attempts: 3 });
@@ -38,7 +38,7 @@ describe('shared food and event rebuild queue', () => {
 
   it('marks a successful simulated hook call triggered', async () => {
     const service = mockService({ claimed: [{ id: true }] });
-    const result = await flushRebuild(service, 'publish', { hook: 'https://api.cloudflare.com/simulated',
+    const result = await flushRebuild(service, 'publish', { hook: 'https://api.cloudflare.com/simulated', mode: 'live',
       fetchImpl: async () => new Response(null, { status: 204 }) });
     expect(result.status).toBe('triggered');
     expect(service.patches.at(-1)).toMatchObject({ last_status: 'triggered', last_error: null, failed_attempts: 0 });
@@ -50,5 +50,18 @@ describe('shared food and event rebuild queue', () => {
     const result = await flushRebuild(service, 'food_publish', { fetchImpl: async () => { calls += 1; return new Response(); } });
     expect(result.status).toBe('not_configured');
     expect(calls).toBe(0);
+  });
+
+  it('never calls the hook when the backend is not identified as production', async () => {
+    for (const mode of [undefined, 'simulated'] as const) {
+      const service = mockService({ claimed: [{ id: true }] });
+      let calls = 0;
+      const result = await flushRebuild(service, 'food_publish', { hook: 'https://api.cloudflare.com/simulated', mode,
+        fetchImpl: async () => { calls += 1; return new Response(null, { status: 204 }); } });
+      expect(result).toMatchObject({ status: 'simulated', http: 200 });
+      expect(calls).toBe(0);
+      // The owed rebuild is not claimed, so pending stays true.
+      expect(service.patches).toEqual([{ last_status: 'simulated_non_production', updated_at: expect.any(String) }]);
+    }
   });
 });

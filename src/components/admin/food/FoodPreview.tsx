@@ -28,8 +28,8 @@ export function FoodPreview({ snapshot, venue, mode = 'draft' }: { snapshot: Foo
   const [page, setPage] = useState<'food' | 'hours'>('food');
   const previewSnapshot = useMemo<FoodSnapshot>(() => ({ ...snapshot, venues: snapshot.venues.map((item) => item.slug === venue.slug ? venue : item) }), [snapshot, venue]);
   return (
-    <div className="space-y-4">
-      <div className={`rounded-lg border p-4 text-sm font-medium ${MODE[mode].tone}`} role="note" data-preview-mode={mode}>{MODE[mode].text} Bare dette serveringsstedet vises med endringer.</div>
+    <div className="space-y-4" data-quick-section="preview">
+      <div className={`rounded-lg border p-4 text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-ring ${MODE[mode].tone}`} role="note" tabIndex={-1} data-quick-focus data-preview-mode={mode}>{MODE[mode].text} Bare dette serveringsstedet vises med endringer.</div>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Velg språk for forhåndsvisning">{FOOD_LOCALES.map((item) => <Button key={item} type="button" size="sm" variant={locale === item ? 'default' : 'outline'} aria-pressed={locale === item} onClick={() => setLocale(item)}>{LANGUAGE[item]}</Button>)}</div>
       <div className="flex flex-wrap items-end gap-3">
         <div><Label htmlFor="preview-food-date">Dato for åpningstider</Label><Input id="preview-food-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} /></div>

@@ -66,4 +66,8 @@
 
 - [x] Matredaktør – lagrefeil: rotårsak `unknown_food_venue` (tom `food_venues`), gjenskapt isolert og rettet i produksjon 15.12 (migrasjon 0014). Venter på eiers bekreftelse av lagring onsdag 10.00–17.00.
 - [ ] Matredaktør – feilretting B/C/D (feilmeldinger, rulling/fokus, åpningstidstekster, «Test åpningstidene dine», testrester, ekte invitasjoner, food-public-regel, avhengighetskontroll, ren-installasjonstest): pågår i utkastet «Matredaktør – feilretting». Ingen produksjonsendring uten ny godkjenning.
+  - [x] Kode og isolerte tester ferdig i lokal grein `fix/matredaktor-claude` (rapport: docs/matredaktor/rapport-feilretting-claude.md, anbefaling CONDITIONAL GO). Ikke pushet, ikke i produksjon.
+  - [x] Lesende produksjonskontroll 15.12 bestått (0014, MFA-objekter, food-drafts, nøkkelnavn). Anbefaling oppgradert til GO etter gjennomgang.
+  - [ ] Utrulling + etterkontroll; deretter ny invitasjon til Simona med den nye knappen (eiers beslutning).
+  - [ ] Egne godkjenninger: MFA-grunnlag og `food-drafts` som migrasjoner, fjerning av `food-public`-regelen.
 - [ ] Sikkerhetsvarsler: bildelenker 1 t og has_role-funnet håndteres etter matredaktøren (eiers beslutning 15.12).

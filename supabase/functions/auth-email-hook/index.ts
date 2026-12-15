@@ -134,6 +134,19 @@ const recoveryLink = (verifyUrl: string): string => {
   }
 }
 
+// Scanner-safe invitation link: https://bjorli.no/admin/invitasjon/#token_hash=…&type=invite
+// Same pattern as recoveryLink: the page only spends the token when the person
+// presses «Godta invitasjonen» (see src/lib/auth/inviteLink.ts).
+const inviteLink = (verifyUrl: string): string => {
+  try {
+    const tokenHash = new URL(verifyUrl).searchParams.get('token')
+    if (!tokenHash) return verifyUrl
+    return `${SITE_URL}/admin/invitasjon/#token_hash=${encodeURIComponent(tokenHash)}&type=invite`
+  } catch {
+    return verifyUrl
+  }
+}
+
 // The SDK handler owns verification, dispatch, and retry semantics; this file
 // owns only the email decisions: subjects, templates, and per-type props.
 const handler = createAuthEmailHandler({
@@ -153,12 +166,12 @@ const handler = createAuthEmailHandler({
         }),
     },
     invite: {
-      subject: "You've been invited",
+      subject: 'Invitasjon: matredaktør på bjorli.no',
       render: (data) =>
         React.createElement(InviteEmail, {
           siteName: SITE_NAME,
           siteUrl: SITE_URL,
-          confirmationUrl: data.url,
+          confirmationUrl: inviteLink(data.url),
         }),
     },
     magiclink: {

@@ -20,6 +20,8 @@ export const APP_SHELL_ROUTES: readonly string[] = [
   '/admin/reset-password/',
   '/admin/mfa/',
   '/admin/innsendinger/',
+  '/admin/mat-og-drikke/',
+  '/admin/invitasjon/',
   '/meld-inn-arrangement/',
   '/en/submit-event/',
 ];
