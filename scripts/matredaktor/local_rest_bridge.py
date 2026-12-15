@@ -20,6 +20,7 @@ import argparse
 import base64
 import json
 import re
+import signal
 import sys
 import time
 import uuid
@@ -342,9 +343,13 @@ def main():
     args = parser.parse_args()
     bridge = Bridge(args.pg_port)
     server = ThreadingHTTPServer(('127.0.0.1', args.port), make_handler(bridge))
+    # Stop the disposable database also when the bridge is terminated (kill/pkill).
+    signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt()))
     print(json.dumps({'ready': True, 'url': f'http://127.0.0.1:{args.port}', 'anonKey': ANON_KEY, 'serviceKey': SERVICE_KEY}), flush=True)
     try:
         server.serve_forever()
+    except KeyboardInterrupt:
+        pass
     finally:
         bridge.db.stop()
 
