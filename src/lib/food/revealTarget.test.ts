@@ -32,6 +32,14 @@ describe('shortcut buttons move scroll and keyboard focus', () => {
     expect(scroll).toHaveBeenCalledWith(expect.objectContaining({ top: 912 }));
   });
 
+  it('accounts for the site navigation that floats below the top edge (top-4 on bjorli.no)', () => {
+    const scroll = page();
+    vi.spyOn(document.getElementById('nav')!, 'getBoundingClientRect').mockReturnValue(rect(16, 66) as DOMRect);
+    revealQuickTarget('pdf');
+    // 900 + 100 - 82 (nav bottom) - 16
+    expect(scroll).toHaveBeenCalledWith(expect.objectContaining({ top: 902 }));
+  });
+
   it('falls back to the first field and works again when called twice (same venue and tab)', () => {
     const scroll = page();
     revealQuickTarget('hours');

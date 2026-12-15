@@ -35,6 +35,8 @@ export function FoodOpeningEditor({ venue, onChange }: Props) {
   const setWeekdayState = (weekday: number, state: 'missing' | 'open' | 'closed') => {
     const existing = venue.opening.weekly.find((day) => day.weekday === weekday);
     const others = venue.opening.weekly.filter((day) => day.weekday !== weekday);
+    // Keep the week visible even when the last registered day is cleared.
+    setShowWeekly(true);
     if (state === 'missing') { update({ ...venue.opening, weekly: others }); return; }
     const intervals = state === 'closed' ? [] : existing?.intervals.length ? existing.intervals : [blankInterval()];
     update({ ...venue.opening, weekly: [...others, { id: existing?.id ?? uid(), weekday, closed: state === 'closed', intervals }] });

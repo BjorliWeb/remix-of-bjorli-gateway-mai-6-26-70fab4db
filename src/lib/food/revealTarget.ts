@@ -18,7 +18,10 @@ export function fixedTopOffset(doc: Document = document): number {
     const style = doc.defaultView?.getComputedStyle(el);
     if (style?.position === 'fixed' || style?.position === 'sticky') {
       const rect = el.getBoundingClientRect();
-      if (rect.top <= 1 && rect.bottom > bottom) bottom = rect.bottom;
+      // The site navigation floats a little below the top edge (top-4), so accept
+      // any fixed bar that starts near the top and does not cover half the screen.
+      const viewport = doc.defaultView?.innerHeight ?? 0;
+      if (rect.top < 64 && rect.bottom > 0 && rect.height < viewport / 2 && rect.bottom > bottom) bottom = rect.bottom;
     }
   }
   return bottom;
