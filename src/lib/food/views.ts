@@ -67,10 +67,27 @@ const dateLabel = (locale: Locale, date: string): string => new Intl.DateTimeFor
 
 export interface FoodOpeningDisplay { title: string; rows: Row[]; text?: string; schedule: FoodVenueContent['opening'] }
 
+const INTL_LOCALE: Record<Locale, string> = { no: 'nb-NO', en: 'en-GB', de: 'de-DE', nl: 'nl-NL', da: 'da-DK', sv: 'sv-SE' };
+
+/** Weekday name for ISO weekday 1 (Monday) … 7 (Sunday), capitalised. 2024-01-01 was a Monday. */
+export function weekdayLabel(locale: Locale, weekday: number): string {
+  const name = new Intl.DateTimeFormat(INTL_LOCALE[locale], { weekday: 'long', timeZone: 'UTC' })
+    .format(new Date(Date.UTC(2024, 0, weekday, 12)));
+  return name.charAt(0).toLocaleUpperCase(INTL_LOCALE[locale]) + name.slice(1);
+}
+
 export function foodOpeningDisplay(venue: FoodVenueContent, locale: Locale, today: string): FoodOpeningDisplay {
+  // Fixed weekly hours first (Monday → Sunday). Days that are not registered are left out,
+  // so a missing day is never presented as closed.
+  const weekly: Row[] = [...venue.opening.weekly]
+    .sort((a, b) => a.weekday - b.weekday)
+    .map((day) => ({
+      label: weekdayLabel(locale, day.weekday),
+      text: formatOpeningDay(locale, { date: today, closed: day.closed, intervals: day.intervals, source: 'weekly' }),
+    }));
   // Every current and future dated exception is in first HTML, so a future date needs no rebuild.
   // Exceptions that have ended are hidden; the hydrated view recomputes this on the visitor's date.
-  const rows: Row[] = [...venue.opening.exceptions]
+  const exceptions: Row[] = [...venue.opening.exceptions]
     .filter((item) => item.endDate >= today)
     .sort((a, b) => a.startDate.localeCompare(b.startDate))
     .map((item) => {
@@ -81,7 +98,7 @@ export function foodOpeningDisplay(venue: FoodVenueContent, locale: Locale, toda
       const label = item.startDate === item.endDate ? dateLabel(locale, item.startDate) : `${dateLabel(locale, item.startDate)} – ${dateLabel(locale, item.endDate)}`;
       return { label, text: formatOpeningDay(locale, day), highlight: true };
     });
-  return { title: localizedVenue(venue, locale).name, rows, text: venue.openingText[locale] || undefined, schedule: venue.opening };
+  return { title: localizedVenue(venue, locale).name, rows: [...weekly, ...exceptions], text: venue.openingText[locale] || undefined, schedule: venue.opening };
 }
 
 export function openingAtPreviewDate(venue: FoodVenueContent, locale: Locale, date: string): string {

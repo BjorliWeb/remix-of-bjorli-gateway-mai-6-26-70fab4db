@@ -70,6 +70,29 @@ describe('published food snapshot', () => {
     }
   });
 
+  it('shows fixed weekly hours (e.g. Wednesday 10–17) on the public pages in all six languages', () => {
+    const snapshot = parseFoodSnapshot(raw);
+    const venue = structuredClone(venueFromSnapshot(snapshot, 'fjellkafe'));
+    venue.opening.exceptions = [
+      { id: 'future', startDate: '2027-12-27', endDate: '2027-12-27', closed: true, intervals: [], note: '' },
+    ];
+    venue.opening.weekly = [
+      { id: 'sun', weekday: 7, closed: true, intervals: [] },
+      { id: 'wed', weekday: 3, closed: false, intervals: [{ id: 'w1', open: '10:00', close: '17:00', closesNextDay: false }] },
+    ];
+    const no = foodOpeningDisplay(venue, 'no', '2026-12-15');
+    expect(no.rows.map((row) => `${row.label}: ${row.text}`).slice(0, 2)).toEqual(['Onsdag: 10:00–17:00', 'Søndag: Stengt']);
+    // Days that are not registered are not listed (never shown as closed); the dated exception follows.
+    expect(no.rows).toHaveLength(3);
+    expect(no.rows[2].label).toContain('2027');
+    const labels = { en: 'Wednesday', de: 'Mittwoch', nl: 'Woensdag', da: 'Onsdag', sv: 'Onsdag' } as const;
+    for (const [locale, label] of Object.entries(labels) as [keyof typeof labels, string][]) {
+      const row = foodOpeningDisplay(venue, locale, '2026-12-15').rows[0];
+      expect(row.label).toBe(label);
+      expect(row.text).toBe('10:00–17:00');
+    }
+  });
+
   it('hides ended dated exceptions while retaining current and future exceptions in first HTML', () => {
     const snapshot = parseFoodSnapshot(raw);
     const venue = structuredClone(venueFromSnapshot(snapshot, 'fjellkafe'));
