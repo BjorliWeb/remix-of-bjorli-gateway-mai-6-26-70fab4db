@@ -1,3 +1,5 @@
+import type { DeliveryMode } from './deliveryEnvironment.ts';
+
 // deno-lint-ignore no-explicit-any
 export type RebuildService = any;
 export const REBUILD_THROTTLE_MS = 60_000;
@@ -16,11 +18,15 @@ export async function markRebuildPending(service: RebuildService) {
   if (error) console.error('[rebuild] could not mark pending', error.message);
 }
 
-/** Shared food/event queue. The fetch implementation is injectable for isolated simulated Cloudflare tests. */
+/**
+ * Shared food/event queue. The fetch implementation is injectable for isolated simulated Cloudflare tests.
+ * `mode` must be 'live' (production positively identified, see deliveryEnvironment.ts) before the
+ * deploy hook is ever called; anything else keeps the rebuild owed and calls nothing.
+ */
 export async function flushRebuild(
   service: RebuildService,
   reason: string,
-  options: { hook?: string; fetchImpl?: typeof fetch; now?: () => number },
+  options: { hook?: string; mode?: DeliveryMode; fetchImpl?: typeof fetch; now?: () => number },
 ): Promise<RebuildResult> {
   const fetchImpl = options.fetchImpl ?? fetch;
   const now = options.now ?? Date.now;
@@ -29,6 +35,12 @@ export async function flushRebuild(
   if (!options.hook) {
     await record({ last_status: 'not_configured' });
     return { status: 'not_configured', http: 200, body: { status: 'not_configured', pending: true } };
+  }
+  if (options.mode !== 'live') {
+    // Draft, remix, local or unidentifiable backend: never reach Cloudflare. The
+    // rebuild stays owed (pending is untouched) so nothing is lost if this is wrong.
+    await record({ last_status: 'simulated_non_production' });
+    return { status: 'simulated', http: 200, body: { status: 'simulated', pending: true } };
   }
   if (!/^https:\/\/api\.cloudflare\.com\//.test(options.hook)) {
     await record({ last_status: 'misconfigured', last_error: 'hook format' });

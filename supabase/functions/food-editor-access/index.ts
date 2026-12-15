@@ -1,13 +1,18 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { z } from 'npm:zod@3.25.76';
+import { deliveryMode } from '../_shared/deliveryEnvironment.ts';
+import { editorStatus, inviteFoodEditor, type InviteAuthUser } from '../_shared/foodInvite.ts';
+
+// The recipient lands on the scanner-safe acceptance page; see auth-email-hook inviteLink().
+const INVITE_REDIRECT = 'https://bjorli.no/admin/invitasjon/';
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
   status, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
 });
 const Body = z.discriminatedUnion('action', [
   z.object({ action: z.literal('list') }),
-  z.object({ action: z.literal('invite'), email: z.string().email().max(254) }),
+  z.object({ action: z.literal('invite'), email: z.string().email().max(254), resend: z.boolean().optional() }),
   z.object({ action: z.literal('revoke'), userId: z.string().uuid() }),
 ]);
 
@@ -30,27 +35,64 @@ Deno.serve(async (req) => {
   if (!parsed.success) return json({ error: 'invalid_input', fields: parsed.error.flatten().fieldErrors }, 400);
   const service = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 
+  const listAll = async (): Promise<InviteAuthUser[] | null> => {
+    const { data, error } = await service.auth.admin.listUsers({ page: 1, perPage: 1000 });
+    return error ? null : data.users;
+  };
+
   if (parsed.data.action === 'list') {
     const { data: roles, error } = await service.from('user_roles').select('user_id').eq('role', 'food_editor');
     if (error) return json({ error: 'list_failed' }, 500);
-    const { data: users, error: usersError } = await service.auth.admin.listUsers({ page: 1, perPage: 1000 });
-    if (usersError) return json({ error: 'list_failed' }, 500);
-    const byId = new Map(users.users.map((user) => [user.id, user.email]));
-    return json({ editors: (roles ?? []).map((row) => ({ userId: row.user_id, email: byId.get(row.user_id) ?? null })) });
+    const users = await listAll();
+    if (!users) return json({ error: 'list_failed' }, 500);
+    const byId = new Map(users.map((user) => [user.id, user]));
+    const now = Date.now();
+    const editors = await Promise.all((roles ?? []).map(async (row) => {
+      const user = byId.get(row.user_id);
+      const { data: factors } = await service.auth.admin.mfa.listFactors({ userId: row.user_id });
+      return {
+        userId: row.user_id,
+        email: user?.email ?? null,
+        status: user ? editorStatus(user, now) : 'invitation_expired',
+        mfa: (factors?.factors ?? []).some((factor: { status: string }) => factor.status === 'verified'),
+      };
+    }));
+    return json({ editors, delivery: deliveryMode(Deno.env.get('SUPABASE_URL')) });
   }
   if (parsed.data.action === 'invite') {
-    const email = parsed.data.email.toLowerCase();
-    const existing = await service.auth.admin.listUsers({ page: 1, perPage: 1000 });
-    let user = existing.data.users.find((item) => item.email?.toLowerCase() === email);
-    if (!user) {
-      // Isolated preview only: create a person-specific identity, but send no email.
-      const created = await service.auth.admin.createUser({ email, email_confirm: true, user_metadata: { invited_as: 'food_editor' } });
-      if (created.error || !created.data.user) return json({ error: 'invite_failed' }, 500);
-      user = created.data.user;
-    }
-    const { error } = await service.from('user_roles').upsert({ user_id: user.id, role: 'food_editor' }, { onConflict: 'user_id,role' });
-    if (error) return json({ error: 'role_assignment_failed' }, 500);
-    return json({ userId: user.id, delivery: 'simulated_no_email', message: 'Simulert invitasjon registrert. Ingen e-post er sendt.' }, 201);
+    const mode = deliveryMode(Deno.env.get('SUPABASE_URL'));
+    const result = await inviteFoodEditor({
+      mode,
+      now: Date.now,
+      findUserByEmail: async (email) => (await listAll())?.find((user) => user.email?.toLowerCase() === email) ?? null,
+      hasFoodRole: async (userId) => {
+        const { data } = await service.from('user_roles').select('id').eq('user_id', userId).eq('role', 'food_editor');
+        return (data?.length ?? 0) > 0;
+      },
+      grantFoodRole: async (userId) => {
+        const { error } = await service.from('user_roles').upsert({ user_id: userId, role: 'food_editor' }, { onConflict: 'user_id,role' });
+        return !error;
+      },
+      // Live only: Auth sends the personal, time-limited invitation through auth-email-hook.
+      sendInvite: async (email) => {
+        const { data, error } = await service.auth.admin.inviteUserByEmail(email, {
+          redirectTo: INVITE_REDIRECT, data: { invited_as: 'food_editor' },
+        });
+        if (error || !data.user) { console.error('[food-invite] delivery failed', error?.status ?? 'no_user'); return null; }
+        return data.user;
+      },
+      // Draft/test/unidentified backend: same invited account, but generateLink never sends email
+      // and the link itself is discarded here, never returned or logged.
+      prepareSimulatedInvite: async (email) => {
+        const { data, error } = await service.auth.admin.generateLink({
+          type: 'invite', email, options: { redirectTo: INVITE_REDIRECT, data: { invited_as: 'food_editor' } },
+        });
+        if (error || !data.user) return null;
+        console.log('[food-invite] simulated invitation, no email sent', data.user.id);
+        return data.user;
+      },
+    }, parsed.data.email, { resend: parsed.data.resend });
+    return json({ outcome: result.outcome, delivery: result.delivery, userId: result.userId }, result.http);
   }
   const { error } = await service.from('user_roles').delete().eq('user_id', parsed.data.userId).eq('role', 'food_editor');
   if (error) return json({ error: 'revoke_failed' }, 500);

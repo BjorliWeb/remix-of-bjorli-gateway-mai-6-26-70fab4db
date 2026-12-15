@@ -13,7 +13,7 @@ export default defineConfig({
     alias: [
       { find: /^npm:@supabase\/supabase-js@2\/cors$/, replacement: path.resolve(__dirname, 'fakeCors.ts') },
       { find: /^npm:@supabase\/supabase-js@2$/, replacement: path.resolve(__dirname, 'fakeSupabase.ts') },
-      { find: /^npm:zod@3$/, replacement: 'zod' },
+      { find: /^npm:zod@3(\.[0-9.]+)?$/, replacement: 'zod' },
     ],
   },
 });

@@ -6,6 +6,9 @@
 //   CLOUDFLARE_DEPLOY_HOOK_URL. It is never returned or logged.
 // - Inactive until that secret exists: returns { status: 'not_configured' }
 //   (HTTP 200) so admin actions never fail because of the hook.
+// - Fail-closed outside production: unless SUPABASE_URL is the production
+//   project (deliveryEnvironment.ts) the hook is never called and the answer
+//   is { status: 'simulated' }; the rebuild stays owed.
 // - Durable queue in site_rebuild_state: every request marks a rebuild as
 //   owed; at most one hook call per 60 s (atomic DB claim). Requests inside
 //   the window are queued and re-flushed when it ends; hook failures keep the
@@ -13,6 +16,7 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { flushRebuild, markRebuildPending, REBUILD_THROTTLE_MS, type RebuildService } from '../_shared/siteRebuild.ts';
+import { deliveryMode } from '../_shared/deliveryEnvironment.ts';
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -99,5 +103,9 @@ Deno.serve(async (req) => {
 });
 
 async function flush(service: RebuildService, reason: string) {
-  return flushRebuild(service, reason, { hook: Deno.env.get('CLOUDFLARE_DEPLOY_HOOK_URL') });
+  return flushRebuild(service, reason, {
+    hook: Deno.env.get('CLOUDFLARE_DEPLOY_HOOK_URL'),
+    // Fail-closed: only the identified production backend may call the real hook.
+    mode: deliveryMode(Deno.env.get('SUPABASE_URL')),
+  });
 }
