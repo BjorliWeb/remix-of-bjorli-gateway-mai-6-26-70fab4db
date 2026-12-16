@@ -40,7 +40,7 @@ describe('owner facts are stored exactly', () => {
     expect(REGULAR).toMatchObject({ weeks: [2, 3, 4, 5, 6, 9, 10, 11, 13, 14, 15], openDays: [3, 4, 5, 6, 7], groupsOnRequestDays: [1, 2] });
     expect(EVENING).toMatchObject({ weekday: 5, start: '2026-12-25', end: '2027-03-19', hours: { open: '17:00', close: '20:00' }, groomingWindow: { open: '16:00', close: '17:00' } });
     expect(EXCEPTIONS).toEqual([
-      { date: '2026-12-24', hours: { open: '10:00', close: '14:00' } },
+      { date: '2026-12-24', hours: { open: '10:00', close: '12:00' } },
       { date: '2026-12-25', hours: { open: '12:00', close: '16:00' } },
       { date: '2027-01-01', hours: { open: '12:00', close: '16:00' } },
     ]);
@@ -53,7 +53,7 @@ describe('dayPlan priority: date > holiday > early/special > regular', () => {
     ['2026-11-26', 'open', '10:00-16:00', 'lift1'],
     ['2026-12-13', 'open', '10:00-16:00', 'lift1'],
     ['2026-12-16', 'open', '10:00-16:00', 'christmas'],
-    ['2026-12-24', 'open', '10:00-14:00', 'exception'],
+    ['2026-12-24', 'open', '10:00-12:00', 'exception'],
     ['2026-12-25', 'open', '12:00-16:00', 'exception'],
     ['2027-01-01', 'open', '12:00-16:00', 'exception'],
     ['2027-01-03', 'open', '10:00-16:00', 'christmas'],
