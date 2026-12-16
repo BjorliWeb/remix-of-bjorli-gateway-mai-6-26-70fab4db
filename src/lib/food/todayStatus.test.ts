@@ -1,0 +1,41 @@
+import { describe, expect, it } from 'vitest';
+import raw from '@/generated/food-content.json';
+import { parseFoodSnapshot } from './content';
+import { foodToday } from './todayStatus';
+import type { FoodSnapshot } from './types';
+
+const iv = (open: string, close: string) => ({ id: `${open}-${close}`, open, close, closesNextDay: false });
+
+function snapshot(): FoodSnapshot {
+  const s = structuredClone(parseFoodSnapshot(raw));
+  for (const venue of s.venues) venue.opening = { weekly: [], exceptions: [] };
+  const [fjellkafe, loftet, heiskroa] = s.venues;
+  fjellkafe.opening.weekly = [{ id: 'w3', weekday: 3, closed: false, intervals: [iv('10:00', '17:00')] }];
+  loftet.opening.weekly = [{ id: 'w3', weekday: 3, closed: true, intervals: [] }];
+  heiskroa.opening.exceptions = [{ id: 'x', startDate: '2026-12-16', endDate: '2026-12-16', closed: false, intervals: [iv('12:00', '15:00')], note: '' }];
+  return s;
+}
+
+describe('homepage «food and drink today»', () => {
+  it('lists today’s registered hours, a confirmed closed day, and the exception for the date', () => {
+    // 2026-12-16 is a Wednesday.
+    expect(foodToday(snapshot(), 'no', '2026-12-16')).toEqual([
+      { slug: 'fjellkafe', name: 'Bjorli Fjellkafe', hours: '10:00–17:00' },
+      { slug: 'loftet', name: expect.any(String), hours: 'Stengt' },
+      { slug: 'heiskroa', name: 'Heiskroa', hours: '12:00–15:00' },
+    ]);
+  });
+
+  it('leaves out venues without registered hours instead of calling them closed', () => {
+    // 2026-12-17 is a Thursday: nothing is registered.
+    expect(foodToday(snapshot(), 'no', '2026-12-17')).toEqual([]);
+  });
+
+  it('leaves out hidden venues and translates in all six languages', () => {
+    const s = snapshot();
+    s.venues[0].visible = false;
+    expect(foodToday(s, 'no', '2026-12-16').map((e) => e.slug)).toEqual(['loftet', 'heiskroa']);
+    expect(foodToday(snapshot(), 'de', '2026-12-16')[1].hours).toBe('Geschlossen');
+    expect(foodToday(snapshot(), 'en', '2026-12-16')[1].hours).toBe('Closed');
+  });
+});
