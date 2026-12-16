@@ -18,6 +18,7 @@ import type { CmsStatusSection } from '@/lib/cms';
 import { useBjorliStatus } from '@/hooks/useBjorliStatus';
 import type { BjorliFnuggStatus } from '@/lib/integrations/fnugg';
 import LiveFnuggStatus from '@/components/LiveFnuggStatus';
+import FoodTodayStatus from '@/components/FoodTodayStatus';
 import { track, type AnalyticsEventName } from '@/lib/analytics';
 import { revealUp, REVEAL_VIEWPORT } from '@/lib/motion';
 
@@ -260,6 +261,8 @@ const LiveStatusCards = ({
             );
           })}
           </div>
+          {/* Today's food & drink hours from the published food editor content. */}
+          <FoodTodayStatus locale={locale} />
         </div>
       </div>
     </section>
