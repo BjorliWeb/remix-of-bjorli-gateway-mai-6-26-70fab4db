@@ -46,5 +46,42 @@ describe('homepage «food and drink today»', () => {
     expect(at('17:00')).toEqual(['fjellkafe:Stengt for i dag', 'loftet:Stengt i dag', 'heiskroa:Stengt for i dag']);
     expect(foodNow(snapshot(), 'de', { date: '2026-12-16', time: '09:00' })[0].stateText).toBe('Öffnet um 10:00 Uhr');
   });
+
+  describe('next opening after «closed for today»', () => {
+    const week = (days: Record<number, 'open' | 'closed'>) => {
+      const s = snapshot();
+      s.venues[0].opening = { exceptions: [], weekly: Object.entries(days).map(([d, kind]) => ({
+        id: `w${d}`, weekday: Number(d), closed: kind === 'closed', intervals: kind === 'open' ? [iv('10:00', '17:00')] : [],
+      })) };
+      return s;
+    };
+    // 2026-12-16 is a Wednesday; 17:30 is after closing.
+    const evening = (s: FoodSnapshot, locale: 'no' | 'en' | 'de' = 'no') => foodNow(s, locale, { date: '2026-12-16', time: '17:30' })[0];
+
+    it('says «i morgen» when the next day is open', () => {
+      expect(evening(week({ 3: 'open', 4: 'open' })).nextText).toBe('Åpner i morgen kl. 10:00');
+      expect(evening(week({ 3: 'open', 4: 'open' }), 'en').nextText).toBe('Opens tomorrow at 10:00');
+    });
+
+    it('skips days registered as closed and names the weekday', () => {
+      expect(evening(week({ 3: 'open', 4: 'closed', 5: 'closed', 6: 'open' })).nextText).toBe('Åpner lørdag kl. 10:00');
+      expect(evening(week({ 3: 'open', 4: 'closed', 5: 'closed', 6: 'open' }), 'de').nextText).toBe('Öffnet am Samstag um 10:00 Uhr');
+    });
+
+    it('uses the date a week or more ahead', () => {
+      expect(evening(week({ 1: 'closed', 2: 'closed', 3: 'open', 4: 'closed', 5: 'closed', 6: 'closed', 7: 'closed' })).nextText)
+        .toBe('Åpner onsdag 23. desember kl. 10:00');
+    });
+
+    it('promises nothing when a day in between has no registered hours', () => {
+      expect(evening(week({ 3: 'open', 5: 'open' })).nextText).toBeUndefined();
+    });
+
+    it('follows a date exception that opens on a day otherwise closed', () => {
+      const s = week({ 3: 'open', 4: 'closed' });
+      s.venues[0].opening.exceptions = [{ id: 'x', startDate: '2026-12-17', endDate: '2026-12-17', closed: false, intervals: [iv('12:00', '15:00')], note: '' }];
+      expect(evening(s).nextText).toBe('Åpner i morgen kl. 12:00');
+    });
+  });
 });
 
