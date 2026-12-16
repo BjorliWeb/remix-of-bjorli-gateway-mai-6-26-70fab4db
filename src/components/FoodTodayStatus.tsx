@@ -1,50 +1,82 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Utensils } from 'lucide-react';
+import { ArrowRight, Utensils } from 'lucide-react';
 import type { Locale } from '@/i18n/locales/types';
 import { useLocalizedPath } from '@/i18n/useLocalizedPath';
-import { FOOD_TODAY_LABEL, type FoodTodayEntry } from '@/lib/food/todayStatus';
+import { FOOD_TODAY_LABEL, type FoodNowEntry } from '@/lib/food/todayStatus';
 
 /**
- * «Mat og drikke i dag» under the live status on the homepage.
+ * «Mat og drikke i dag» under the live status on the homepage: a small sibling
+ * of the Fnugg instrument panel, in the same grammar (display-weight reading,
+ * small uppercase label, hairline dividers), so today's food hours read as
+ * part of the resort's live state rather than a footnote.
  *
- * Computed in the browser for today's Oslo date, never in prerendered HTML,
- * so a page built yesterday cannot show yesterday's hours. The published food
- * content is loaded after first paint and does not enlarge the homepage bundle.
+ * Computed in the browser for the current Oslo moment, never in prerendered
+ * HTML, so a page built yesterday cannot show yesterday's hours. The published
+ * food content is loaded after first paint and does not enlarge the homepage
+ * bundle.
  */
 const FoodTodayStatus = ({ locale }: { locale: Locale }) => {
   const lp = useLocalizedPath();
-  const [entries, setEntries] = useState<FoodTodayEntry[]>([]);
+  const [entries, setEntries] = useState<FoodNowEntry[]>([]);
 
   useEffect(() => {
     let active = true;
     const update = async () => {
-      const [{ getPublishedFoodSnapshot }, { foodToday }, { osloLocalDateTime }] = await Promise.all([
+      const [{ getPublishedFoodSnapshot }, { foodNow }, { osloLocalDateTime }] = await Promise.all([
         import('@/lib/food/published'),
         import('@/lib/food/todayStatus'),
         import('@/lib/food/openingHours'),
       ]);
-      if (active) setEntries(foodToday(getPublishedFoodSnapshot(), locale, osloLocalDateTime().date));
+      if (active) setEntries(foodNow(getPublishedFoodSnapshot(), locale, osloLocalDateTime()));
     };
     void update().catch(() => { if (active) setEntries([]); });
-    // Pick up a new day if the page stays open past midnight.
-    const timer = window.setInterval(() => void update().catch(() => undefined), 5 * 60 * 1000);
+    // Keep «Åpent nå» honest while the page stays open, also past closing time and midnight.
+    const timer = window.setInterval(() => void update().catch(() => undefined), 60 * 1000);
     return () => { active = false; window.clearInterval(timer); };
   }, [locale]);
 
   if (entries.length === 0) return null;
+  const label = FOOD_TODAY_LABEL[locale];
+  // Same width as the Fnugg instrument panel above, so the two read as a pair.
+  const columns = entries.length <= 3 ? ['', 'md:grid-cols-[auto_1fr]', 'md:grid-cols-[auto_1fr_1fr]', 'md:grid-cols-[auto_1fr_1fr_1fr]'][entries.length] : 'md:grid-cols-2';
+
   return (
-    <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[13px] text-muted-foreground" data-food-today>
-      <Link to={lp('/mat-og-drikke')} className="inline-flex items-center gap-1 font-medium text-secondary hover:underline">
-        <Utensils className="h-3.5 w-3.5" aria-hidden /> {FOOD_TODAY_LABEL[locale]}:
-      </Link>
-      {entries.map((entry, i) => (
-        <span key={entry.slug} className="inline-flex items-center gap-2">
-          {i > 0 && <span className="text-muted-foreground/60" aria-hidden>·</span>}
-          <span><span className="text-foreground">{entry.name}</span> <span className="tabular-nums">{entry.hours}</span></span>
+    <Link
+      to={lp('/mat-og-drikke')}
+      data-food-today
+      aria-label={`${label}: ${entries.map((e) => `${e.name} ${e.hours}, ${e.stateText}`).join('; ')}`}
+      className={`group mt-5 grid w-full max-w-4xl ${columns} gap-px overflow-hidden rounded-2xl bg-border/70 ring-1 ring-border/70 shadow-[0_18px_44px_-28px_hsl(var(--season-deep)/0.45)] transition-[box-shadow] duration-300 ease-out hover:ring-secondary/50 hover:shadow-[0_22px_48px_-26px_hsl(var(--season-deep)/0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2`}
+    >
+      {/* Lead cell: what this is and where it goes. */}
+      <span className="flex items-center justify-between gap-3 bg-secondary/[0.07] px-4 py-3 md:justify-start md:px-5 md:py-5">
+        <span className="inline-flex items-center gap-2.5">
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-card ring-1 ring-secondary/25">
+            <Utensils className="h-4 w-4 text-secondary" aria-hidden />
+          </span>
+          <span className="font-display text-base font-semibold leading-tight text-foreground md:whitespace-nowrap">{label}</span>
+        </span>
+        <ArrowRight className="h-4 w-4 shrink-0 text-secondary transition-transform duration-300 ease-out group-hover:translate-x-1" aria-hidden />
+      </span>
+
+      {entries.map((entry) => (
+        <span key={entry.slug} className="flex items-center justify-between gap-4 bg-card px-4 py-4 md:px-5 md:py-5">
+          <span className="min-w-0">
+            <span className="block font-display text-2xl md:text-[1.75rem] font-bold leading-none tracking-tight tabular-nums text-foreground">{entry.hours}</span>
+            <span className="mt-2 block truncate text-[10px] md:text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{entry.name}</span>
+          </span>
+          <span className={`inline-flex shrink-0 items-center gap-2 text-[13px] font-medium ${entry.state === 'open' ? 'text-secondary' : 'text-muted-foreground'}`}>
+            {entry.state === 'open' && (
+              <span className="relative flex h-2 w-2" aria-hidden>
+                <span className="absolute inline-flex h-full w-full rounded-full bg-secondary opacity-60 motion-safe:animate-ping" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-secondary" />
+              </span>
+            )}
+            {entry.stateText}
+          </span>
         </span>
       ))}
-    </p>
+    </Link>
   );
 };
 
