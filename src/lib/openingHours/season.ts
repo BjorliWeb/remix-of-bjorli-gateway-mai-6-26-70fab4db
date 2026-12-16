@@ -107,7 +107,7 @@ export const REGULAR: RegularWeeks = {
 
 /** Specific dates that override every period (priority 1). */
 export const EXCEPTIONS: DateException[] = [
-  { date: '2026-12-24', hours: { open: '10:00', close: '14:00' } },
+  { date: '2026-12-24', hours: { open: '10:00', close: '12:00' } },
   { date: '2026-12-25', hours: { open: '12:00', close: '16:00' } },
   { date: '2027-01-01', hours: { open: '12:00', close: '16:00' } },
 ];

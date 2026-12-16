@@ -31,7 +31,7 @@ describe('six languages, one set of facts', () => {
     expect(t).toContain('Heis 1 (T-kroken) er åpen hver dag fra torsdag 26. november til og med søndag 13. desember 2026, kl. 10.00–16.00.');
     expect(t).toContain('Søndag 6. desember 2026 er Bjorli vertskap for Jibben Lever Tour.');
     expect(t).toContain('Åpent hver dag fra 16. desember 2026 til og med 3. januar 2027, kl. 10.00–16.00.');
-    expect(t).toContain('Torsdag 24. desember: kl. 10.00–14.00');
+    expect(t).toContain('Torsdag 24. desember: kl. 10.00–12.00');
     expect(t).toContain('Fredag 25. desember: kl. 12.00–16.00');
     expect(t).toContain('Fredag 1. januar 2027: kl. 12.00–16.00');
     expect(t).toContain('Kveldskjøring 25. desember og 1. januar 2027: kl. 17.00–20.00.');
