@@ -108,3 +108,17 @@ describe('food opening hours', () => {
     }
   });
 });
+
+describe('date exceptions typed with the keyboard', () => {
+  it('rejects half-typed years and names the exception in plain Norwegian', async () => {
+    const { validateOpeningHours, isEditorDate, exceptionLabel } = await import('./openingHours');
+    expect(isEditorDate('0202-12-24')).toBe(false);
+    expect(isEditorDate('2026-12-24')).toBe(true);
+    const issues = validateOpeningHours({ weekly: [], exceptions: [
+      { id: 'a', startDate: '0202-12-24', endDate: '0202-12-24', closed: false, intervals: [{ id: 'i', open: '10:00', close: '12:00', closesNextDay: false }], note: '' },
+    ] });
+    expect(issues).toEqual(['Datounntak uten gyldig dato: velg fra- og til-dato (år mellom 2000 og 2099).']);
+    expect(exceptionLabel({ startDate: '2026-12-24', endDate: '2026-12-24' })).toBe('Datounntak 24.12.2026');
+    expect(exceptionLabel({ startDate: '2026-12-24', endDate: '2026-12-31' })).toBe('Datounntak 24.12.2026–31.12.2026');
+  });
+});

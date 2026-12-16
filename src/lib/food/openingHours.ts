@@ -21,6 +21,23 @@ export function isIsoDate(value: string): boolean {
   return date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d;
 }
 
+/** A real calendar date in a year an editor can mean (guards against half-typed years like 0002 or 0202). */
+export function isEditorDate(value: string): boolean {
+  if (!isIsoDate(value)) return false;
+  const year = Number(value.slice(0, 4));
+  return year >= 2000 && year <= 2099;
+}
+
+/** «24.12.2026», or a plain description when the date is not usable yet. */
+export function exceptionLabel(exception: { startDate: string; endDate: string }): string {
+  const fmt = (date: string) => `${date.slice(8, 10)}.${date.slice(5, 7)}.${date.slice(0, 4)}`;
+  if (!isEditorDate(exception.startDate)) return 'Datounntak uten gyldig dato';
+  if (exception.endDate && exception.endDate !== exception.startDate && isEditorDate(exception.endDate)) {
+    return `Datounntak ${fmt(exception.startDate)}–${fmt(exception.endDate)}`;
+  }
+  return `Datounntak ${fmt(exception.startDate)}`;
+}
+
 export function addDays(date: string, amount: number): string {
   if (!isIsoDate(date)) throw new Error('invalid_date');
   const value = new Date(`${date}T12:00:00Z`);
@@ -74,9 +91,9 @@ export function validateOpeningHours(schedule: OpeningSchedule): string[] {
   const singles = new Set<string>();
   const ranges: OpeningException[] = [];
   for (const exception of schedule.exceptions) {
-    const label = `Unntak ${exception.startDate}`;
-    const datesValid = isIsoDate(exception.startDate) && isIsoDate(exception.endDate);
-    if (!datesValid) issues.push(`${label}: bruk gyldige datoer.`);
+    const label = exceptionLabel(exception);
+    const datesValid = isEditorDate(exception.startDate) && isEditorDate(exception.endDate);
+    if (!datesValid) issues.push(`${label}: velg fra- og til-dato (år mellom 2000 og 2099).`);
     if (datesValid && exception.endDate < exception.startDate) issues.push(`${label}: sluttdato kan ikke være før startdato.`);
     if (exception.closed && exception.intervals.length) issues.push(`${label}: en stengt dag eller periode kan ikke ha åpningstider.`);
     if (!exception.closed && exception.intervals.length === 0) issues.push(`${label}: legg inn minst én åpningstid, eller merk datoen som stengt.`);
@@ -89,7 +106,7 @@ export function validateOpeningHours(schedule: OpeningSchedule): string[] {
   for (let i = 0; i < ranges.length; i += 1) {
     for (let j = i + 1; j < ranges.length; j += 1) {
       if (ranges[i].startDate <= ranges[j].endDate && ranges[i].endDate >= ranges[j].startDate) {
-        issues.push(`Periodeunntakene ${ranges[i].startDate} og ${ranges[j].startDate} overlapper.`);
+        issues.push(`${exceptionLabel(ranges[i])} og ${exceptionLabel(ranges[j]).replace('Datounntak ', '')} overlapper.`);
       }
     }
   }

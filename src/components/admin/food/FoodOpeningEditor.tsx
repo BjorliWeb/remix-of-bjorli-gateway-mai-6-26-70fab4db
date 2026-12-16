@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import type { FoodVenueContent, OpeningException, TimeInterval, WeeklyOpening } from '@/lib/food/types';
-import { osloLocalDateTime, validateOpeningHours } from '@/lib/food/openingHours';
+import { exceptionLabel, osloLocalDateTime, validateOpeningHours } from '@/lib/food/openingHours';
 import { checkOpeningAt, describeOpeningCheck } from '@/lib/food/openingCheck';
 
 const WEEKDAYS = ['Mandag', 'Tirsdag', 'Onsdag', 'Torsdag', 'Fredag', 'Lørdag', 'Søndag'];
@@ -45,8 +45,18 @@ export function FoodOpeningEditor({ venue, onChange }: Props) {
     ...venue.opening, exceptions: venue.opening.exceptions.map((item) => item.id === id ? { ...item, ...patch } : item),
   });
   const today = osloToday();
-  const { upcoming, expired } = useMemo(() => partitionExceptions(venue.opening.exceptions, today), [venue.opening.exceptions, today]);
   const [openId, setOpenId] = useState<string | null>(null);
+  const { upcoming, expired } = useMemo(() => partitionExceptions(venue.opening.exceptions, today), [venue.opening.exceptions, today]);
+  /** Exceptions with their own problems, so the error box can point at the row. */
+  const brokenExceptions = useMemo(() => venue.opening.exceptions.filter((item) => validateOpeningHours({ weekly: [], exceptions: [item] }).length > 0), [venue.opening.exceptions]);
+  const goToException = (id: string) => {
+    setOpenId(id);
+    window.requestAnimationFrame(() => {
+      const row = document.querySelector<HTMLElement>(`[data-exception-id="${id}"]`);
+      row?.scrollIntoView({ block: 'center' });
+      row?.querySelector<HTMLElement>('input')?.focus({ preventScroll: true });
+    });
+  };
   const [copyFor, setCopyFor] = useState<string | null>(null);
   const [copyStart, setCopyStart] = useState('');
   const [copyEnd, setCopyEnd] = useState('');
@@ -76,12 +86,13 @@ export function FoodOpeningEditor({ venue, onChange }: Props) {
   const renderRow = (exception: OpeningException) => {
     const open = openId === exception.id;
     const { label, hours } = summary(exception);
+    const broken = brokenExceptions.some((item) => item.id === exception.id);
     return (
-      <li key={exception.id} data-exception-id={exception.id}>
+      <li key={exception.id} data-exception-id={exception.id} className={broken ? 'border-l-4 border-destructive' : undefined}>
         <button type="button" className="w-full min-h-12 px-4 py-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-left hover:bg-muted/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring" aria-expanded={open} aria-controls={`${exception.id}-panel`} onClick={() => setOpenId(open ? null : exception.id)}>
           <span className="font-semibold min-w-[11rem]">{label}</span>
-          <span className="flex-1 text-sm">{hours}{exception.note && <span className="text-muted-foreground"> · {exception.note}</span>}</span>
-          <span className="text-sm underline underline-offset-4">{open ? 'Lukk' : 'Rediger'}</span>
+          <span className="flex-1 text-sm">{hours}{exception.note && <span className="text-muted-foreground"> · {exception.note}</span>}{broken && <span className="ml-2 font-semibold text-destructive">Må rettes</span>}</span>
+          <span className="text-sm underline underline-offset-4">{open ? 'Ferdig' : 'Rediger'}</span>
         </button>
         {open && (
           <div id={`${exception.id}-panel`} className="px-4 pb-4 pt-2 space-y-4 bg-muted/20">
@@ -101,7 +112,8 @@ export function FoodOpeningEditor({ venue, onChange }: Props) {
             ))}
             {!exception.closed && <Button type="button" size="sm" variant="outline" onClick={() => updateException(exception.id, { intervals: [...exception.intervals, blankInterval()] })}><Plus /> Legg til åpningstid samme dag</Button>}
             <div><Label htmlFor={`${exception.id}-note`}>Kort merknad (valgfri)</Label><Input id={`${exception.id}-note`} value={exception.note} maxLength={500} onChange={(e) => updateException(exception.id, { note: e.target.value })} /></div>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <Button type="button" size="sm" onClick={() => setOpenId(null)}>Ferdig</Button>
               <Button type="button" size="sm" variant="outline" onClick={() => duplicate(exception)}><Copy /> Dupliser</Button>
               <Button type="button" size="sm" variant="outline" aria-expanded={copyFor === exception.id} onClick={() => setCopyFor(copyFor === exception.id ? null : exception.id)}><CalendarPlus /> Kopier til flere dager</Button>
               <Button type="button" size="sm" variant="ghost" className="text-destructive" onClick={() => update({ ...venue.opening, exceptions: venue.opening.exceptions.filter((item) => item.id !== exception.id) })}><Trash2 /> Fjern unntaket</Button>
@@ -117,6 +129,7 @@ export function FoodOpeningEditor({ venue, onChange }: Props) {
                 <Button type="button" size="sm" onClick={() => applyCopy(exception)}>Legg til kopier</Button>
               </div>
             )}
+            <p className="text-xs text-muted-foreground">Endringen er med i skjemaet med en gang. Den lagres når du trykker «Lagre kladd» nederst, og vises for besøkende først når du publiserer.</p>
           </div>
         )}
       </li>
@@ -206,6 +219,13 @@ export function FoodOpeningEditor({ venue, onChange }: Props) {
         <div role="alert" className="rounded-lg border border-destructive bg-destructive/10 p-4">
           <h3 className="font-semibold text-destructive">Kontroller åpningstidene</h3>
           <ul className="mt-2 list-disc pl-5 text-sm text-foreground space-y-1">{issues.map((issue, index) => <li key={index}>{issue}</li>)}</ul>
+          {brokenExceptions.length > 0 && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {brokenExceptions.map((item) => (
+                <Button key={item.id} type="button" size="sm" variant="outline" onClick={() => goToException(item.id)}>Gå til {exceptionLabel(item).replace('Datounntak ', 'datounntak ')}</Button>
+              ))}
+            </div>
+          )}
         </div>
       )}
 

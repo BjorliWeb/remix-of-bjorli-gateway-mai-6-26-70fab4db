@@ -1,5 +1,5 @@
 import type { OpeningException, OpeningSchedule } from './types';
-import { addDays, isIsoDate, isOpenAt, resolveOpeningDay, type LocalDateTime } from './openingHours';
+import { addDays, isEditorDate, isIsoDate, isOpenAt, resolveOpeningDay, type LocalDateTime } from './openingHours';
 
 const minutes = (value: string) => Number(value.slice(0, 2)) * 60 + Number(value.slice(3, 5));
 const clock = (value: string) => value.replace(':', '.');
@@ -28,12 +28,17 @@ export function venueStatusAt(schedule: OpeningSchedule, at: LocalDateTime): Ven
   return { kind: 'closed_today', text: 'Stengt resten av dagen' };
 }
 
-/** Upcoming (not yet ended) exceptions in date order, and ended ones newest first. */
-export function partitionExceptions(exceptions: OpeningException[], today: string) {
+/**
+ * Upcoming (not yet ended) exceptions in date order, and ended ones newest first.
+ * An exception being edited (keepId) or without a usable date always stays in
+ * the upcoming list: a half-typed year (0002-12-24) must not hide the row.
+ */
+export function partitionExceptions(exceptions: OpeningException[], today: string, keepId?: string | null) {
   const sorted = [...exceptions].sort((a, b) => (a.startDate || '9999').localeCompare(b.startDate || '9999') || a.endDate.localeCompare(b.endDate));
+  const ended = (item: OpeningException) => item.id !== keepId && isEditorDate(item.startDate) && isEditorDate(item.endDate) && item.endDate < today;
   return {
-    upcoming: sorted.filter((item) => !item.endDate || item.endDate >= today),
-    expired: sorted.filter((item) => item.endDate && item.endDate < today).reverse(),
+    upcoming: sorted.filter((item) => !ended(item)),
+    expired: sorted.filter(ended).reverse(),
   };
 }
 

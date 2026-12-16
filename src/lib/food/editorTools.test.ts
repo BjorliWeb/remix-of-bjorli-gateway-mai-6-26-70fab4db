@@ -24,6 +24,11 @@ describe('exception tools', () => {
     expect(upcoming.map((i) => i.id)).toEqual(['d', 'c']);
     expect(expired.map((i) => i.id)).toEqual(['old']);
   });
+  it('keeps an exception with a half-typed year (0002, 0202) in the visible list instead of hiding it as ended', () => {
+    const { upcoming, expired } = partitionExceptions([ex('typing', '0002-12-24', '0002-12-24'), ex('typing2', '0202-12-24', '0202-12-24'), ex('new', '', '')], '2026-12-16');
+    expect(upcoming.map((i) => i.id).sort()).toEqual(['new', 'typing', 'typing2']);
+    expect(expired).toEqual([]);
+  });
   it('copies hours to several dates as single-day exceptions with fresh ids', () => {
     let n = 0;
     const copies = copyExceptionToDates(ex('s', '2026-12-24', '2026-12-24'), ['2026-12-26', '2026-12-25', 'bad', '2026-12-25'], () => `id${n++}`);
