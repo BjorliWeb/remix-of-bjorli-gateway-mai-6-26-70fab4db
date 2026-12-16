@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import raw from '@/generated/food-content.json';
 import { parseFoodSnapshot } from './content';
-import { foodToday } from './todayStatus';
+import { foodNow, foodToday } from './todayStatus';
 import type { FoodSnapshot } from './types';
 
 const iv = (open: string, close: string) => ({ id: `${open}-${close}`, open, close, closesNextDay: false });
@@ -38,4 +38,13 @@ describe('homepage «food and drink today»', () => {
     expect(foodToday(snapshot(), 'de', '2026-12-16')[1].hours).toBe('Geschlossen');
     expect(foodToday(snapshot(), 'en', '2026-12-16')[1].hours).toBe('Closed');
   });
+
+  it('adds a live state for the moment: opens later, open now, closed for the rest of the day', () => {
+    const at = (time: string) => foodNow(snapshot(), 'no', { date: '2026-12-16', time }).map((e) => `${e.slug}:${e.stateText}`);
+    expect(at('09:30')).toEqual(['fjellkafe:Åpner kl. 10:00', 'loftet:Stengt i dag', 'heiskroa:Åpner kl. 12:00']);
+    expect(at('12:30')).toEqual(['fjellkafe:Åpent nå', 'loftet:Stengt i dag', 'heiskroa:Åpent nå']);
+    expect(at('17:00')).toEqual(['fjellkafe:Stengt for i dag', 'loftet:Stengt i dag', 'heiskroa:Stengt for i dag']);
+    expect(foodNow(snapshot(), 'de', { date: '2026-12-16', time: '09:00' })[0].stateText).toBe('Öffnet um 10:00 Uhr');
+  });
 });
+
