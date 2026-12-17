@@ -1,10 +1,30 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { LOCALES, LOCALE_PREFIX } from '@/i18n/locales/types';
+import { ROUTE_SLUGS } from '@/i18n/routes';
 import { foodDeploymentPaths, safeFoodSiteOrigin, verifyFoodDeployment } from '../../../supabase/functions/_shared/foodDeployment';
 
 const REVISION = '30b8c75a-5f59-4890-820d-d6bf84240ec7';
 const html = (revision = REVISION) => `<html><body>${'x'.repeat(5001)}<main data-food-revision="${revision}"></main></body></html>`;
 
 describe('production food deployment verification', () => {
+  it('lists exactly the paths the site routes define (the edge function cannot import src/)', () => {
+    const expected = LOCALES.flatMap((locale) => (['mat-og-drikke', 'apningstider'] as const).map((route) => ({
+      locale, route, path: `${LOCALE_PREFIX[locale]}/${ROUTE_SLUGS[route][locale]}/`,
+    })));
+    expect(foodDeploymentPaths()).toEqual(expected);
+  });
+
+  it('imports nothing from outside supabase/functions, so the edge function can be bundled', () => {
+    const dir = resolve(__dirname, '../../../supabase/functions');
+    for (const file of ['_shared/foodDeployment.ts', 'food-deploy-verify/index.ts']) {
+      const source = readFileSync(resolve(dir, file), 'utf8');
+      const local = [...source.matchAll(/from\s+['"](\.[^'"]+)['"]/g)].map((m) => m[1]);
+      for (const spec of local) expect(resolve(dir, file, '..', spec).startsWith(dir), `${file} → ${spec}`).toBe(true);
+    }
+  });
+
   it('checks exactly one Mat og drikke and one Åpningstider document for each of six languages', async () => {
     const requested: string[] = [];
     const result = await verifyFoodDeployment({ origin: 'https://pages.example', revisionId: REVISION,
