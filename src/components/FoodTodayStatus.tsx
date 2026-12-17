@@ -45,7 +45,7 @@ const FoodTodayStatus = ({ locale }: { locale: Locale }) => {
     <Link
       to={lp('/mat-og-drikke')}
       data-food-today
-      aria-label={`${label}: ${entries.map((e) => `${e.name} ${e.hours}, ${e.stateText}`).join('; ')}`}
+      aria-label={`${label}: ${entries.map((e) => `${e.name} ${e.hours}, ${e.stateText}${e.nextText ? `, ${e.nextText}` : ''}`).join('; ')}`}
       className={`group mt-5 grid w-full max-w-4xl ${columns} gap-px overflow-hidden rounded-2xl bg-border/70 ring-1 ring-border/70 shadow-[0_18px_44px_-28px_hsl(var(--season-deep)/0.45)] transition-[box-shadow] duration-300 ease-out hover:ring-secondary/50 hover:shadow-[0_22px_48px_-26px_hsl(var(--season-deep)/0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2`}
     >
       {/* Lead cell: what this is and where it goes. */}
@@ -60,19 +60,26 @@ const FoodTodayStatus = ({ locale }: { locale: Locale }) => {
       </span>
 
       {entries.map((entry) => (
-        <span key={entry.slug} className="flex items-center justify-between gap-4 bg-card px-4 py-4 md:px-5 md:py-5">
-          <span className="min-w-0">
-            <span className="block font-display text-2xl md:text-[1.75rem] font-bold leading-none tracking-tight tabular-nums text-foreground">{entry.hours}</span>
-            <span className="mt-2 block truncate text-[10px] md:text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{entry.name}</span>
-          </span>
-          <span className={`inline-flex shrink-0 items-center gap-2 text-[13px] font-medium ${entry.state === 'open' ? 'text-secondary' : 'text-muted-foreground'}`}>
-            {entry.state === 'open' && (
-              <span className="relative flex h-2 w-2" aria-hidden>
-                <span className="absolute inline-flex h-full w-full rounded-full bg-secondary opacity-60 motion-safe:animate-ping" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-secondary" />
-              </span>
+        <span key={entry.slug} className="flex flex-col justify-center bg-card px-4 py-4 md:px-5 md:py-5">
+          <span className="whitespace-nowrap font-display text-2xl md:text-[1.75rem] font-bold leading-none tracking-tight tabular-nums text-foreground">{entry.hours}</span>
+          <span className="mt-2 truncate text-[10px] md:text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{entry.name}</span>
+          <span className="mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px] font-medium">
+            <span className={`inline-flex items-center gap-2 ${entry.state === 'open' ? 'text-secondary' : 'text-muted-foreground'}`}>
+              {entry.state === 'open' && (
+                <span className="relative flex h-2 w-2" aria-hidden>
+                  <span className="absolute inline-flex h-full w-full rounded-full bg-secondary opacity-60 motion-safe:animate-ping" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-secondary" />
+                </span>
+              )}
+              {entry.stateText}
+            </span>
+            {/* When it opens again, only when every day in between is confirmed. */}
+            {entry.nextText && (
+              <>
+                <span className="text-muted-foreground/60" aria-hidden>·</span>
+                <span className="text-secondary">{entry.nextText}</span>
+              </>
             )}
-            {entry.stateText}
           </span>
         </span>
       ))}
