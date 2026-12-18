@@ -101,7 +101,7 @@ describe('published food snapshot', () => {
       { id: 'future', startDate: '2027-12-27', endDate: '2027-12-27', closed: false, intervals: [{ id: 'new-year', open: '18:00', close: '02:00', closesNextDay: true }], note: '' },
     ];
     const display = foodOpeningDisplay(venue, 'no', '2026-12-14');
-    expect(display.rows.map((row) => row.text)).toEqual(['Stengt', '18:00–02:00 (neste dag)']);
+    expect(display.rows.map((row) => row.text)).toEqual(['Stengt', '18:00–02:00']);
     expect(display.rows.map((row) => row.label).join(' ')).toContain('2027');
   });
 
