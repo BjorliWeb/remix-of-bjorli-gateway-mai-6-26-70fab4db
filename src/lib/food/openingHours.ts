@@ -175,11 +175,9 @@ export function isOpenAt(schedule: OpeningSchedule, at: LocalDateTime): boolean 
   );
 }
 
-export function formatOpeningInterval(locale: Locale, interval: TimeInterval): string {
-  const marker: Record<Locale, string> = {
-    no: 'neste dag', en: 'next day', de: 'am nächsten Tag', nl: 'volgende dag', da: 'næste dag', sv: 'nästa dag',
-  };
-  return `${interval.open}–${interval.close}${interval.closesNextDay ? ` (${marker[locale]})` : ''}`;
+/** «17:00–00:00»: visitors read a closing time after the opening time as the next night, so no «(next day)» marker. */
+export function formatOpeningInterval(_locale: Locale, interval: TimeInterval): string {
+  return `${interval.open}–${interval.close}`;
 }
 
 export function formatOpeningDay(locale: Locale, day: ResolvedOpeningDay): string {
