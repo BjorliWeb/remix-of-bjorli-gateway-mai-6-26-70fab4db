@@ -441,6 +441,15 @@ export const ROUTE_LEADS: RouteLeadMap = {
     },
   },
 
+  fjellkafe: {
+    no: { h1: 'Bjorli Fjellkafe', lead: 'Kafeen og Loungen i Bjorli Skisenter: åpningstider, hjemmelaget napolitansk-inspirert pizza, og selskap og catering under samme tak.', supporting: 'Take-away, selskap og catering: ring 418 87 607.' },
+    en: { h1: 'Bjorli Fjellkafe', lead: 'The café and Loungen at Bjorli Ski Resort: opening hours, homemade Neapolitan-inspired pizza, and private parties and catering under one roof.', supporting: 'Takeaway, private parties and catering: call +47 418 87 607.' },
+    de: { h1: 'Bjorli Fjellkafe', lead: 'Café und Loungen im Bjorli Skisenter: Öffnungszeiten, hausgemachte Pizza nach neapolitanischer Art sowie Feiern und Catering unter einem Dach.', supporting: 'Zum Mitnehmen, Feiern und Catering: +47 418 87 607.' },
+    nl: { h1: 'Bjorli Fjellkafe', lead: 'Het café en Loungen in Bjorli Skisenter: openingstijden, huisgemaakte pizza in Napolitaanse stijl, en feesten en catering onder één dak.', supporting: 'Afhalen, feesten en catering: bel +47 418 87 607.' },
+    da: { h1: 'Bjorli Fjellkafe', lead: 'Caféen og Loungen i Bjorli Skisenter: åbningstider, hjemmelavet pizza i napolitansk stil samt selskaber og catering under samme tag.', supporting: 'Takeaway, selskaber og catering: ring +47 418 87 607.' },
+    sv: { h1: 'Bjorli Fjellkafe', lead: 'Kaféet och Loungen i Bjorli Skisenter: öppettider, hemlagad pizza i napolitansk stil samt fest och catering under samma tak.', supporting: 'Avhämtning, fest och catering: ring +47 418 87 607.' },
+  },
+
   'mat-og-drikke': {
     no: {
       h1: 'Mat og drikke på Bjorli',

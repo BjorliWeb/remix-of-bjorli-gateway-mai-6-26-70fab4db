@@ -23,6 +23,7 @@ const en: Dictionary = {
     // Short labels: the desktop menu only just fits at 1280 px (measured).
     accommodation: 'Stay',
     foodDrink: 'Food & drink',
+    fjellkafe: 'Fjellkafe',
     activities: 'Things to do',
     whatsOn: 'What’s on',
     tips: 'Inspiration',
@@ -286,6 +287,7 @@ const en: Dictionary = {
       { label: 'Where to stay', href: '/overnatting' },
       { label: 'Getting here', href: '/reisen-hit' },
       { label: 'Food & drink', href: '/mat-og-drikke' },
+      { label: 'Fjellkafe', href: '/fjellkafe' },
       { label: 'Shopping', href: '/handel' },
       { label: 'Parking', href: '/parkering' },
       { label: 'What’s on', href: '/arrangementer' },

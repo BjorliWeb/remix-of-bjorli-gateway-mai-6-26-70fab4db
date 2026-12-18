@@ -1426,6 +1426,7 @@ export const mockAdapter: CmsAdapter = {
         { label: d.nav.weatherWebcams, href: '/vaer-og-webkamera' },
         { label: d.nav.accommodation, href: '/overnatting' },
         { label: d.nav.foodDrink, href: '/mat-og-drikke' },
+        { label: d.nav.fjellkafe, href: '/fjellkafe' },
         { label: d.nav.activities, href: '/aktiviteter' },
         { label: d.nav.whatsOn, href: '/arrangementer' },
         // Tips is left out of the top menu to make room for Mat og drikke

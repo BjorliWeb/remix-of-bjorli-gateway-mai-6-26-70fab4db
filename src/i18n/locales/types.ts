@@ -44,6 +44,7 @@ export interface Dictionary {
     skiCenter: string;
     accommodation: string;
     foodDrink: string;
+    fjellkafe: string;
     activities: string;
     whatsOn: string;
     tips: string;

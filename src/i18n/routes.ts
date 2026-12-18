@@ -44,6 +44,7 @@ export type CanonicalRoute =
   | 'skiskole'
   | 'skiutleie'
   | 'mat-og-drikke'
+  | 'fjellkafe'
   | 'langrenn'
   | 'fotturer'
   | 'sykling'
@@ -99,6 +100,8 @@ export const ROUTE_SLUGS: Record<CanonicalRoute, Record<Locale, string>> = {
   skiskole:       { no: 'skiskole',          en: 'ski-school',          de: 'skischule',           nl: 'skischool',           da: 'skiskole',            sv: 'skidskola' },
   skiutleie:      { no: 'skiutleie',         en: 'ski-rental',          de: 'skiverleih',          nl: 'skiverhuur',          da: 'skiudlejning',        sv: 'skiduthyrning' },
   'mat-og-drikke':{ no: 'mat-og-drikke',     en: 'food-and-drink',      de: 'essen-und-trinken',   nl: 'eten-en-drinken',     da: 'mad-og-drikke',       sv: 'mat-och-dryck' },
+  // Proper name: the same slug in every language.
+  fjellkafe:      { no: 'fjellkafe',         en: 'fjellkafe',           de: 'fjellkafe',           nl: 'fjellkafe',           da: 'fjellkafe',           sv: 'fjellkafe' },
   langrenn:       { no: 'langrenn',          en: 'cross-country-skiing',de: 'langlauf',            nl: 'langlaufen',          da: 'langrend',            sv: 'langdakning' },
   fotturer:       { no: 'fotturer',          en: 'hiking',              de: 'wandern',             nl: 'wandelen',            da: 'vandring',            sv: 'vandring' },
   sykling:        { no: 'sykling',           en: 'cycling',             de: 'radfahren',           nl: 'fietsen',             da: 'cykling',             sv: 'cykling' },
