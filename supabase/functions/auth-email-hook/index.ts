@@ -15,7 +15,8 @@ const corsHeaders = {
 }
 
 // Configuration
-const SITE_NAME = "Remix of Bjorli Gateway mai 6 26"
+// Shown as sender name and in the email footer: the destination, not a project name.
+const SITE_NAME = "Bjorli"
 const SENDER_DOMAIN = "authmail.bjorli.no"
 const ROOT_DOMAIN = "bjorli.no"
 const FROM_DOMAIN = "bjorli.no"

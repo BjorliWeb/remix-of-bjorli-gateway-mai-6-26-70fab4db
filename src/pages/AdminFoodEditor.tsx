@@ -15,7 +15,7 @@ import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { canAccessEditor, canAccessFood, isFullAdmin, type AppRole } from '@/lib/auth/roles';
 import { hasCurrentEditorMfa } from '@/lib/auth/mfa';
-import { markFoodTranslationsForReview, parseFoodSnapshot, venueFromSnapshot } from '@/lib/food/content';
+import { markFoodTranslationsForReview, parseFoodSnapshot, sameContent, venueFromSnapshot } from '@/lib/food/content';
 import type { FoodDraftRow, FoodPublishStateRow, FoodRevisionRow, FoodSnapshot, FoodVenueContent, TranslationStatus } from '@/lib/food/types';
 import { FOOD_LOCALES } from '@/lib/food/types';
 import type { Locale } from '@/i18n/locales/types';
@@ -56,7 +56,8 @@ const readBackup = (slug: string): UnsavedBackup | null => {
   try { const raw = window.localStorage.getItem(backupKey(slug)); return raw ? JSON.parse(raw) as UnsavedBackup : null; } catch { return null; }
 };
 const clearBackup = (slug: string) => { try { window.localStorage.removeItem(backupKey(slug)); } catch { /* ignore */ } };
-const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+/** Key-order-insensitive: database drafts and published content order their fields differently. */
+const same = sameContent;
 
 export default function AdminFoodEditor() {
   const navigate = useNavigate();

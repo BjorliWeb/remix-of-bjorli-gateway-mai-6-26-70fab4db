@@ -1,3 +1,4 @@
+import { sameContent } from './content';
 import type { OpeningSchedule, TimeInterval } from './types';
 import { addDays, isIsoDate, resolveOpeningDay, type LocalDateTime, type ResolvedOpeningDay } from './openingHours';
 
@@ -95,7 +96,7 @@ export function removedOpeningHours(before: OpeningSchedule, after: OpeningSched
     const date = addDays(today, i);
     const was = resolveOpeningDay(before, date);
     const now = resolveOpeningDay(after, date);
-    if (!hasHours(was) || JSON.stringify(was.intervals) === JSON.stringify(now.intervals) && was.closed === now.closed) continue;
+    if (!hasHours(was) || sameContent(was.intervals, now.intervals) && was.closed === now.closed) continue;
     // A weekly removal is already listed once; only report dates where an exception is involved.
     if (was.source === 'weekly' && now.source !== 'single-exception' && now.source !== 'period-exception') continue;
     const reason = now.source === 'single-exception' || now.source === 'period-exception'

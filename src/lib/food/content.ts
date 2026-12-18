@@ -58,10 +58,28 @@ export function venueFromSnapshot(snapshot: FoodSnapshot, slug: string): FoodVen
 }
 
 /** Mirror the server's review rule in the editor so later media saves cannot reset it. */
+/**
+ * JSON with object keys sorted at every level. Drafts come back from the
+ * database in jsonb key order, published content in schema order; plain
+ * JSON.stringify would call identical content «changed».
+ */
+export function stableJson(value: unknown): string {
+  return JSON.stringify(value, (_key, item: unknown) => (
+    item && typeof item === 'object' && !Array.isArray(item)
+      ? Object.fromEntries(Object.entries(item as Record<string, unknown>).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
+      : item
+  ));
+}
+
+/** Same content regardless of key order. */
+export function sameContent(a: unknown, b: unknown): boolean {
+  return stableJson(a) === stableJson(b);
+}
+
 export function markFoodTranslationsForReview(previous: FoodVenueContent, current: FoodVenueContent): FoodVenueContent {
   const menuSource = (venue: FoodVenueContent) => venue.menu.map((item) => ({ id: item.id, text: item.translations.no }));
-  const changed = JSON.stringify(previous.translations.no) !== JSON.stringify(current.translations.no)
-    || JSON.stringify(menuSource(previous)) !== JSON.stringify(menuSource(current));
+  const changed = !sameContent(previous.translations.no, current.translations.no)
+    || !sameContent(menuSource(previous), menuSource(current));
   if (!changed) return current;
   const next = JSON.parse(JSON.stringify(current)) as FoodVenueContent;
   for (const locale of FOOD_LOCALES.filter((item) => item !== 'no')) {
