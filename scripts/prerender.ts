@@ -41,6 +41,7 @@ import { ROUTE_SLUGS, slugForCanonical, type CanonicalRoute } from '../src/i18n/
 import { ogImageForCanonicalPath, seoForCanonicalPath, type RouteSeoEntry } from '../src/lib/seo/routeSeo';
 import { getPublishedFoodSnapshot } from '../src/lib/food/published';
 import { fjellkafeView, foodOpeningDisplay } from '../src/lib/food/views';
+import { foodHoursTable, OPENING_HOURS_HEADING } from '../src/lib/food/hoursTable';
 import { publicFoodSource, venueFromSnapshot } from '../src/lib/food/content';
 import { ROUTE_LEADS, leadForCanonicalPath, type RouteLeadEntry } from '../src/lib/seo/routeLeads';
 import { buildWebPage } from '../src/lib/seo/schema';
@@ -603,8 +604,14 @@ const fjellkafeHoursHtml = (locale: Locale): string => {
   const venue = venueFromSnapshot(snapshot, 'fjellkafe');
   const fk = fjellkafeView(snapshot, locale);
   const hours = foodOpeningDisplay(venue, locale, osloToday());
-  const hourRows = hours.rows.length
-    ? `\n      <ul style="margin:0;padding-left:1.25rem;line-height:1.7">${hours.rows.map((r) => `<li><strong>${escapeHtml(r.label ?? '')}:</strong> ${escapeHtml(r.text)}</li>`).join('')}</ul>`
+  // Same side-by-side table as the React page (Fjellkafe and Loungen).
+  const table = foodHoursTable(snapshot, locale, osloToday());
+  const hourRows = table.rows.length
+    ? `\n      <h3 style="font-size:1.1rem;margin:1rem 0 0.5rem">${escapeHtml(OPENING_HOURS_HEADING[locale])}</h3>
+      <table data-food-hours-table style="border-collapse:collapse;margin:0 0 0.75rem">
+        <thead><tr><th scope="col"></th>${table.columns.map((c) => `<th scope="col" style="text-align:left;padding:0.25rem 0.75rem">${escapeHtml(c.name)}</th>`).join('')}</tr></thead>
+        <tbody>${table.rows.map((r) => `<tr><th scope="row" style="text-align:left;padding:0.25rem 0.75rem 0.25rem 0">${escapeHtml(r.label)}</th>${r.cells.map((c) => `<td style="padding:0.25rem 0.75rem">${escapeHtml(c.text)}</td>`).join('')}</tr>`).join('')}</tbody>
+      </table>`
     : '';
   const pizzas = fk.pizzas
     .map((p) => `<li><strong>${escapeHtml(p.name)}</strong> – ${escapeHtml(`${p.price} ${fk.currency}`)}<br>${escapeHtml(p.toppings)}</li>`)
