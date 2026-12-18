@@ -431,78 +431,30 @@ const foodDrinkImg = images.restaurantInterior.src;
 const focusRing =
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2';
 
-const FoodDrink = () => {
+/**
+ * Bjorli Fjellkafe with opening hours (Fjellkafe and Loungen side by side),
+ * the pizza menu, and private venue and catering incl. Loungen. Rendered on
+ * Mat og drikke and on the Fjellkafe page, so both always show the same
+ * published food content and update together.
+ */
+export const FjellkafeSections = () => {
   const language = useLanguage();
   const preview = useFoodPreview();
   const locale = preview?.locale ?? language.locale;
-  const s = translations[locale].foodDrinkPage;
   const lp = useLocalizedPath();
   const today = preview?.date ?? osloToday();
   const snapshot = preview?.snapshot ?? getPublishedFoodSnapshot();
   const c = COPY[locale];
   const fjellkafe = venueFromSnapshot(snapshot, 'fjellkafe');
-  const heiskroa = venueFromSnapshot(snapshot, 'heiskroa');
-  const fjellbua = venueFromSnapshot(snapshot, 'fjellbua');
   const loftet = venueFromSnapshot(snapshot, 'loftet');
   const fk = fjellkafeView(snapshot, locale);
   const fjellkafeHours = foodOpeningDisplay(fjellkafe, locale, today);
   // Fjellkafe and Loungen side by side (owner request 18.12.2026).
   const hoursTable = foodHoursTable(snapshot, locale, today);
-  const heiskroaHours = foodOpeningDisplay(heiskroa, locale, today);
   const menuPdf = fjellkafe.menuPdf ? publicFoodSource(fjellkafe.menuPdf) : null;
-  // Fjellkafe questions sit right after the two about the ski-resort venues.
-  const faqItems = [...c.faq.slice(0, 2), ...fk.faq, ...c.faq.slice(2)];
 
   return (
-    <div data-food-revision={snapshot.revisionId}>
-      <PageHero title={s.title} subtitle={s.subtitle} image={foodDrinkImg} alt={fk.alt.cafe} />
-
-      {/* Intro */}
-      <section className="py-16 md:py-24 px-4">
-        <div className="container mx-auto max-w-4xl">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-12 md:mb-16"
-          >
-            <p className="text-lg md:text-xl text-muted-foreground leading-relaxed">
-              {c.introBefore}
-              <strong className="text-foreground font-medium">{c.introMid1}</strong>,{' '}
-              <strong className="text-foreground font-medium">{c.introMid2}</strong>{c.localFoodBetween}
-              <strong className="text-foreground font-medium">{c.introMid3}</strong>
-              {c.introEnd}
-            </p>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Ski centre food & drink (Bjorli Spisestedene) — first after the intro */}
-      <section aria-labelledby="skisenter-servering" className="pt-16 md:pt-24 pb-4 px-4 bg-muted/30 border-t border-border">
-        <div className="container mx-auto max-w-4xl">
-          <div>
-            <p className="text-secondary text-xs font-semibold tracking-[0.22em] uppercase mb-3">{c.eyebrow}</p>
-            <h2 id="skisenter-servering" className="font-display text-3xl md:text-4xl font-bold mb-4">{c.skiTitle}</h2>
-            <p className="text-lg md:text-xl text-foreground/90 leading-relaxed mb-6">{c.skiIntro}</p>
-            <div className="flex flex-col sm:flex-row sm:items-start gap-6">
-              <img
-                src={spisestedeneLogo}
-                alt={c.logoAlt}
-                width={1254}
-                height={1254}
-                className="h-28 w-28 sm:h-32 sm:w-32 shrink-0 rounded-full object-contain bg-card ring-1 ring-border"
-                loading="lazy"
-                decoding="async"
-              />
-              <div className="space-y-4 text-base md:text-lg text-muted-foreground leading-relaxed">
-                {c.skiBody.map((p, i) => <p key={i}>{p}</p>)}
-              </div>
-            </div>
-          </div>
-
-        </div>
-      </section>
-
+    <>
       {/* ── Bjorli Fjellkafe: pizza, opening info, call / menu ───────── */}
       <section id="fjellkafe" aria-labelledby="fjellkafe-heading" className="scroll-mt-28 px-4 pt-16 pb-20 md:pt-24 md:pb-28 bg-muted/30">
         <div className="container mx-auto max-w-6xl grid gap-y-10 lg:grid-cols-12 lg:gap-x-16 lg:gap-y-8">
@@ -730,6 +682,77 @@ const FoodDrink = () => {
           )}
         </div>
       </section>
+    </>
+  );
+};
+
+const FoodDrink = () => {
+  const language = useLanguage();
+  const preview = useFoodPreview();
+  const locale = preview?.locale ?? language.locale;
+  const s = translations[locale].foodDrinkPage;
+  const lp = useLocalizedPath();
+  const today = preview?.date ?? osloToday();
+  const snapshot = preview?.snapshot ?? getPublishedFoodSnapshot();
+  const c = COPY[locale];
+  const heiskroa = venueFromSnapshot(snapshot, 'heiskroa');
+  const fjellbua = venueFromSnapshot(snapshot, 'fjellbua');
+  const fk = fjellkafeView(snapshot, locale);
+  const heiskroaHours = foodOpeningDisplay(heiskroa, locale, today);
+  // Fjellkafe questions sit right after the two about the ski-resort venues.
+  const faqItems = [...c.faq.slice(0, 2), ...fk.faq, ...c.faq.slice(2)];
+
+  return (
+    <div data-food-revision={snapshot.revisionId}>
+      <PageHero title={s.title} subtitle={s.subtitle} image={foodDrinkImg} alt={fk.alt.cafe} />
+
+      {/* Intro */}
+      <section className="py-16 md:py-24 px-4">
+        <div className="container mx-auto max-w-4xl">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-12 md:mb-16"
+          >
+            <p className="text-lg md:text-xl text-muted-foreground leading-relaxed">
+              {c.introBefore}
+              <strong className="text-foreground font-medium">{c.introMid1}</strong>,{' '}
+              <strong className="text-foreground font-medium">{c.introMid2}</strong>{c.localFoodBetween}
+              <strong className="text-foreground font-medium">{c.introMid3}</strong>
+              {c.introEnd}
+            </p>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Ski centre food & drink (Bjorli Spisestedene) — first after the intro */}
+      <section aria-labelledby="skisenter-servering" className="pt-16 md:pt-24 pb-4 px-4 bg-muted/30 border-t border-border">
+        <div className="container mx-auto max-w-4xl">
+          <div>
+            <p className="text-secondary text-xs font-semibold tracking-[0.22em] uppercase mb-3">{c.eyebrow}</p>
+            <h2 id="skisenter-servering" className="font-display text-3xl md:text-4xl font-bold mb-4">{c.skiTitle}</h2>
+            <p className="text-lg md:text-xl text-foreground/90 leading-relaxed mb-6">{c.skiIntro}</p>
+            <div className="flex flex-col sm:flex-row sm:items-start gap-6">
+              <img
+                src={spisestedeneLogo}
+                alt={c.logoAlt}
+                width={1254}
+                height={1254}
+                className="h-28 w-28 sm:h-32 sm:w-32 shrink-0 rounded-full object-contain bg-card ring-1 ring-border"
+                loading="lazy"
+                decoding="async"
+              />
+              <div className="space-y-4 text-base md:text-lg text-muted-foreground leading-relaxed">
+                {c.skiBody.map((p, i) => <p key={i}>{p}</p>)}
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <FjellkafeSections />
 
       {/* ── Heiskroa (warming hut) and Fjellbua ──────────────────────── */}
       <section aria-labelledby="heiskroa-fjellbua-heading" className="px-4 py-16 md:py-24 bg-muted/30 border-t border-border">

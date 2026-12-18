@@ -200,6 +200,15 @@ export const ROUTE_SEO: RouteSeoMap = {
     sv: { title: 'Bjorli Fjellkafe – pizza i skidbacken | Mat och dryck på Bjorli', description: 'Hemlagad pizza i napolitansk stil på Bjorli Fjellkafe fredag–söndag från kl. 12. Avhämtning på +47 418 87 607, fest och catering. Se fler matställen.' },
   },
 
+  fjellkafe: {
+    no: { title: 'Bjorli Fjellkafe og Loungen – åpningstider og pizza', description: 'Bjorli Fjellkafe og Loungen i Bjorli Skisenter: åpningstider, hjemmelaget napolitansk-inspirert pizza, selskap og catering. Take-away på 418 87 607.' },
+    en: { title: 'Bjorli Fjellkafe and Loungen – opening hours and pizza', description: 'Bjorli Fjellkafe and Loungen at Bjorli Ski Resort: opening hours, homemade Neapolitan-inspired pizza, private parties and catering. Takeaway on +47 418 87 607.' },
+    de: { title: 'Bjorli Fjellkafe und Loungen – Öffnungszeiten und Pizza', description: 'Bjorli Fjellkafe und Loungen im Bjorli Skisenter: Öffnungszeiten, hausgemachte Pizza nach neapolitanischer Art, Feiern und Catering. Zum Mitnehmen: +47 418 87 607.' },
+    nl: { title: 'Bjorli Fjellkafe en Loungen – openingstijden en pizza', description: 'Bjorli Fjellkafe en Loungen in Bjorli Skisenter: openingstijden, huisgemaakte pizza in Napolitaanse stijl, feesten en catering. Afhalen: +47 418 87 607.' },
+    da: { title: 'Bjorli Fjellkafe og Loungen – åbningstider og pizza', description: 'Bjorli Fjellkafe og Loungen i Bjorli Skisenter: åbningstider, hjemmelavet pizza i napolitansk stil, selskaber og catering. Takeaway på +47 418 87 607.' },
+    sv: { title: 'Bjorli Fjellkafe och Loungen – öppettider och pizza', description: 'Bjorli Fjellkafe och Loungen i Bjorli Skisenter: öppettider, hemlagad pizza i napolitansk stil, fest och catering. Avhämtning på +47 418 87 607.' },
+  },
+
   skiskole: {
     no: { title: 'Enkelte clinics og drop-in-kurs på Bjorli', description: 'Bjorli Skisenter tilbyr enkelte clinics og drop-in-kurs gjennom sesongen. Ta kontakt på skisenter@bjorli.no for å høre om aktuelle kurs og muligheter.' },
     en: { title: 'Selected clinics and drop-in sessions in Bjorli', description: 'Bjorli Ski Resort offers selected clinics and drop-in sessions during the season. Email skisenter@bjorli.no to ask about current sessions and options.' },
@@ -393,6 +402,7 @@ const ROUTE_OG_IMAGES: Partial<Record<string, string>> = {
   'vaer-og-webkamera': '/og/vaer-og-webkamera.jpg',
   // Bjorli Fjellkafe — pizza around the table (bank/04-servering, DSC03486).
   'mat-og-drikke': '/og/mat-og-drikke.jpg',
+  fjellkafe: '/og/mat-og-drikke.jpg',
 };
 
 /** Resolve canonical (NO) path → OG image path (same lookup rules as SEO). */

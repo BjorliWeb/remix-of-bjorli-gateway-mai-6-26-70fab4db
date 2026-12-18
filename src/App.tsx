@@ -45,6 +45,7 @@ const OpeningHours = lazyPage(() => import("./pages/OpeningHours"));
 const SkiSchool = lazyPage(() => import("./pages/SkiSchool"));
 const SkiRental = lazyPage(() => import("./pages/SkiRental"));
 const FoodDrink = lazyPage(() => import("./pages/FoodDrink"));
+const Fjellkafe = lazyPage(() => import("./pages/Fjellkafe"));
 const Handel = lazyPage(() => import("./pages/Handel"));
 // PracticalInfo page is intentionally not imported — the /praktisk-info
 // route is unpublished. The component file is kept for possible future
@@ -157,6 +158,7 @@ const AppRoutes = () => (
     <Route path="/skiskole" element={<SkiSchool />} />
     <Route path="/skiutleie" element={<SkiRental />} />
     <Route path="/mat-og-drikke" element={<FoodDrink />} />
+    <Route path="/fjellkafe" element={<Fjellkafe />} />
     <Route path="/handel" element={<Handel />} />
     {/* /praktisk-info is unpublished — route falls through to NotFound.
         Page component is intentionally kept in the codebase for possible
@@ -282,6 +284,7 @@ const AppRoutes = () => (
     {aliasRoute('skiskole', <SkiSchool />)}
     {aliasRoute('skiutleie', <SkiRental />)}
     {aliasRoute('mat-og-drikke', <FoodDrink />)}
+    {aliasRoute('fjellkafe', <Fjellkafe />)}
     {/* Localized /praktisk-info aliases unpublished — see comment above. */}
     {aliasRoute('reisen-hit', <GettingHere />)}
     {aliasRoute('vaer-og-webkamera', <WeatherWebcams />)}

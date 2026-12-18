@@ -114,6 +114,7 @@ const ROUTES: CanonicalRoute[] = [
   'skisenter',
   'overnatting',
   'mat-og-drikke',
+  'fjellkafe',
   'vaer-og-webkamera',
   'arrangementer',
   'kontakt',
@@ -190,7 +191,7 @@ const PAGE_LABELS: Record<Locale, Partial<Record<LinkTarget, string>>> = {
   no: {
     home: 'Bjorli', sommer: 'Sommer', vinter: 'Vinter', aktiviteter: 'Aktiviteter',
     'vaer-og-webkamera': 'Vær og webkamera', arrangementer: 'Hva skjer',
-    skisenter: 'Bjorli Skisenter', overnatting: 'Overnatting', 'mat-og-drikke': 'Mat og drikke',
+    skisenter: 'Bjorli Skisenter', overnatting: 'Overnatting', 'mat-og-drikke': 'Mat og drikke', fjellkafe: 'Fjellkafe',
     handel: 'Handel', kontakt: 'Kontakt', fotturer: 'Fotturer', sykling: 'Sykling',
     fiske: 'Fiske', familie: 'Familie', gardsbesok: 'Gårdsbesøk', 'golden-train': 'Golden Train',
     romsdalsgondolen: 'Romsdalsgondolen', sagelva: 'Sagelva', heiskort: 'Heiskort',
@@ -200,7 +201,7 @@ const PAGE_LABELS: Record<Locale, Partial<Record<LinkTarget, string>>> = {
   en: {
     home: 'Bjorli', sommer: 'Summer', vinter: 'Winter', aktiviteter: 'Things to do',
     'vaer-og-webkamera': 'Weather & webcams', arrangementer: 'What’s on',
-    skisenter: 'Bjorli Ski Resort', overnatting: 'Where to stay', 'mat-og-drikke': 'Food & drink',
+    skisenter: 'Bjorli Ski Resort', overnatting: 'Where to stay', 'mat-og-drikke': 'Food & drink', fjellkafe: 'Fjellkafe',
     kontakt: 'Contact', fotturer: 'Hiking', sykling: 'Cycling',
     fiske: 'Fishing', familie: 'Family', gardsbesok: 'Farm visits', 'golden-train': 'Golden Train',
     romsdalsgondolen: 'Romsdalsgondolen', sagelva: 'Sagelva', heiskort: 'Lift passes',
@@ -210,7 +211,7 @@ const PAGE_LABELS: Record<Locale, Partial<Record<LinkTarget, string>>> = {
   de: {
     home: 'Bjorli', sommer: 'Sommer', vinter: 'Winter', aktiviteter: 'Aktivitäten',
     'vaer-og-webkamera': 'Wetter und Webcams', arrangementer: 'Veranstaltungen',
-    skisenter: 'Bjorli Skigebiet', overnatting: 'Unterkunft', 'mat-og-drikke': 'Essen und Trinken',
+    skisenter: 'Bjorli Skigebiet', overnatting: 'Unterkunft', 'mat-og-drikke': 'Essen und Trinken', fjellkafe: 'Fjellkafe',
     kontakt: 'Kontakt', fotturer: 'Wandern', sykling: 'Radfahren',
     fiske: 'Angeln', familie: 'Familie', gardsbesok: 'Hofbesuche', 'golden-train': 'Golden Train',
     romsdalsgondolen: 'Romsdalsgondolen', sagelva: 'Sagelva', heiskort: 'Skipässe',
@@ -220,7 +221,7 @@ const PAGE_LABELS: Record<Locale, Partial<Record<LinkTarget, string>>> = {
   nl: {
     home: 'Bjorli', sommer: 'Zomer', vinter: 'Winter', aktiviteter: 'Activiteiten',
     'vaer-og-webkamera': 'Weer en webcams', arrangementer: 'Evenementen',
-    skisenter: 'Bjorli Skigebied', overnatting: 'Accommodatie', 'mat-og-drikke': 'Eten en drinken',
+    skisenter: 'Bjorli Skigebied', overnatting: 'Accommodatie', 'mat-og-drikke': 'Eten en drinken', fjellkafe: 'Fjellkafe',
     kontakt: 'Contact', fotturer: 'Wandelen', sykling: 'Fietsen',
     fiske: 'Vissen', familie: 'Familie', gardsbesok: 'Boerderijbezoek', 'golden-train': 'Golden Train',
     romsdalsgondolen: 'Romsdalsgondolen', sagelva: 'Sagelva', heiskort: 'Skipassen',
@@ -230,7 +231,7 @@ const PAGE_LABELS: Record<Locale, Partial<Record<LinkTarget, string>>> = {
   da: {
     home: 'Bjorli', sommer: 'Sommer', vinter: 'Vinter', aktiviteter: 'Aktiviteter',
     'vaer-og-webkamera': 'Vejr og webcams', arrangementer: 'Det sker',
-    skisenter: 'Bjorli Skicenter', overnatting: 'Overnatning', 'mat-og-drikke': 'Mad og drikke',
+    skisenter: 'Bjorli Skicenter', overnatting: 'Overnatning', 'mat-og-drikke': 'Mad og drikke', fjellkafe: 'Fjellkafe',
     kontakt: 'Kontakt', fotturer: 'Vandring', sykling: 'Cykling',
     fiske: 'Fiskeri', familie: 'Familie', gardsbesok: 'Gårdsbesøg', 'golden-train': 'Golden Train',
     romsdalsgondolen: 'Romsdalsgondolen', sagelva: 'Sagelva', heiskort: 'Liftkort',
@@ -240,7 +241,7 @@ const PAGE_LABELS: Record<Locale, Partial<Record<LinkTarget, string>>> = {
   sv: {
     home: 'Bjorli', sommer: 'Sommar', vinter: 'Vinter', aktiviteter: 'Aktiviteter',
     'vaer-og-webkamera': 'Väder och webbkameror', arrangementer: 'På gång',
-    skisenter: 'Bjorli Skidanläggning', overnatting: 'Boende', 'mat-og-drikke': 'Mat och dryck',
+    skisenter: 'Bjorli Skidanläggning', overnatting: 'Boende', 'mat-og-drikke': 'Mat och dryck', fjellkafe: 'Fjellkafe',
     kontakt: 'Kontakt', fotturer: 'Vandring', sykling: 'Cykling',
     fiske: 'Fiske', familie: 'Familj', gardsbesok: 'Gårdsbesök', 'golden-train': 'Golden Train',
     romsdalsgondolen: 'Romsdalsgondolen', sagelva: 'Sagelva', heiskort: 'Liftkort',
@@ -267,7 +268,8 @@ const RELATED_LINKS: Partial<Record<LinkTarget, LinkTarget[]>> = {
   'vaer-og-webkamera': ['sommer', 'vinter', 'aktiviteter', 'skisenter', 'overnatting'],
   overnatting: ['aktiviteter', 'vaer-og-webkamera', 'mat-og-drikke', 'skisenter'],
   skisenter: ['heiskort', 'apningstider', 'skiskole', 'skiutleie', 'vaer-og-webkamera'],
-  'mat-og-drikke': ['overnatting', 'aktiviteter', 'handel'],
+  'mat-og-drikke': ['fjellkafe', 'overnatting', 'aktiviteter', 'handel'],
+  fjellkafe: ['mat-og-drikke', 'apningstider', 'overnatting'],
   handel: ['mat-og-drikke', 'overnatting', 'aktiviteter'],
   kontakt: ['overnatting', 'vaer-og-webkamera', 'aktiviteter'],
   sykling: ['fotturer', 'fiske', 'sommer', 'aktiviteter', 'overnatting'],
@@ -684,7 +686,7 @@ const bodySkeleton = (opts: {
     canonical,
     main: fallbackBodySkeleton({ locale, title, description, canonical, lead }) + (canonical === 'vaer-og-webkamera'
       ? weatherNordicHtml(locale) + `<section data-trail-list class="bjorli-trails mt-10 text-left text-foreground"><h2 class="font-display text-2xl font-bold mb-4">${escapeHtml(TRAIL_COPY[locale].title)}</h2><ul class="space-y-3">${TRAILS.map(t => `<li id="${trailId(t.name)}" class="rounded-lg border border-border bg-card p-4 scroll-mt-32"><h3 class="font-body text-lg font-semibold">${escapeHtml(t.name)}</h3><p class="text-sm text-muted-foreground">${escapeHtml(trailSummary(t, locale))}</p></li>`).join('')}</ul><p class="mt-4 text-sm text-muted-foreground">${escapeHtml(TRAIL_COPY[locale].source)}</p></section>`
-      : canonical === 'mat-og-drikke' ? fjellkafeHoursHtml(locale) : ''),
+      : canonical === 'mat-og-drikke' || canonical === 'fjellkafe' ? fjellkafeHoursHtml(locale) : ''),
   });
 };
 

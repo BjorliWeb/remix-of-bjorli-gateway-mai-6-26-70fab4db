@@ -129,7 +129,7 @@ export const buildRouteSchemas = (o: RouteSchemaInput): RouteSchema[] => {
     if (faq?.length) out.push({ id: SCHEMA_IDS.faq, data: buildFaqPage([...faq]) });
   }
 
-  if (o.canonical === 'mat-og-drikke') {
+  if (o.canonical === 'mat-og-drikke' || o.canonical === 'fjellkafe') {
     out.push({ id: SCHEMA_IDS.restaurant, data: buildFjellkafeLd(o.url, o.locale) });
   }
 
