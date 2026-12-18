@@ -1,11 +1,13 @@
 import { Link } from 'react-router-dom';
-import { Clock, Mail, Phone } from 'lucide-react';
+import { CalendarClock, Clock, Mail, Phone } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useLocalizedPath } from '@/i18n/useLocalizedPath';
 import type { Locale } from '@/i18n/locales/types';
 import PageHero from '@/components/PageHero';
 import heroImage from '@/assets/hero-winter.jpg';
+import { formatFoodPrice as formatNok } from '@/lib/food/openingHours';
+import { FAMILY_PACKAGE_PRICE, MINI_SKI_SCHOOL_PRICE, PRIVATE_LESSONS, SKI_SCHOOL_PRICE_COPY } from '@/lib/skiRental/skiSchoolPrices';
 
 /** Contact details for Intersport Bjorli's rental shop (owner, 18.12.2026). */
 const SHOP = {
@@ -31,6 +33,8 @@ const SkiRental = () => {
   const lp = useLocalizedPath();
   const s = t.skiRentalPage;
   const c = COPY[locale] ?? COPY.no;
+  const p = SKI_SCHOOL_PRICE_COPY[locale] ?? SKI_SCHOOL_PRICE_COPY.no;
+  const nok = (value: number) => formatNok(locale, value);
 
   return (
     <div>
@@ -75,6 +79,58 @@ const SkiRental = () => {
               <Link to={lp('/apningstider')} className={`inline-flex min-h-11 items-center self-start rounded-md font-medium text-secondary underline-offset-4 hover:underline ${focusRing}`}>
                 {c.hoursLink} →
               </Link>
+            </div>
+          </motion.section>
+
+          {/* Ski school prices from Intersport Bjorli's price sheet, current season. */}
+          <motion.section
+            initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+            aria-labelledby="ski-school-prices" className="mt-16"
+          >
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <h2 id="ski-school-prices" className="font-display text-2xl md:text-3xl font-bold text-foreground">{p.heading}</h2>
+              <p className="text-sm font-medium text-muted-foreground">{p.season}</p>
+            </div>
+
+            <div className="mt-6 overflow-hidden rounded-2xl bg-border/70 ring-1 ring-border/70 shadow-[0_18px_44px_-28px_hsl(var(--season-deep)/0.45)]">
+              <table className="w-full border-collapse bg-card text-left">
+                <caption className="bg-secondary/[0.07] px-5 py-4 text-left font-display text-lg font-semibold text-foreground md:px-6">{p.privateHeading}</caption>
+                <thead>
+                  <tr className="border-y border-border/70 text-[10px] md:text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                    <th scope="col" className="px-5 py-3 font-semibold md:px-6">{p.duration}</th>
+                    <th scope="col" className="px-3 py-3 text-right font-semibold">{p.onePerson}</th>
+                    <th scope="col" className="px-5 py-3 text-right font-semibold md:px-6">{p.extraPerson}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border/70">
+                  {PRIVATE_LESSONS.map((lesson) => (
+                    <tr key={lesson.minutes}>
+                      <th scope="row" className="whitespace-nowrap px-5 py-4 font-medium text-foreground md:px-6">{p.minutes(lesson.minutes)}</th>
+                      <td className="px-3 py-4 text-right font-display text-lg sm:text-xl md:text-2xl font-bold tabular-nums text-foreground whitespace-nowrap">{nok(lesson.onePerson)}</td>
+                      <td className="px-5 py-4 text-right font-display text-base sm:text-lg md:text-xl font-semibold tabular-nums text-foreground/80 whitespace-nowrap md:px-6">{nok(lesson.extraPerson)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <div className="grid gap-px border-t border-border/70 bg-border/70 md:grid-cols-2">
+                {[
+                  { heading: p.miniHeading, text: p.miniText, price: MINI_SKI_SCHOOL_PRICE },
+                  { heading: p.familyHeading, text: p.familyText, price: FAMILY_PACKAGE_PRICE },
+                ].map((item) => (
+                  <div key={item.heading} className="flex flex-col gap-3 bg-card px-5 py-5 md:px-6">
+                    <h3 className="font-display text-lg font-semibold text-foreground">{item.heading}</h3>
+                    <p className="text-sm leading-relaxed text-muted-foreground text-pretty">{item.text}</p>
+                    <p className="mt-auto font-display text-2xl md:text-[1.75rem] font-bold tabular-nums text-foreground">{nok(item.price)}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-4 space-y-2 text-sm text-muted-foreground">
+              <p>{p.note}</p>
+              <p className="inline-flex items-start gap-2 font-medium text-foreground">
+                <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-secondary" aria-hidden /> {p.booking}
+              </p>
             </div>
           </motion.section>
         </div>
