@@ -36,7 +36,13 @@ import diningImg800 from '@/assets/photos/bank/04-servering/bjorli-fjellkafe-piz
 import loungeImg from '@/assets/photos/bank/04-servering/bjorli-fjellkafe-lounge-fireplace.webp';
 import loungeImg800 from '@/assets/photos/bank/04-servering/bjorli-fjellkafe-lounge-fireplace-800w.webp';
 import fjellbuaImg from '@/assets/photos/bank/04-servering/bjorli-winter-fjellbua-fjellheisen-boarding.webp';
+
 import fjellbuaImg800 from '@/assets/photos/bank/04-servering/bjorli-winter-fjellbua-fjellheisen-boarding-800w.webp';
+
+/** Heading above the Fjellkafe opening hours (owner request 18.12.2026). */
+const OPENING_HOURS_HEADING: Record<Locale, string> = {
+  no: 'Åpningstider', en: 'Opening hours', de: 'Öffnungszeiten', nl: 'Openingstijden', da: 'Åbningstider', sv: 'Öppettider',
+};
 
 type Copy = {
   introBefore: string;
@@ -582,7 +588,10 @@ const FoodDrink = () => {
               </p>
             )}
             {fjellkafeHours.rows.length > 0 && (
-              <div className="mt-6 rounded-lg bg-secondary/10 p-4" data-food-opening-rows>
+              <h3 id="fjellkafe-opening-hours" className="mt-8 font-display text-xl font-bold text-foreground">{OPENING_HOURS_HEADING[locale]}</h3>
+            )}
+            {fjellkafeHours.rows.length > 0 && (
+              <div className="mt-3 rounded-lg bg-secondary/10 p-4" data-food-opening-rows aria-labelledby="fjellkafe-opening-hours">
                 <ul className="space-y-1 text-foreground">
                   {fjellkafeHours.rows.map((r) => (
                     <li key={r.label}><span className="font-semibold">{r.label}:</span> {r.text}</li>

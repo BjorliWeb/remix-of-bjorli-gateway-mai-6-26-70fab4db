@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import raw from '@/generated/food-content.json';
-import { markFoodTranslationsForReview, parseFoodSnapshot, publicFoodSource, venueFromSnapshot } from './content';
+import { markFoodTranslationsForReview, parseFoodSnapshot, publicFoodSource, sameContent, venueFromSnapshot } from './content';
 import { fjellkafeView, foodOpeningDisplay } from './views';
 import type { FoodSnapshot } from './types';
 
@@ -104,4 +104,26 @@ describe('published food snapshot', () => {
     expect(display.rows.map((row) => row.text)).toEqual(['Stengt', '18:00–02:00 (neste dag)']);
     expect(display.rows.map((row) => row.label).join(' ')).toContain('2027');
   });
+
+  it('treats content as unchanged when only the field order differs (database draft vs published)', () => {
+    const snapshot = parseFoodSnapshot(raw);
+    const published = venueFromSnapshot(snapshot, 'fjellkafe');
+    // jsonb returns object keys ordered by length, then bytes.
+    const jsonbOrder = (value: unknown): unknown => Array.isArray(value) ? value.map(jsonbOrder)
+      : value && typeof value === 'object' ? Object.fromEntries(Object.entries(value as Record<string, unknown>)
+        .sort(([a], [b]) => a.length - b.length || (a < b ? -1 : 1)).map(([k, v]) => [k, jsonbOrder(v)])) : value;
+    const draft = jsonbOrder(structuredClone(published)) as typeof published;
+    expect(JSON.stringify(draft)).not.toBe(JSON.stringify(published));
+    expect(sameContent(draft, published)).toBe(true);
+    // Saving the draft with only new opening hours must not flag the five translations.
+    const edited = structuredClone(published);
+    edited.opening.weekly = [{ id: 'w3', weekday: 3, closed: false, intervals: [{ id: 'i', open: '10:00', close: '17:00', closesNextDay: false }] }];
+    const saved = markFoodTranslationsForReview(draft, edited);
+    expect(Object.values(saved.translations).map((t) => t.status)).toEqual(Object.values(published.translations).map((t) => t.status));
+    // A real change to the Norwegian text still flags them.
+    edited.translations.no.description = `${edited.translations.no.description} Endret.`;
+    expect(markFoodTranslationsForReview(draft, edited).translations.en.status).toBe('needs_review');
+    expect(sameContent({ a: 1 }, { a: 2 })).toBe(false);
+  });
 });
+
