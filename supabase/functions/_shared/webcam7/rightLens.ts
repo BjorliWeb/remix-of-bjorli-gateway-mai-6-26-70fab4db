@@ -34,10 +34,10 @@ export interface RightDecision {
 }
 
 export const RIGHT_THRESHOLDS = {
-  minMeanLuma: 75, // dusk/night/IR frames lack reliable structure
-  maxMeanLuma: 140, // water drops / glare on the lens wash the frame out
+  minMeanLuma: 25, // same darkness floor as webcam 6; lens checks still apply
+  maxMeanLuma: 255, // full decoded luminance range, as for webcam 6
   minRoofRatio: 0.8, // left-lens roof frames measure 0.13-0.5
-  maxRoofRatio: 1.4, // >1.4 seen only on snow-streak / IR night frames
+  maxRoofRatio: Infinity, // bright snow is not a wrong-lens signal; require finite data
   minScoreRight: 0.2,
   minMargin: 0.15, // scoreRight - scoreLeft
   maxPoleX: 0.02, // pole sits in the first ~1 % of the width on right frames
@@ -48,7 +48,7 @@ export function classifyRight(f: RightFeatures, th = RIGHT_THRESHOLDS): RightDec
   if (!(f.meanLuma >= th.minMeanLuma)) return { approved: false, reason: 'too_dark' };
   if (f.meanLuma > th.maxMeanLuma) return { approved: false, reason: 'overexposed' };
   if (!(f.roofRatio >= th.minRoofRatio)) return { approved: false, reason: 'roof_present' };
-  if (f.roofRatio > th.maxRoofRatio) return { approved: false, reason: 'roof_ratio_abnormal' };
+  if (!Number.isFinite(f.roofRatio) || f.roofRatio > th.maxRoofRatio) return { approved: false, reason: 'roof_ratio_abnormal' };
   if (!(f.scoreRight >= th.minScoreRight)) return { approved: false, reason: 'low_right_score' };
   if (!(f.scoreRight - f.scoreLeft >= th.minMargin)) return { approved: false, reason: 'low_margin' };
   if (!(f.poleX <= th.maxPoleX && f.poleContrast >= th.minPoleContrast)) {

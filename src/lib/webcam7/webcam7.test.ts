@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { classifyRight, type RightFeatures } from './rightLens';
+import { classifyRight, RIGHT_THRESHOLDS, type RightFeatures } from './rightLens';
+import { classifyRight as classifyDeployedRight, RIGHT_THRESHOLDS as DEPLOYED_THRESHOLDS } from '../../../supabase/functions/_shared/webcam7/rightLens';
+import { THRESHOLDS as LEFT_THRESHOLDS } from '../../../supabase/functions/webcam6-refresh/lensFilter';
 import { EMPTY_STATE, runBatch, planRun, applyOutcome, type Outcome, type SourceItem } from './processor';
 import tuning from './__fixtures__/tuning-20261209-10.json';
 import testSet from './__fixtures__/test-20261203-08.json';
@@ -17,6 +19,34 @@ const right = (hash: string, path = `p-${hash}`): Outcome => ({
 const left = (hash: string): Outcome => ({ kind: 'not_right', hash, reason: 'roof_present' });
 
 describe('right-lens filter on recorded frames', () => {
+  const clearRight: RightFeatures = { scoreLeft: 0, scoreRight: 0.4, roofRatio: 1, meanLuma: 110, poleX: 0.01, poleContrast: 0.05 };
+  it('uses the same darkness floor as the left lens, without weakening lens identification', () => {
+    expect(RIGHT_THRESHOLDS.minMeanLuma).toBe(LEFT_THRESHOLDS.minMeanLuma);
+    expect(classifyRight({ ...clearRight, meanLuma: 25 }).approved).toBe(true);
+    expect(classifyRight({ ...clearRight, meanLuma: 24.99 })).toEqual({ approved: false, reason: 'too_dark' });
+  });
+  it('does not reject positively identified right frames for bright snow or high luminance alone', () => {
+    expect(classifyRight({ ...clearRight, roofRatio: 1.68, meanLuma: 180 }).approved).toBe(true);
+    expect(classifyRight({ ...clearRight, roofRatio: Infinity }).approved).toBe(false);
+    expect(classifyRight({ ...clearRight, roofRatio: NaN }).approved).toBe(false);
+  });
+  it('accepts the recorded 19 December 11:30 Oslo right frame previously rejected for snow contrast', () => {
+    expect(classifyRight({ scoreLeft: 0.09404770893396854, scoreRight: 0.2633234578259413,
+      roofRatio: 1.4913683501124784, meanLuma: 117.8216178591581,
+      poleX: 0.00875, poleContrast: 0.13211065935371463 })).toEqual({ approved: true, reason: 'right_lens' });
+  });
+  it('keeps ambiguous structure and missing poles rejected', () => {
+    expect(classifyRight({ ...clearRight, scoreRight: 0.19 }).approved).toBe(false);
+    expect(classifyRight({ ...clearRight, scoreLeft: 0.3 }).approved).toBe(false);
+    expect(classifyRight({ ...clearRight, poleX: 0.07875 }).approved).toBe(false);
+  });
+  it('keeps the deployed filter identical to the tested copy', () => {
+    expect(DEPLOYED_THRESHOLDS).toEqual(RIGHT_THRESHOLDS);
+    for (const row of [...tuning, ...testSet, clearRight, { ...clearRight, meanLuma: 25 },
+      { ...clearRight, roofRatio: 1.68 }, { ...clearRight, roofRatio: Infinity }]) {
+      expect(classifyDeployedRight(row)).toEqual(classifyRight(row));
+    }
+  });
   const evaluate = (rows: Row[]) => {
     const r = { rightOk: 0, rightMissed: 0, falseApprovals: [] as string[] };
     for (const row of rows) {
