@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -17,7 +17,25 @@ import { clearInviteTokenHash, getInviteTokenHash } from '@/lib/auth/inviteLink'
  * invitation was sent, and Auth enforces its own password policy server-side.
  */
 
-type Status = 'confirm' | 'verifying' | 'password' | 'invalid';
+type Status = 'confirm' | 'verifying' | 'checking' | 'password' | 'invalid' | 'expired';
+
+/**
+ * How the page was entered, read at module evaluation (before auth-js clears the hash).
+ * - Scanner-safe link: #token_hash=…&type=invite (captured in main.tsx) → «Godta invitasjonen».
+ * - Auth's own verify link: Auth has already spent the token and redirects here with
+ *   #access_token=…&type=invite. The invitee is signed in, so go straight to the password step.
+ * - Auth error redirect: #error_code=otp_expired (the link was used, e.g. by a mail scanner, or is too old).
+ */
+const ENTRY: { callback: boolean; errorCode: string | null } = (() => {
+  if (typeof window === 'undefined') return { callback: false, errorCode: null };
+  const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+  const query = new URLSearchParams(window.location.search);
+  const type = query.get('type') ?? hash.get('type');
+  return {
+    callback: type === 'invite' && (hash.has('access_token') || query.has('code')),
+    errorCode: hash.get('error_code') ?? query.get('error_code'),
+  };
+})();
 
 export const MIN_PASSWORD_LENGTH = 12;
 
@@ -30,11 +48,26 @@ const passwordError = (message: string, code?: string): string => {
 
 const AdminAcceptInvite = () => {
   const navigate = useNavigate();
-  const [status, setStatus] = useState<Status>(() => (getInviteTokenHash() ? 'confirm' : 'invalid'));
+  const [status, setStatus] = useState<Status>(() => (
+    getInviteTokenHash() ? 'confirm' : ENTRY.callback ? 'checking' : ENTRY.errorCode === 'otp_expired' ? 'expired' : 'invalid'
+  ));
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+
+  // Auth's own invite link: the session from the redirect unlocks the password step.
+  useEffect(() => {
+    if (!ENTRY.callback || getInviteTokenHash()) return;
+    let active = true;
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+      if (active && session && (event === 'SIGNED_IN' || event === 'INITIAL_SESSION')) setStatus('password');
+    });
+    void supabase.auth.getSession().then(({ data }) => {
+      if (active) setStatus((prev) => (prev === 'checking' ? (data.session ? 'password' : 'invalid') : prev));
+    });
+    return () => { active = false; sub.subscription.unsubscribe(); };
+  }, []);
 
   const accept = async () => {
     const tokenHash = getInviteTokenHash();
@@ -72,6 +105,18 @@ const AdminAcceptInvite = () => {
       <h1 className="font-display text-2xl font-semibold mb-1 text-foreground">Invitasjon til bjorli.no</h1>
       <p className="text-sm text-muted-foreground mt-4 mb-6">Du er invitert som matredaktør. Du kan oppdatere åpningstider, menyer, bilder og meny-PDF for serveringsstedene. Trykk på knappen for å velge passord og sette opp tofaktor.</p>
       <Button className="w-full" disabled={status === 'verifying'} onClick={accept}>{status === 'verifying' ? 'Kontrollerer lenken …' : 'Godta invitasjonen'}</Button>
+    </>);
+  }
+
+  if (status === 'checking') {
+    return card(<p className="text-sm text-muted-foreground">Kontrollerer invitasjonen …</p>);
+  }
+
+  if (status === 'expired') {
+    return card(<>
+      <h1 className="font-display text-2xl font-semibold mb-1 text-foreground">Invitasjon til bjorli.no</h1>
+      <p className="text-sm text-muted-foreground mt-4 mb-6">Invitasjonslenken er allerede brukt eller utløpt. Det skjer også når et e-postprogram åpner lenken automatisk for å sjekke den. Be administratoren trykke «Send ny invitasjon», og åpne bare den nyeste e-posten.</p>
+      <Button className="w-full" variant="outline" onClick={() => navigate('/admin/login')}>Til innlogging</Button>
     </>);
   }
 
