@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import type { ComponentType } from 'react';
 
 const { authMock, navigateMock } = vi.hoisted(() => ({
-  authMock: { verifyOtp: vi.fn(), updateUser: vi.fn() },
+  authMock: { verifyOtp: vi.fn(), updateUser: vi.fn(), getSession: vi.fn(), onAuthStateChange: vi.fn() },
   navigateMock: vi.fn(),
 }));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { auth: authMock } }));
@@ -21,7 +21,11 @@ const loadPage = async (url: string): Promise<ComponentType> => {
 };
 const renderPage = (Page: ComponentType) => render(<MemoryRouter><Page /></MemoryRouter>);
 
-beforeEach(() => { vi.clearAllMocks(); });
+beforeEach(() => {
+  vi.clearAllMocks();
+  authMock.onAuthStateChange.mockReturnValue({ data: { subscription: { unsubscribe: vi.fn() } } });
+  authMock.getSession.mockResolvedValue({ data: { session: null } });
+});
 
 describe('AdminAcceptInvite', () => {
   it('does not spend the token on page load; only the button does', async () => {
@@ -71,4 +75,27 @@ describe('AdminAcceptInvite', () => {
     await waitFor(() => expect(navigateMock).toHaveBeenCalledWith('/admin/mfa', { replace: true }));
     expect(authMock.updateUser).toHaveBeenCalledWith({ password: 'fjellkafe-onsdag' });
   });
+
+  it('accepts Auth\'s own invite link: the redirect session goes straight to the password step', async () => {
+    authMock.getSession.mockResolvedValue({ data: { session: { user: { id: 'u' } } } });
+    const Page = await loadPage('/admin/invitasjon/#access_token=a&refresh_token=b&expires_in=3600&token_type=bearer&type=invite');
+    renderPage(Page);
+    await screen.findByRole('heading', { name: 'Velg passord' });
+    expect(authMock.verifyOtp).not.toHaveBeenCalled();
+  });
+
+  it('explains an expired or scanner-used link from Auth\'s error redirect', async () => {
+    const Page = await loadPage('/admin/invitasjon/#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired');
+    renderPage(Page);
+    expect(screen.getByText(/automatisk for å sjekke den/)).toBeTruthy();
+  });
+
+  it('never unlocks the password step for a signed-in visitor without an invite callback', async () => {
+    authMock.getSession.mockResolvedValue({ data: { session: { user: { id: 'admin' } } } });
+    const Page = await loadPage('/admin/invitasjon/');
+    renderPage(Page);
+    expect(screen.getByText(/ugyldig, allerede brukt eller utløpt/)).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Velg passord' })).toBeNull();
+  });
 });
+
