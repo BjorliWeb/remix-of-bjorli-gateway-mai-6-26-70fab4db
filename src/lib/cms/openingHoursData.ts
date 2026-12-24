@@ -43,7 +43,8 @@ export const getOpeningHoursData = (
     title: page.title,
     subtitle: page.subtitle,
     statusNow: page.statusNow,
-    sections: buildSections(locale, today),
+    // Hide the completed early-season card from both React and prerendered HTML.
+    sections: buildSections(locale, today).filter((section) => section.id !== 'early' || !section.past),
     // Ski-lift facts remain in season.ts and are outside the food editor.
     hours: [page.shop],
     fjellkafe: foodOpeningDisplay(venueFromSnapshot(snapshot, 'fjellkafe'), locale, today),

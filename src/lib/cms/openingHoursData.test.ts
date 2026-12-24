@@ -3,6 +3,16 @@ import { LOCALES } from '@/i18n/locales/types';
 import { getOpeningHoursData } from './openingHoursData';
 
 describe('/apningstider page data', () => {
+  it.each(LOCALES)('%s: early-season card disappears after its last date; other sections remain', (l) => {
+    const lastDay = getOpeningHoursData(l, '2026-12-13').sections;
+    const nextDay = getOpeningHoursData(l, '2026-12-14').sections;
+    expect(lastDay.some((s) => s.id === 'early')).toBe(true);
+    expect(nextDay.map((s) => s.id)).toEqual(lastDay.filter((s) => s.id !== 'early').map((s) => s.id));
+    expect(nextDay.some((s) => s.id === 'christmas')).toBe(true);
+    expect(nextDay.some((s) => s.id === 'mini')).toBe(true);
+    expect(getOpeningHoursData(l, '2026-12-24').sections.some((s) => s.id === 'early')).toBe(false);
+  });
+
   it.each(LOCALES)('%s: Heiskroa line is replaced by Bjorli Fjellkafe; shop line kept', (l) => {
     const d = getOpeningHoursData(l, '2026-11-27');
     expect(d.hours.join(' ')).not.toMatch(/Heiskroa/);
