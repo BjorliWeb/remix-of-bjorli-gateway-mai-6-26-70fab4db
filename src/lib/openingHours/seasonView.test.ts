@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LOCALES, type Locale } from '@/i18n/locales/types';
-import { SOCIAL_LINKS, buildSections, fjellkafeNovemberActive, fjellkafeNovemberRows, openingHoursCopy } from './seasonView';
+import { SOCIAL_LINKS, buildSections, publicOpeningSections, CHRISTMAS_CARD_EXPIRES_AT, fjellkafeNovemberActive, fjellkafeNovemberRows, openingHoursCopy } from './seasonView';
 
 const ORDER = ['early', 'christmas', 'regular', 'winterBreak', 'easter', 'closing', 'evening', 'mini', 'disclaimer'];
 const all = (l: Locale, today = '2026-11-26') => buildSections(l, today);
@@ -113,5 +113,17 @@ describe('Bjorli Fjellkafe', () => {
     expect(c.fjellkafe).toMatch(/Bjorli Fjellkafe/);
     expect(c.loungen).toMatch(/2026/);
     expect(c.loungen).not.toMatch(/\d{1,2}\.\s|\d{2}[.:]\d{2}/); // no invented date or time
+  });
+});
+
+
+describe('public holiday card visibility', () => {
+  it.each(LOCALES)('%s: Christmas hides exactly at 21:00 Oslo on 3 January', (l) => {
+    const before = publicOpeningSections(l, '2027-01-03', CHRISTMAS_CARD_EXPIRES_AT - 1);
+    const after = publicOpeningSections(l, '2027-01-03', CHRISTMAS_CARD_EXPIRES_AT);
+    expect(before.some((s) => s.id === 'christmas')).toBe(true);
+    expect(after.map((s) => s.id)).toEqual(before.filter((s) => s.id !== 'christmas').map((s) => s.id));
+    expect(publicOpeningSections(l, '2027-01-04').some((s) => s.id === 'christmas')).toBe(false);
+    expect(after.some((s) => s.id === 'evening')).toBe(true);
   });
 });
