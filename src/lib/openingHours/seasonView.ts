@@ -457,6 +457,16 @@ export const buildSections = (locale: Locale, today: string): Section[] => {
   ];
 };
 
+/** Shared public card visibility for every language, React and prerender. */
+export const CHRISTMAS_CARD_EXPIRES_AT = Date.parse('2027-01-03T21:00:00+01:00');
+
+export const publicOpeningSections = (locale: Locale, today: string, now = Date.now()): Section[] =>
+  buildSections(locale, today).filter((section) => {
+    if (section.id === 'early') return !section.past;
+    if (section.id === 'christmas') return today < CHRISTMAS.end || (today === CHRISTMAS.end && now < CHRISTMAS_CARD_EXPIRES_AT);
+    return true;
+  });
+
 /** Bjorli Fjellkafe November hours as display rows (only until 30 Nov 2026). */
 export const fjellkafeNovemberRows = (locale: Locale): Row[] => {
   const c = openingHoursCopy(locale);

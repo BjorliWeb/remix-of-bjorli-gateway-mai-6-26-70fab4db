@@ -8,7 +8,7 @@
  */
 import type { Locale } from '@/i18n/locales/types';
 import { translations } from '@/i18n/legacyTranslations';
-import { buildSections, type Section } from '@/lib/openingHours/seasonView';
+import { publicOpeningSections, type Section } from '@/lib/openingHours/seasonView';
 import { osloToday } from '@/lib/openingHours/season';
 import { getPublishedFoodSnapshot } from '@/lib/food/published';
 import { foodOpeningDisplay, type FoodOpeningDisplay } from '@/lib/food/views';
@@ -43,8 +43,7 @@ export const getOpeningHoursData = (
     title: page.title,
     subtitle: page.subtitle,
     statusNow: page.statusNow,
-    // Hide the completed early-season card from both React and prerendered HTML.
-    sections: buildSections(locale, today).filter((section) => section.id !== 'early' || !section.past),
+    sections: publicOpeningSections(locale, today),
     // Ski-lift facts remain in season.ts and are outside the food editor.
     hours: [page.shop],
     fjellkafe: foodOpeningDisplay(venueFromSnapshot(snapshot, 'fjellkafe'), locale, today),

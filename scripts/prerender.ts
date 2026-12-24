@@ -61,7 +61,7 @@ import { getHomepageData } from '../src/lib/cms/homepageData';
 import { getSkiCenterData } from '../src/lib/cms/skiCenterData';
 import { alpineFactsHtml, nordicPageHtml, trailMapPageHtml, weatherNordicHtml } from './lib/resortFactsHtml';
 import { getOpeningHoursData } from '../src/lib/cms/openingHoursData';
-import { openingHoursCopy } from '../src/lib/openingHours/seasonView';
+import { openingHoursCopy, publicOpeningSections } from '../src/lib/openingHours/seasonView';
 import { osloToday } from '../src/lib/openingHours/season';
 import { formatFoodPrice } from '../src/lib/food/openingHours';
 import { getSkiSchoolData } from '../src/lib/cms/skiSchoolData';
@@ -452,6 +452,12 @@ const campaignBlock = (locale: Locale): string => {
 
 const homeBodySkeleton = (locale: Locale): string => {
   const data = getHomepageData(locale);
+  const christmas = publicOpeningSections(locale, osloToday()).find((section) => section.id === 'christmas');
+  const christmasHtml = christmas ? `
+    <section data-opening-section="christmas" aria-labelledby="home-christmas-hours" class="mx-auto mt-5 w-full max-w-4xl bg-card rounded-xl p-6 shadow-md border border-border">
+      <h2 id="home-christmas-hours" class="font-display text-xl font-bold text-foreground leading-tight mb-3">${escapeHtml(christmas.title)}</h2>
+      <ul class="space-y-2">${christmas.rows.map((r) => `<li class="text-foreground leading-relaxed${r.highlight ? ' rounded-lg bg-secondary/10 px-3 py-2' : ''}">${r.label ? `<strong>${escapeHtml(r.label)}:</strong> ` : ''}${escapeHtml(r.text)}</li>`).join('')}</ul>
+    </section>` : '';
   const cards = data.planning.cards
     .map(
       (c) =>
@@ -484,6 +490,7 @@ const homeBodySkeleton = (locale: Locale): string => {
       </div>
     </section>
     <nav aria-label="${escapeHtml(PRACTICAL_SHORTCUTS_LABEL[locale] ?? PRACTICAL_SHORTCUTS_LABEL.no)}" class="bg-muted"><ul class="mx-auto grid max-w-[1280px] grid-cols-2 md:grid-cols-4 gap-2 md:gap-3 px-5 sm:px-6 md:px-10 py-4 md:py-5">${shortcuts}</ul></nav>
+    ${christmasHtml}
     <div style="max-width:960px;margin:0 auto;padding:0 1.25rem">
     <section style="margin:2.5rem 0">
       <h2 style="font-size:1.5rem;margin:0 0 0.25rem">${escapeHtml(data.intro.title)}</h2>

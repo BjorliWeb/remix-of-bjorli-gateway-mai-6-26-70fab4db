@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   Mountain,
@@ -11,7 +11,10 @@ import {
 } from 'lucide-react';
 import { loadSupabase } from '@/integrations/supabase/lazy';
 import { useLanguage } from '@/i18n/LanguageContext';
-import { useLocalizedPath } from '@/i18n/useLocalizedPath';
+import { useLocalizedPath, stripLocalePrefix } from '@/i18n/useLocalizedPath';
+import { publicOpeningSections } from '@/lib/openingHours/seasonView';
+import { osloToday } from '@/lib/openingHours/season';
+import { useChristmasCardExpiry } from '@/hooks/useChristmasCardExpiry';
 import type { Dictionary } from '@/i18n/locales/types';
 import { fill } from '@/i18n/fill';
 import type { CmsStatusSection } from '@/lib/cms';
@@ -110,6 +113,11 @@ const LiveStatusCards = ({
   const { locale, d } = useLanguage();
   const language = locale;
   const lp = useLocalizedPath();
+  const { pathname } = useLocation();
+  useChristmasCardExpiry();
+  const christmas = stripLocalePrefix(pathname).path === '/'
+    ? publicOpeningSections(locale, osloToday()).find((s) => s.id === 'christmas')
+    : undefined;
   const [rows, setRows] = useState<StatusRow[] | null>(null);
   const { status: fnugg, state: fnuggState, hasLiveData } = useBjorliStatus();
 
@@ -261,6 +269,22 @@ const LiveStatusCards = ({
             );
           })}
           </div>
+          {christmas && (
+            <section data-opening-section="christmas" aria-labelledby="home-christmas-hours"
+              className="mt-5 w-full max-w-4xl bg-card rounded-xl p-6 shadow-md border border-border">
+              <div className="flex items-start gap-3 mb-3">
+                <Clock className="h-6 w-6 text-secondary shrink-0 mt-0.5" aria-hidden />
+                <h2 id="home-christmas-hours" className="font-display text-xl font-bold text-foreground leading-tight">{christmas.title}</h2>
+              </div>
+              <ul className="space-y-2">
+                {christmas.rows.map((r, i) => (
+                  <li key={i} className={`text-foreground leading-relaxed ${r.highlight ? 'rounded-lg bg-secondary/10 px-3 py-2' : ''}`}>
+                    {r.label && <span className="font-semibold">{r.label}: </span>}{r.text}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           {/* Today's food & drink hours from the published food editor content. */}
           <FoodTodayStatus locale={locale} />
         </div>
