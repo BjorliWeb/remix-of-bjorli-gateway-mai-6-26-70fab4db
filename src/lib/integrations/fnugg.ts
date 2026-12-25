@@ -359,6 +359,8 @@ export interface FnuggBlogPostSource {
   thumbnail?: string;
   /** Nested map of original and resized post images. */
   images?: Record<string, unknown>;
+  /** Live Fnugg posts use a URL string; documented embedded videos can be objects. */
+  video?: unknown;
 }
 
 export interface FnuggSearchHit {
@@ -378,6 +380,34 @@ export interface BjorliFnuggPost {
   date: string | null;
   modified: string | null;
   imageUrl: string | null;
+  video: FnuggPostVideo | null;
+}
+
+export type FnuggPostVideo = { kind: 'direct'; url: string } | { kind: 'source-link' };
+
+/**
+ * Only play HTTPS media hosted by Fnugg in Bjorli's own upload directory.
+ * Do not create arbitrary iframes, proxy media or load third-party players.
+ * Documented provider objects may be viewed on the original Fnugg page.
+ */
+export function normalizeFnuggVideo(raw: unknown): FnuggPostVideo | null {
+  const value = typeof raw === 'string' ? raw
+    : raw && typeof raw === 'object' && 'url' in raw ? raw.url : null;
+  if (typeof value !== 'string' || !value.trim()) return null;
+  try {
+    const url = new URL(value);
+    if (url.protocol !== 'https:' || url.username || url.password || url.port) return null;
+    if (url.hostname === 'fnugg.no' &&
+        url.pathname.startsWith('/content/uploads/sites/177/') &&
+        /\.(mov|mp4|m4v|webm)$/i.test(url.pathname)) {
+      return { kind: 'direct', url: url.href };
+    }
+    // The link destination is always our fixed Fnugg source, never the
+    // untrusted URL. Unsupported HTTPS videos remain accessible there.
+    return { kind: 'source-link' };
+  } catch {
+    return null;
+  }
 }
 
 const pickString = (
@@ -448,7 +478,8 @@ export function normalizeFnuggPost(hit: FnuggSearchHit | null | undefined): Bjor
     if (typeof value !== 'string') return false;
     try { return new URL(value).protocol === 'https:'; } catch { return false; }
   }) ?? null;
-  if (!id && !title && !text) return null;
+  const video = normalizeFnuggVideo(src.video);
+  if (!id && !title && !text && !video) return null;
   return {
     id: id || `${date ?? 'post'}-${(title ?? '').slice(0, 16)}`,
     title,
@@ -457,6 +488,7 @@ export function normalizeFnuggPost(hit: FnuggSearchHit | null | undefined): Bjor
     date,
     modified,
     imageUrl,
+    video,
   };
 }
 

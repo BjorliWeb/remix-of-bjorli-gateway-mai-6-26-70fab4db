@@ -84,6 +84,11 @@ const da: Dictionary = {
     noUpdate: 'Ingen ny driftsmeddelelse lige nu.',
     seeOpeningHours: 'Se åbningstider',
     photoAlt: 'Foto fra Bjorli Skisenter',
+    videoPlay: 'Afspil video',
+    videoLabel: 'Video fra Bjorli Skisenter',
+    videoUnavailable: 'Videoen kan ikke afspilles her.',
+    videoOnFnugg: 'Se video på Fnugg',
+    fnuggSource: 'Kilde: Fnugg',
     originalNorwegian: 'Meddelelsen er på norsk.',
   },
   intro: {

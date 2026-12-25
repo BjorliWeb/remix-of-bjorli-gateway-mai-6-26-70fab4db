@@ -93,6 +93,11 @@ const en: Dictionary = {
     noUpdate: 'There’s no new update from the ski resort right now.',
     seeOpeningHours: 'See opening times',
     photoAlt: 'Photo from Bjorli Ski Resort',
+    videoPlay: 'Play video',
+    videoLabel: 'Video from Bjorli Ski Resort',
+    videoUnavailable: 'The video cannot be played here.',
+    videoOnFnugg: 'Watch video on Fnugg',
+    fnuggSource: 'Source: Fnugg',
     originalNorwegian: 'This update is in Norwegian.',
   },
   intro: {

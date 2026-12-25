@@ -35,7 +35,7 @@ const SUPABASE_HOST = 'bbcondnkfxkylfmlektf.supabase.co';
  *   - GTM / GA4 (src/lib/analytics.ts), Ahrefs Analytics (index.html)
  *   - Cloudflare Turnstile (src/components/Turnstile.tsx)
  *   - Supabase REST/storage/functions/realtime (src/integrations/supabase)
- *   - Fnugg API (src/lib/integrations/fnugg.ts) + blog images
+ *   - Fnugg API (src/lib/integrations/fnugg.ts) + blog images/video
  *   - webcam.io widget (WebcamIoEmbed), IPCamLive iframes (WeatherWebcams)
  *   - Google Maps embed (GettingHere)
  * Fonts are self-hosted. Skiperformance and Outdooractive are plain links.
@@ -47,7 +47,7 @@ const CSP = [
   `img-src 'self' data: blob: https://${SUPABASE_HOST} https://www.googletagmanager.com https://*.google-analytics.com https://fnugg.no https://*.fnugg.no https://webcam.io https://*.webcam.io`,
   "font-src 'self'",
   `connect-src 'self' https://${SUPABASE_HOST} wss://${SUPABASE_HOST} https://api.fnugg.no https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://analytics.ahrefs.com https://challenges.cloudflare.com https://webcam.io https://*.webcam.io`,
-  "media-src 'self' blob: https://webcam.io https://*.webcam.io",
+  "media-src 'self' blob: https://fnugg.no https://webcam.io https://*.webcam.io",
   "frame-src https://challenges.cloudflare.com https://*.ipcamlive.com https://www.google.com https://webcam.io https://*.webcam.io https://skiappen.no https://www.skiappen.no",
   "worker-src 'self'",
   "manifest-src 'self'",

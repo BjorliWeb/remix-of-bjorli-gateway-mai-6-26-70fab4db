@@ -84,6 +84,11 @@ const no: Dictionary = {
     noUpdate: 'Ingen ny driftsmelding tilgjengelig akkurat nå.',
     seeOpeningHours: 'Se åpningstider',
     photoAlt: 'Bilde fra Bjorli Skisenter',
+    videoPlay: 'Spill av video',
+    videoLabel: 'Video fra Bjorli Skisenter',
+    videoUnavailable: 'Videoen kan ikke spilles av her.',
+    videoOnFnugg: 'Se video på Fnugg',
+    fnuggSource: 'Kilde: Fnugg',
     originalNorwegian: '',
   },
   intro: {
