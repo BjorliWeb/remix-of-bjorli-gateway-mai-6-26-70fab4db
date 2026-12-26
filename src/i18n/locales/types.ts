@@ -124,6 +124,11 @@ export interface Dictionary {
     noUpdate: string;
     seeOpeningHours: string;
     photoAlt: string;
+    videoPlay: string;
+    videoLabel: string;
+    videoUnavailable: string;
+    videoOnFnugg: string;
+    fnuggSource: string;
     /** Shown on non-Norwegian pages above an update written in Norwegian. Empty on NO. */
     originalNorwegian: string;
   };

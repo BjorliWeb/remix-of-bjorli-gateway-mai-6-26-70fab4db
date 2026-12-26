@@ -8,6 +8,7 @@ import { getAlerts, type CmsAlert, type Language } from '@/lib/cms';
 import { loadSupabase } from '@/integrations/supabase/lazy';
 import { useBjorliFnuggPosts } from '@/hooks/useBjorliFnuggPosts';
 import { type BjorliFnuggPost } from '@/lib/integrations/fnugg';
+import FnuggPostVideoPlayer from '@/components/FnuggPostVideoPlayer';
 
 /**
  * Live operational alert banner (Driftsmelding).
@@ -193,7 +194,7 @@ const LiveAlertBanner = ({ fallback }: { fallback: FallbackProps }) => {
     return null;
   }
 
-  if (!message && !fnuggPost?.title && !fnuggPost?.imageUrl) return null;
+  if (!message && !fnuggPost?.title && !fnuggPost?.imageUrl && !fnuggPost?.video) return null;
 
   const styles = LEVEL_STYLES[level];
   const Icon = styles.Icon;
@@ -232,8 +233,20 @@ const LiveAlertBanner = ({ fallback }: { fallback: FallbackProps }) => {
             <h2 className="font-heading text-xl md:text-2xl font-semibold text-foreground">{live.latestNews}</h2>
             {dateLine && <time dateTime={fnuggPost.date ?? undefined} className="text-sm text-muted-foreground">{dateLine}</time>}
           </header>
-          <div className={fnuggPost.imageUrl ? 'grid items-start gap-6 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] md:gap-10' : ''}>
-            {fnuggPost.imageUrl && <PostImage key={fnuggPost.imageUrl} src={fnuggPost.imageUrl} alt={title ?? live.photoAlt} />}
+          <div className={(fnuggPost.imageUrl || fnuggPost.video?.kind === 'direct') ? 'grid items-start gap-6 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] md:gap-10' : ''}>
+            {(fnuggPost.imageUrl || fnuggPost.video?.kind === 'direct') && (
+              <div className="min-w-0 space-y-4">
+                {fnuggPost.imageUrl && <PostImage key={fnuggPost.imageUrl} src={fnuggPost.imageUrl} alt={title ?? live.photoAlt} />}
+                {fnuggPost.video?.kind === 'direct' && (
+                  <FnuggPostVideoPlayer
+                    key={fnuggPost.id + ':' + fnuggPost.video.url}
+                    src={fnuggPost.video.url}
+                    live={live}
+                    sourceUrl={ALL_ALERTS_URL}
+                  />
+                )}
+              </div>
+            )}
             <div className="min-w-0 md:py-2">
               {/* The update itself is written in Norwegian by the ski centre and
                   shown as the original (marked lang="nb"); other languages get
@@ -245,8 +258,13 @@ const LiveAlertBanner = ({ fallback }: { fallback: FallbackProps }) => {
               {message && <div lang="nb" className="max-w-prose space-y-4 text-base md:text-lg leading-relaxed text-foreground/90 break-words">
                 {message.split(/\r?\n\s*\r?\n/).filter(Boolean).map((paragraph, index) => <p key={index} className="whitespace-pre-line">{paragraph}</p>)}
               </div>}
-              <a href={ALL_ALERTS_URL} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-secondary underline underline-offset-4 decoration-secondary/40 hover:decoration-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 rounded-sm">
-                {ctaLabel}<ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0" />
+              {fnuggPost.video?.kind === 'source-link' && (
+                <a href={ALL_ALERTS_URL} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-11 items-center underline underline-offset-4 text-base text-secondary">
+                  {live.videoOnFnugg}
+                </a>
+              )}
+              <a href={ALL_ALERTS_URL} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex min-h-11 items-center gap-2 text-base md:text-lg font-semibold text-secondary underline underline-offset-4 decoration-secondary/40 hover:decoration-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 rounded-sm">
+                {live.fnuggSource} · {ctaLabel}<ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0" />
               </a>
             </div>
           </div>

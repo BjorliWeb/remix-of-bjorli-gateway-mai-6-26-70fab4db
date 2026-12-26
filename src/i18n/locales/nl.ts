@@ -84,6 +84,11 @@ const nl: Dictionary = {
     noUpdate: 'Op dit moment geen nieuwe mededeling.',
     seeOpeningHours: 'Openingstijden bekijken',
     photoAlt: 'Foto van Bjorli Skisenter',
+    videoPlay: 'Video afspelen',
+    videoLabel: 'Video van Bjorli Skisenter',
+    videoUnavailable: 'De video kan hier niet worden afgespeeld.',
+    videoOnFnugg: 'Bekijk de video op Fnugg',
+    fnuggSource: 'Bron: Fnugg',
     originalNorwegian: 'Deze mededeling is in het Noors.',
   },
   intro: {

@@ -84,6 +84,11 @@ const de: Dictionary = {
     noUpdate: 'Derzeit keine neue Betriebsmeldung.',
     seeOpeningHours: 'Öffnungszeiten ansehen',
     photoAlt: 'Foto von Bjorli Skisenter',
+    videoPlay: 'Video abspielen',
+    videoLabel: 'Video vom Skigebiet Bjorli',
+    videoUnavailable: 'Das Video kann hier nicht abgespielt werden.',
+    videoOnFnugg: 'Video auf Fnugg ansehen',
+    fnuggSource: 'Quelle: Fnugg',
     originalNorwegian: 'Diese Meldung ist auf Norwegisch.',
   },
   intro: {
