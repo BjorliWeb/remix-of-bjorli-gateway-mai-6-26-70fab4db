@@ -5,7 +5,7 @@ import { PlayCircle, X } from 'lucide-react';
 import { Dialog, DialogPortal, DialogOverlay, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/i18n/LanguageContext';
-import { GUIDE_COPY as C, GUIDE_STEPS, LIFT_PASS_URL, isGuideVisible, type GuideStep } from '@/lib/seasonPassGuide';
+import { GUIDE_COPY as C, GUIDE_HOME_CARD_CLASS, GUIDE_HOME_POSTER_CLASS, GUIDE_VIDEO_POSTER, GUIDE_STEPS, LIFT_PASS_URL, isGuideVisible, type GuideStep } from '@/lib/seasonPassGuide';
 
 const usePrefersReducedMotion = () => {
   const [reduced, setReduced] = useState(false);
@@ -158,13 +158,23 @@ export default function SeasonPassGuideLink({
       open={open}
       onOpenChange={setOpen}
       steps={steps}
-      trigger={<button
+      trigger={variant === 'home' ? (
+        <button type="button" data-heiskort-guide className={`${GUIDE_HOME_CARD_CLASS} ${className}`}>
+          <img src={GUIDE_VIDEO_POSTER} alt="" width={540} height={960} decoding="async" className={GUIDE_HOME_POSTER_CLASS} />
+          <span className="min-w-0 flex-1">
+            <span className="block text-base font-semibold leading-tight">{C.homeLink}</span>
+            <span className="mt-1 block text-sm text-snow/90">{C.homeDetail}</span>
+          </span>
+          <PlayCircle aria-hidden className="h-8 w-8 shrink-0" />
+        </button>
+      ) : (<button
         type="button"
+        data-heiskort-guide
         className={`inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${className}`}
       >
         <PlayCircle className="h-4 w-4 shrink-0" aria-hidden />
-        {variant === 'home' ? C.homeLink : C.skiCenterLink}
-      </button>}
+        {C.skiCenterLink}
+      </button>)}
     />
   );
 }

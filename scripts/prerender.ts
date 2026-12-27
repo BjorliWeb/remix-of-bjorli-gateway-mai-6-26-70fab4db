@@ -30,6 +30,7 @@
  * that snapshot: approved admin events are included (archived ones noindex) and
  * prerendered with the same status rule as the live listing.
  */
+import { GUIDE_COPY, GUIDE_HOME_CARD_CLASS, GUIDE_HOME_POSTER_CLASS, GUIDE_VIDEO_POSTER, GUIDE_VIDEO_SRC, isGuideVisible } from '../src/lib/seasonPassGuide';
 import { PRACTICAL_SHORTCUTS, PRACTICAL_SHORTCUTS_LABEL } from '../src/lib/practicalShortcuts';
 import { TRAILS, TRAIL_COPY, trailId, trailSummary } from '../src/lib/trails/trails';
 import { mkdirSync, readFileSync, writeFileSync, existsSync, readdirSync, statSync } from 'node:fs';
@@ -450,6 +451,18 @@ const campaignBlock = (locale: Locale): string => {
     </section>`;
 };
 
+// The static version is a direct MP4 link; React replaces it with the
+// accessible, click-to-play dialog. Both use the same Norwegian-only gate.
+const guideLinkHtml = (locale: Locale, home = false): string => {
+  if (!isGuideVisible(locale)) return '';
+  if (!home) return `<p class="mt-4"><a data-heiskort-guide href="${GUIDE_VIDEO_SRC}" class="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4">${escapeHtml(GUIDE_COPY.skiCenterLink)}</a></p>`;
+  return `<a data-heiskort-guide href="${GUIDE_VIDEO_SRC}" class="${GUIDE_HOME_CARD_CLASS}">
+    <img src="${GUIDE_VIDEO_POSTER}" alt="" width="540" height="960" decoding="async" class="${GUIDE_HOME_POSTER_CLASS}" />
+    <span class="min-w-0 flex-1"><span class="block text-base font-semibold leading-tight">${escapeHtml(GUIDE_COPY.homeLink)}</span><span class="mt-1 block text-sm text-snow/90">${escapeHtml(GUIDE_COPY.homeDetail)}</span></span>
+    <svg aria-hidden="true" class="h-8 w-8 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4V8Z"/></svg>
+  </a>`;
+};
+
 const homeBodySkeleton = (locale: Locale): string => {
   const data = getHomepageData(locale);
   const christmas = publicOpeningSections(locale, osloToday()).find((section) => section.id === 'christmas');
@@ -486,6 +499,7 @@ const homeBodySkeleton = (locale: Locale): string => {
             <a href="${escapeHtml(data.hero.liftPassUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center h-12 px-7 rounded-full bg-cta text-cta-foreground font-semibold w-full sm:w-auto">${escapeHtml(data.hero.ctaLiftPass)}</a>
             <a href="${escapeHtml(localizeHref('/overnatting', locale))}" class="inline-flex items-center justify-center h-12 px-7 rounded-full border border-snow/40 text-snow font-semibold w-full sm:w-auto">${escapeHtml(data.hero.ctaStay)}</a>
           </div>
+          ${guideLinkHtml(locale, true)}
         </div>
       </div>
     </section>
@@ -531,6 +545,7 @@ const skiCenterBodySkeleton = (locale: Locale): string => {
       <h2 style="font-size:1.25rem;margin:0 0 0.5rem">${escapeHtml(data.liftPass.heading)}</h2>
       <p style="line-height:1.6;max-width:65ch;color:#334;margin:0 0 1rem">${escapeHtml(data.liftPass.support)}</p>
       <a href="${escapeHtml(data.liftPass.url)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:0.65rem 1rem;background:#003b4b;color:#fff;text-decoration:none;border-radius:0.375rem">${escapeHtml(data.liftPass.cta)}</a>
+      ${guideLinkHtml(locale)}
     </section>
     <section style="margin:0 0 2rem">
       <h2 style="font-size:1.25rem;margin:0 0 0.5rem">${escapeHtml(data.trailMap.caption)}</h2>
@@ -568,7 +583,7 @@ const subPageBodySkeleton = (slug: 'heiskort', locale: Locale): string => {
     <ul style="margin:0 0 1.5rem;padding-left:1.25rem;line-height:1.7">\n${highlights}
     </ul>
     <div style="margin:0 0 1.5rem">\n${ctas}
-    </div>${faq}`;
+    </div>${guideLinkHtml(locale)}${faq}`;
   return skeletonShell({ locale, canonical: slug, main });
 };
 
@@ -682,6 +697,7 @@ const bodySkeleton = (opts: {
 }): string => {
   const { locale, title, description, canonical, lead } = opts;
   if (canonical === 'home') return homeBodySkeleton(locale);
+  if (canonical === 'vinter') return skeletonShell({ locale, canonical, main: fallbackBodySkeleton({ locale, title, description, canonical, lead }) + guideLinkHtml(locale) });
   if (canonical === 'skisenter') return skiCenterBodySkeleton(locale);
   if (canonical === 'heiskort') return subPageBodySkeleton('heiskort', locale);
   if (canonical === 'apningstider') return openingHoursBodySkeleton(locale);
