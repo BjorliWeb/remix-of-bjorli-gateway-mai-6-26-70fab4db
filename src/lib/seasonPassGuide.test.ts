@@ -1,17 +1,38 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { GUIDE_ENABLED, GUIDE_STEPS, GUIDE_VIDEO_POSTER, GUIDE_VIDEO_SRC, LIFT_PASS_URL, isGuideVisible, type GuideStep } from './seasonPassGuide';
+import { LOCALES } from '@/i18n/locales/types';
+import { GUIDE_ENABLED, GUIDE_EN_VIDEO_SRC, GUIDE_EN_VIDEO_POSTER, getGuide, GUIDE_STEPS, GUIDE_VIDEO_POSTER, GUIDE_VIDEO_SRC, LIFT_PASS_URL, LIFT_PASS_EN_URL, isGuideVisible, type GuideStep } from './seasonPassGuide';
 
 const step: GuideStep = { title: 'Velg sesongkort', text: 'Tekst', image: { src: '/a.png', alt: 'Skjermbilde' } };
 
 describe('season pass guide activation', () => {
-  it('guide is switched on with approved video', () => { expect(GUIDE_ENABLED).toBe(true); expect(isGuideVisible('no')).toBe(true); expect(isGuideVisible('en')).toBe(false); });
+  it('guide is switched on with approved video', () => { expect(GUIDE_ENABLED).toBe(true); expect(isGuideVisible('no')).toBe(true); expect(LOCALES.every(locale => isGuideVisible(locale))).toBe(true); });
   it('valid steps alone never make the guide visible', () =>
     expect(isGuideVisible('no', false, [step])).toBe(false));
-  it('visible only for Norwegian when enabled and valid', () => {
-    expect(isGuideVisible('no', true, [step])).toBe(true);
-    expect(isGuideVisible('en', true, [step])).toBe(false);
+  it('visible only when explicitly enabled and valid in all approved locales', () => {
+    for (const locale of LOCALES) {
+      expect(isGuideVisible(locale, true, [step])).toBe(true);
+      expect(isGuideVisible(locale, false, [step])).toBe(false);
+      expect(isGuideVisible(locale, true, [])).toBe(false);
+      expect(isGuideVisible(locale, true, [{ ...step, text: '' }])).toBe(false);
+    }
+  });
+  it('chooses English media and localized copy for all five non-Norwegian locales', () => {
+    const no = getGuide('no');
+    expect(no.videoSrc).toBe(GUIDE_VIDEO_SRC);
+    expect(no.poster).toBe(GUIDE_VIDEO_POSTER);
+    expect(no.buyUrl).toBe(LIFT_PASS_URL);
+    for (const locale of LOCALES.filter(l => l !== 'no')) {
+      const guide = getGuide(locale);
+      expect(guide.videoSrc).toBe(GUIDE_EN_VIDEO_SRC);
+      expect(guide.poster).toBe(GUIDE_EN_VIDEO_POSTER);
+      expect(guide.buyUrl).toBe(LIFT_PASS_EN_URL);
+      expect(guide.steps[0].video).toEqual({ src: GUIDE_EN_VIDEO_SRC, poster: GUIDE_EN_VIDEO_POSTER, language: 'en' });
+      expect(guide.copy.title).not.toBe(no.copy.title);
+      expect(guide.steps[0].text).not.toBe(no.steps[0].text);
+      if (locale !== 'en') expect(guide.copy.homeDetail).toMatch(/Englisch|Engels|engelsk/i);
+    }
   });
   it('hidden when a step lacks alt text', () =>
     expect(isGuideVisible('no', true, [{ ...step, image: { src: '/a.png', alt: '' } }])).toBe(false));
@@ -31,7 +52,7 @@ describe('season pass guide activation', () => {
     const video = GUIDE_STEPS[0].video!;
     expect(video.src).toBe(GUIDE_VIDEO_SRC);
     expect(video.poster).toBe(GUIDE_VIDEO_POSTER);
-    for (const url of [GUIDE_VIDEO_SRC, GUIDE_VIDEO_POSTER]) {
+    for (const url of [GUIDE_VIDEO_SRC, GUIDE_VIDEO_POSTER, GUIDE_EN_VIDEO_SRC, GUIDE_EN_VIDEO_POSTER]) {
       expect(url).not.toContain('/__l5e/');
       const file = resolve(process.cwd(), 'public' + url);
       expect(existsSync(file)).toBe(true);

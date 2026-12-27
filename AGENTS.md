@@ -9,7 +9,7 @@
 
 - Homepage practical shortcuts live in Node-safe `src/lib/practicalShortcuts.ts`, shared by React and prerender — first HTML must match the hydrated hero.
 
-- Season pass guide (`src/lib/seasonPassGuide.ts`) is shown only when locale is no, GUIDE_ENABLED is true and every step validates — content alone must never publish it.
+- Season pass guide (`src/lib/seasonPassGuide.ts`) is shown only for explicitly approved locales (Norwegian video for no; English video for en/de/nl/da/sv approved 2026-12-27), GUIDE_ENABLED is true and every step validates — content alone must never publish it.
 - Homepage design trials are scoped under the `.home-alpine` wrapper (Index + Sommer, mirrored in prerender) — subpages keep the shared design until the trial is approved.
 - Explicit stable CMS Open Graph images pass through the build snapshot and prerender; bundled heroes retain the section fallback so first HTML and hydrated metadata agree.
 - Numeric parking rules live in the Node-safe practicalRules module and feed localized parking prices; tests guard against accidental policy changes.
