@@ -5,7 +5,7 @@ import { PlayCircle, X } from 'lucide-react';
 import { Dialog, DialogPortal, DialogOverlay, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/i18n/LanguageContext';
-import { GUIDE_COPY as C, GUIDE_HOME_CARD_CLASS, GUIDE_HOME_POSTER_CLASS, GUIDE_VIDEO_POSTER, GUIDE_STEPS, LIFT_PASS_URL, isGuideVisible, type GuideStep } from '@/lib/seasonPassGuide';
+import { getGuide, GUIDE_HOME_CARD_CLASS, GUIDE_HOME_POSTER_CLASS, isGuideVisible, type GuideStep } from '@/lib/seasonPassGuide';
 
 const usePrefersReducedMotion = () => {
   const [reduced, setReduced] = useState(false);
@@ -20,6 +20,8 @@ const usePrefersReducedMotion = () => {
 };
 
 function GuideCarousel({ steps }: { steps: GuideStep[] }) {
+  const { locale } = useLanguage();
+  const { copy: C } = getGuide(locale);
   const [i, setI] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
@@ -63,13 +65,14 @@ function GuideCarousel({ steps }: { steps: GuideStep[] }) {
             key={step.video.src}
             src={step.video.src}
             poster={step.video.poster}
+            lang={step.video.language ?? locale}
             controls
             playsInline
             preload="metadata"
             onError={() => setVideoFailed(true)}
             className={`w-full h-auto max-h-[55vh] object-contain ${videoFailed ? 'hidden' : ''}`}
           >
-            {step.video.captionsSrc && <track kind="captions" srcLang="no" label="Norsk" src={step.video.captionsSrc} default />}
+            {step.video.captionsSrc && <track kind="captions" srcLang={step.video.language ?? locale} label={step.video.language === 'en' ? 'English' : 'Norsk'} src={step.video.captionsSrc} default />}
           </video>
         ) : (
           (() => {
@@ -102,8 +105,11 @@ function GuideCarousel({ steps }: { steps: GuideStep[] }) {
 }
 
 export function SeasonPassGuideDialog({
-  open, onOpenChange, steps = GUIDE_STEPS, trigger,
+  open, onOpenChange, steps, trigger,
 }: { open: boolean; onOpenChange: (o: boolean) => void; steps?: GuideStep[]; trigger: React.ReactNode }) {
+  const { locale } = useLanguage();
+  const { copy: C, steps: defaultSteps, buyUrl } = getGuide(locale);
+  const activeSteps = steps ?? defaultSteps;
   // Radix leaves #root exposed here, so make the page behind the dialog
   // explicitly inert (no keyboard, pointer or screen reader access).
   useEffect(() => {
@@ -133,11 +139,11 @@ export function SeasonPassGuideDialog({
             </DialogPrimitive.Close>
           </div>
           <div className="flex-1 overflow-y-auto p-4 sm:p-5">
-            {open && steps.length > 0 && <GuideCarousel steps={steps} />}
+            {open && activeSteps.length > 0 && <GuideCarousel steps={activeSteps} />}
           </div>
           <div className="border-t border-border p-4 sm:p-5">
             <Button asChild variant="cta" size="lg" className="w-full sm:w-auto">
-              <a href={LIFT_PASS_URL} target="_blank" rel="noopener noreferrer">{C.buy}</a>
+              <a href={buyUrl} target="_blank" rel="noopener noreferrer">{C.buy}</a>
             </Button>
           </div>
         </DialogPrimitive.Content>
@@ -151,6 +157,7 @@ export default function SeasonPassGuideLink({
   variant, className = '', steps, forceVisible = false,
 }: { variant: 'home' | 'skiCenter'; className?: string; steps?: GuideStep[]; forceVisible?: boolean }) {
   const { locale } = useLanguage();
+  const { copy: C, poster } = getGuide(locale);
   const [open, setOpen] = useState(false);
   if (!forceVisible && !isGuideVisible(locale)) return null;
   return (
@@ -160,7 +167,7 @@ export default function SeasonPassGuideLink({
       steps={steps}
       trigger={variant === 'home' ? (
         <button type="button" data-heiskort-guide className={`${GUIDE_HOME_CARD_CLASS} ${className}`}>
-          <img src={GUIDE_VIDEO_POSTER} alt="" width={540} height={960} decoding="async" className={GUIDE_HOME_POSTER_CLASS} />
+          <img src={poster} alt="" width={540} height={960} decoding="async" className={GUIDE_HOME_POSTER_CLASS} />
           <span className="min-w-0 flex-1">
             <span className="block text-base font-semibold leading-tight">{C.homeLink}</span>
             <span className="mt-1 block text-sm text-snow/90">{C.homeDetail}</span>

@@ -30,7 +30,7 @@
  * that snapshot: approved admin events are included (archived ones noindex) and
  * prerendered with the same status rule as the live listing.
  */
-import { GUIDE_COPY, GUIDE_HOME_CARD_CLASS, GUIDE_HOME_POSTER_CLASS, GUIDE_VIDEO_POSTER, GUIDE_VIDEO_SRC, isGuideVisible } from '../src/lib/seasonPassGuide';
+import { getGuide, GUIDE_HOME_CARD_CLASS, GUIDE_HOME_POSTER_CLASS, isGuideVisible } from '../src/lib/seasonPassGuide';
 import { PRACTICAL_SHORTCUTS, PRACTICAL_SHORTCUTS_LABEL } from '../src/lib/practicalShortcuts';
 import { TRAILS, TRAIL_COPY, trailId, trailSummary } from '../src/lib/trails/trails';
 import { mkdirSync, readFileSync, writeFileSync, existsSync, readdirSync, statSync } from 'node:fs';
@@ -452,13 +452,14 @@ const campaignBlock = (locale: Locale): string => {
 };
 
 // The static version is a direct MP4 link; React replaces it with the
-// accessible, click-to-play dialog. Both use the same Norwegian-only gate.
+// accessible, click-to-play dialog. Both use the same locale-specific activation gate.
 const guideLinkHtml = (locale: Locale, home = false): string => {
   if (!isGuideVisible(locale)) return '';
-  if (!home) return `<p class="mt-4"><a data-heiskort-guide href="${GUIDE_VIDEO_SRC}" class="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4">${escapeHtml(GUIDE_COPY.skiCenterLink)}</a></p>`;
-  return `<a data-heiskort-guide href="${GUIDE_VIDEO_SRC}" class="${GUIDE_HOME_CARD_CLASS}">
-    <img src="${GUIDE_VIDEO_POSTER}" alt="" width="540" height="960" decoding="async" class="${GUIDE_HOME_POSTER_CLASS}" />
-    <span class="min-w-0 flex-1"><span class="block text-base font-semibold leading-tight">${escapeHtml(GUIDE_COPY.homeLink)}</span><span class="mt-1 block text-sm text-snow/90">${escapeHtml(GUIDE_COPY.homeDetail)}</span></span>
+  const { copy, videoSrc, poster } = getGuide(locale);
+  if (!home) return `<p class="mt-4"><a data-heiskort-guide href="${videoSrc}" class="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4">${escapeHtml(copy.skiCenterLink)}</a></p>`;
+  return `<a data-heiskort-guide href="${videoSrc}" class="${GUIDE_HOME_CARD_CLASS}">
+    <img src="${poster}" alt="" width="540" height="960" decoding="async" class="${GUIDE_HOME_POSTER_CLASS}" />
+    <span class="min-w-0 flex-1"><span class="block text-base font-semibold leading-tight">${escapeHtml(copy.homeLink)}</span><span class="mt-1 block text-sm text-snow/90">${escapeHtml(copy.homeDetail)}</span></span>
     <svg aria-hidden="true" class="h-8 w-8 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4V8Z"/></svg>
   </a>`;
 };
