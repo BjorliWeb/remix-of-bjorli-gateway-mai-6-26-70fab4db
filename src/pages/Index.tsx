@@ -117,7 +117,7 @@ const Index = ({ page = 'home' }: { page?: 'home' | 'winter' }) => {
                 </Link>
               </Button>
             </motion.div>
-            <SeasonPassGuideLink variant="home" className="mt-3 self-start text-snow" />
+            <SeasonPassGuideLink variant="home" />
           </div>
         </div>
       </section>

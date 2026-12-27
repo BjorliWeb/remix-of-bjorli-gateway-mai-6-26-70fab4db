@@ -141,3 +141,7 @@
 # so Cloudflare Pages answers unknown URLs with HTTP 404. Every public page
 # is prerendered and app-only routes (admin, reset password, MFA, submit
 # forms) get noindex shells — see APP_SHELL_ROUTES in scripts/lib/linkCheck.ts.
+
+# Retain compatibility with the previous heiskort media URLs.
+/video/bjorli-sesongkort-veiledning.mp4 /video/bjorli-heiskort-guide-2026-27.mp4 301
+/video/bjorli-sesongkort-veiledning-poster.jpg /video/bjorli-heiskort-guide-2026-27-poster.jpg 301
