@@ -5,6 +5,7 @@ import { Train, Car, MapPin } from 'lucide-react';
 import { Plane } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { track } from '@/lib/analytics';
+import { TrainGuide, FjordLink } from '@/components/PlanningGuides';
 
 const GettingHere = () => {
   const { d, locale } = useLanguage();
@@ -46,6 +47,9 @@ const GettingHere = () => {
               </p>
             </motion.div>
           </div>
+
+          <TrainGuide locale={locale} />
+          <FjordLink locale={locale} />
 
           {flight && (
             <motion.div

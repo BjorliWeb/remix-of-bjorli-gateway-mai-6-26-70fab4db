@@ -16,6 +16,7 @@ import { trackSkiPassClick } from '@/lib/analytics';
 import { EASE_OUT_EXPO } from '@/lib/motion';
 import ContentPlaceholder from '@/components/ContentPlaceholder';
 import SeasonPassGuideLink from '@/components/SeasonPassGuide';
+import { FjordLink } from '@/components/PlanningGuides';
 import desktopHero from '@/assets/photos/01_winter_ski_resort/bjorli-vinter-skisenter-toppstasjon-oversikt-mars.jpg';
 
 /**
@@ -125,6 +126,7 @@ const Index = ({ page = 'home' }: { page?: 'home' | 'winter' }) => {
       <PracticalShortcuts />
 
       <HomepageCampaign />
+      <div className="container mx-auto max-w-5xl px-4"><FjordLink locale={locale} /></div>
 
       {home ? (
         home.sections && (
