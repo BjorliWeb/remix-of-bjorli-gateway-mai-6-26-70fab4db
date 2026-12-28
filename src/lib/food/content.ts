@@ -89,7 +89,9 @@ export function markFoodTranslationsForReview(previous: FoodVenueContent, curren
 }
 
 export function localizedVenue(venue: FoodVenueContent, locale: Locale) {
-  return venue.translations[locale] ?? venue.translations.no;
+  const translated = venue.translations[locale] ?? venue.translations.no;
+  // Public-facing venue name; keep the editor and immutable food revision unchanged.
+  return venue.slug === 'heiskroa' ? { ...translated, name: 'Heiskroa Varmestue' } : translated;
 }
 
 /** Published static files are same-origin and versioned; draft files never use this resolver. */

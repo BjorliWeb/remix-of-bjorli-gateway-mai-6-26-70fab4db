@@ -22,7 +22,7 @@ describe('homepage «food and drink today»', () => {
     expect(foodToday(snapshot(), 'no', '2026-12-16')).toEqual([
       { slug: 'fjellkafe', name: 'Bjorli Fjellkafe', hours: '10:00–17:00' },
       { slug: 'loftet', name: expect.any(String), hours: 'Stengt' },
-      { slug: 'heiskroa', name: 'Heiskroa', hours: '12:00–15:00' },
+      { slug: 'heiskroa', name: 'Heiskroa Varmestue', hours: '12:00–15:00' },
     ]);
   });
 

@@ -11,7 +11,7 @@ const LABELS: Record<Locale, { date: string; today: string }> = {
 };
 
 /**
- * Opening hours for the Fjellkafe venues side by side, in the panel grammar
+ * Opening hours for the Fjellkafe venues and warming room side by side, in the panel grammar
  * used on the homepage (rounded card, hairline rows, small uppercase labels).
  * Today's row is tinted and marked; confirmed closed and missing hours are
  * muted so open times carry the eye.
@@ -20,8 +20,8 @@ export function FoodHoursTable({ table, locale, labelledBy }: { table: HoursTabl
   const l = LABELS[locale] ?? LABELS.no;
   if (!table.rows.length) return null;
   return (
-    <div className="mt-3 overflow-hidden rounded-2xl bg-card ring-1 ring-border/70 shadow-[0_18px_44px_-28px_hsl(var(--season-deep)/0.45)]" data-food-hours-table>
-      <table className="w-full border-collapse text-left" aria-labelledby={labelledBy}>
+    <div className="mt-3 max-w-full overflow-x-auto rounded-2xl bg-card ring-1 ring-border/70 shadow-[0_18px_44px_-28px_hsl(var(--season-deep)/0.45)]" data-food-hours-table tabIndex={0} role="region" aria-labelledby={labelledBy}>
+      <table className="w-full min-w-[32rem] border-collapse text-left" aria-labelledby={labelledBy}>
         <thead>
           <tr className="bg-secondary/[0.07]">
             <th scope="col" className="px-4 py-3 text-[10px] md:text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground md:px-5">{l.date}</th>

@@ -43,12 +43,15 @@ export function foodHoursTable(
   snapshot: FoodSnapshot,
   locale: Locale,
   today: string,
-  slugs: readonly string[] = ['fjellkafe', 'loftet'],
+  slugs: readonly string[] = ['fjellkafe', 'loftet', 'heiskroa'],
   { minDays = 14, maxDays = 45 }: { minDays?: number; maxDays?: number } = {},
 ): HoursTable {
   const venues = slugs.map((slug) => snapshot.venues.find((venue) => venue.slug === slug)).filter((venue) => venue?.visible) as FoodSnapshot['venues'];
   // Show at least two weeks, and the whole of any registered period that has started or is coming up.
-  const lastException = venues.flatMap((venue) => venue.opening.exceptions.map((item) => item.endDate)).filter((end) => end >= today).sort().pop();
+  const primaryVenues = venues.filter((venue) => venue.slug !== 'heiskroa');
+  const pairedHeiskroa = slugs.includes('fjellkafe') && slugs.includes('heiskroa');
+  const dateVenues = pairedHeiskroa ? primaryVenues : venues;
+  const lastException = dateVenues.flatMap((venue) => venue.opening.exceptions.map((item) => item.endDate)).filter((end) => end >= today).sort().pop();
   let last = addDays(today, minDays - 1);
   if (lastException && lastException > last) last = lastException;
   const cap = addDays(today, maxDays - 1);
@@ -62,13 +65,19 @@ export function foodHoursTable(
     return { text: formatOpeningDay(locale, day), state };
   });
   const perDate = dates.map((date) => ({ date, cells: cellsFor(date) }));
+  const kafeIndex = venues.findIndex((venue) => venue.slug === 'fjellkafe');
+  const heiskroaIndex = venues.findIndex((venue) => venue.slug === 'heiskroa');
+  // Add the warming room to the existing table only if its registered dates
+  // overlap Fjellkafe's registered schedule. Do not extend the main table
+  // with dates that only Heiskroa has registered.
+  const matchingDates = pairedHeiskroa ? perDate.filter((item) => item.cells.some((cell, index) => index !== heiskroaIndex && cell.state !== 'unknown')) : perDate;
   // Only venues with at least one registered day in the window get a column.
-  const keep = venues.map((_, index) => perDate.some((item) => item.cells[index].state !== 'unknown'));
+  const keep = venues.map((_, index) => matchingDates.some((item) => item.cells[index].state !== 'unknown' && (!pairedHeiskroa || index !== heiskroaIndex || (kafeIndex >= 0 && item.cells[kafeIndex].state !== 'unknown'))));
   const columns = venues.filter((_, index) => keep[index]).map((venue) => ({ slug: venue.slug, name: localizedVenue(venue, locale).name || venue.translations.no.name }));
   if (!columns.length) return { columns, rows: [] };
 
   const rows: HoursTableRow[] = [];
-  for (const item of perDate) {
+  for (const item of matchingDates) {
     const cells = item.cells.filter((_, index) => keep[index]);
     const previous = rows[rows.length - 1];
     if (previous && previous.end === addDays(item.date, -1) && JSON.stringify(previous.cells) === JSON.stringify(cells)) {

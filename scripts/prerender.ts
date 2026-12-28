@@ -629,14 +629,14 @@ const fjellkafeHoursHtml = (locale: Locale): string => {
   const venue = venueFromSnapshot(snapshot, 'fjellkafe');
   const fk = fjellkafeView(snapshot, locale);
   const hours = foodOpeningDisplay(venue, locale, osloToday());
-  // Same side-by-side table as the React page (Fjellkafe and Loungen).
+  // Same side-by-side table as the React page, including Heiskroa on overlapping dates.
   const table = foodHoursTable(snapshot, locale, osloToday());
   const hourRows = table.rows.length
     ? `\n      <h3 style="font-size:1.1rem;margin:1rem 0 0.5rem">${escapeHtml(OPENING_HOURS_HEADING[locale])}</h3>
-      <table data-food-hours-table style="border-collapse:collapse;margin:0 0 0.75rem">
+      <div style="max-width:100%;overflow-x:auto"><table data-food-hours-table style="border-collapse:collapse;margin:0 0 0.75rem">
         <thead><tr><th scope="col"></th>${table.columns.map((c) => `<th scope="col" style="text-align:left;padding:0.25rem 0.75rem">${escapeHtml(c.name)}</th>`).join('')}</tr></thead>
         <tbody>${table.rows.map((r) => `<tr><th scope="row" style="text-align:left;padding:0.25rem 0.75rem 0.25rem 0">${escapeHtml(r.label)}</th>${r.cells.map((c) => `<td style="padding:0.25rem 0.75rem">${escapeHtml(c.text)}</td>`).join('')}</tr>`).join('')}</tbody>
-      </table>`
+      </table></div>`
     : '';
   const pizzas = fk.pizzas
     .map((p) => `<li><strong>${escapeHtml(p.name)}</strong> – ${escapeHtml(`${p.price} ${fk.currency}`)}<br>${escapeHtml(p.toppings)}</li>`)
