@@ -3,16 +3,21 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { LOCALES } from '../../i18n/locales/types';
 import { COPY } from './planningCopy';
-import { FAMILY_EXAMPLE, PASS_TOTAL, familySubtotal, fjordPath, FJORD_ARTICLES } from './planningFacts';
+import { FAMILY_EXAMPLE, FAMILY_PASS_PRICES, WEEKEND_INDIVIDUAL_PRICES, familySubtotal, fjordPath, FJORD_ARTICLES } from './planningFacts';
 import { FamilyBudget, TrainGuide, LongSkiSeason, FjordRail, FjordLink } from '../../components/PlanningGuides';
 
 describe('public planning content — shared across hydrated and HTML renderers', () => {
-  it('uses the verified individual ticket example and optional new cards, without accommodation rates', () => {
-    expect(PASS_TOTAL).toBe(4160);
-    expect(FAMILY_EXAMPLE.keycard).toBe(80);
-    expect(familySubtotal(4,0,0,0,0)).toBe(4480);
-    expect(familySubtotal(9,-10,250,NaN,10)).toBe(4740);
-    expect(familySubtotal(-2,0,0,0,0)).toBe(4160);
+  it('uses the official family and individual weekend tariffs, with optional new cards', () => {
+    expect(FAMILY_PASS_PRICES).toEqual({twoDayEarly:2900,twoDayLate:3050,weekendEarly:2990,weekendLate:3140});
+    expect(WEEKEND_INDIVIDUAL_PRICES).toEqual({adult:[1290,1350],juniorSenior:[1090,1140]});
+    expect(FAMILY_EXAMPLE).toMatchObject({keycard:80,maxCards:6,juniorsMax:4,earlyEnd:'2027-02-11',lateStart:'2027-02-12'});
+    for(const option of Object.keys(FAMILY_PASS_PRICES) as (keyof typeof FAMILY_PASS_PRICES)[]) {
+      expect(familySubtotal(option,0,0,0,0)).toBe(FAMILY_PASS_PRICES[option]);
+    }
+    expect(familySubtotal('twoDayEarly',4,0,0,0,0)).toBe(3220);
+    expect(familySubtotal('weekendLate',6,0,0,0,0)).toBe(3620);
+    expect(familySubtotal('twoDayEarly',9,-10,250,NaN,10)).toBe(3640);
+    expect(familySubtotal('twoDayEarly',-2,0,0,0,0)).toBe(2900);
   });
   it('renders only the compact long-season message and opening hours link in all locales', () => {
     for(const locale of LOCALES) {
@@ -35,8 +40,10 @@ describe('public planning content — shared across hydrated and HTML renderers'
       expect(html).toContain('12:44');
       expect(html).toContain('data-planning-guide="long-ski-season"');
       expect(html).not.toContain('2020/21');
-      expect(html).toContain('data-budget-total="4160"');
-      expect(html).not.toMatch(/1290|2580|6740|7060|7660|Bjorliheimen hyttepriser/);
+      expect(html).toContain('data-budget-total="2900"');
+      expect(html).not.toMatch(/data-budget-total="4160"|2580|6740|7060|7660|Bjorliheimen hyttepriser/);
+      for(const price of [2900,3050,2990,3140]) expect(html).toContain(`data-family-pass-price="${price}"`);
+      expect(html).toContain('https://bjorli.skiperformance.com/no/shopp#/no/support/prices');
       expect(html).toContain(fjordPath(locale));
       expect(html).toContain('https://www.sj.no/wp-content/uploads/2026/10/rauma-line.pdf');
     }
