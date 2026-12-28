@@ -3,6 +3,8 @@
 Supabase-prosjekt som Bjorli eier selv, uavhengig av Lovable. Koden ligger i `backend/supabase`.
 Mappen `/supabase` i roten hører fortsatt til Lovable Cloud og flyttes hit del for del.
 
+Prosjekt: «Bjorli website» (`wgdfawhrzhqnbbuazzup`), Stockholm, organisasjonen Nye Bjorli Skisenter AS.
+
 ## Vær
 
 | Del | Oppgave |
@@ -15,7 +17,9 @@ Timevarsel hentes når det er 45 minutter gammelt, og døgnvarsel kl. 07, 12 og 
 omtrent 32 Google-kall i døgnet. En feilet henting prøves igjen etter 10 minutter. Utløpte data slettes
 etter 1 time (time) og 24 timer (døgn), som Googles EØS-vilkår 23.3 krever.
 
-## Oppsett (én gang)
+## Oppsett
+
+Trinn 1, 2, 4 og 5 er gjort for «Bjorli website» 28.12.2026. Listen gjelder også et nytt prosjekt.
 
 1. Opprett Supabase-prosjektet i en EU-region. Regionen kan ikke endres senere.
 2. Kjør migrasjonen, og lagre prosjektadressen i SQL Editor:

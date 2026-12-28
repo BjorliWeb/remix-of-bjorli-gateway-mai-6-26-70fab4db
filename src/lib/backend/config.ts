@@ -5,7 +5,7 @@
  * Shared by React and the build scripts, so keep this file free of
  * `import.meta.env` and browser APIs. Backend code: /backend/supabase.
  */
-export const BACKEND_PROJECT_REF: string = '';
+export const BACKEND_PROJECT_REF: string = 'wgdfawhrzhqnbbuazzup';
 
 export const backendHost = (ref: string = BACKEND_PROJECT_REF): string => {
   if (!ref) throw new Error('BACKEND_PROJECT_REF is not set in src/lib/backend/config.ts');
