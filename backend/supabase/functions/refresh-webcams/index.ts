@@ -8,7 +8,7 @@ import jpeg from 'npm:jpeg-js@0.4.4';
 import { adminClient } from '../_shared/db.ts';
 import { classify, extractFeatures } from '../_shared/webcam/leftLens.ts';
 import { LEFT_TEMPLATE, RIGHT_TEMPLATE } from '../_shared/webcam/leftLensTemplates.ts';
-import { classifyRight, rightFeaturesFromImage } from '../_shared/webcam/rightLens.ts';
+import { classifyLeft, classifyRight, rightFeaturesFromImage } from '../_shared/webcam/rightLens.ts';
 import { captureTime, parseFrames, selectImages, type Analysis, type Cam, type Frame } from '../_shared/webcam/select.ts';
 
 const MINUTE = 60_000;
@@ -55,6 +55,8 @@ async function analyse(frame: Frame, checks: unknown[]): Promise<Analysis | null
   const left = classify(extractFeatures(image.data, image.width, image.height), LEFT_TEMPLATE, RIGHT_TEMPLATE);
   const features = rightFeaturesFromImage(image.data, image.width, image.height);
   const right = classifyRight(features);
+  // The September filter misses left-lens frames with snow on the roof, so either one may approve.
+  if (!left.approved && classifyLeft(features)) Object.assign(left, { approved: true, reason: 'left_lens_edges' });
   checks.push({ key: frame.key, cam6: left, cam7: { ...right, ...features } });
 
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));

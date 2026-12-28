@@ -29,7 +29,7 @@ etter 1 time (time) og 24 timer (døgn), som Googles EØS-vilkår 23.3 krever.
 Begge kameraene kommer fra samme strøm (`P4dKmP`). Kamera 6 er venstre linse og bruker bare nyeste bilde.
 Kamera 7 er høyre linse og bruker nyeste godkjente bilde. Er linsen usikker, beholdes forrige bilde.
 Bildene vises direkte fra webcam.io, så de bruker ikke av datatrafikken i Supabase. webcam.io laster ikke
-opp om natten. Måling av filteret for kamera 7: `docs/webcam7/KALIBRERING-2026-12-28.md`.
+opp om natten. Måling av filtrene: `docs/webcam7/KALIBRERING-2026-12-28.md`.
 
 ## Oppsett
 

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   chroma,
+  classifyLeft,
   classifyRight,
   rightFeatures,
   rightFeaturesFromImage,
@@ -71,6 +72,31 @@ describe('camera 7 lens filter on recorded frames from even dates (not used for 
     expect(fromPixels.near).toBeCloseTo(rightFeatures(g, 0).near, 5);
     expect(chroma(rgba)).toBe(0);
     expect(chroma(rgba.map((v, i) => (i % 4 === 0 ? v / 2 : v)))).toBeGreaterThan(1);
+  });
+});
+
+describe('camera 6 lens filter on recorded frames from even dates', () => {
+  const left = (f: (typeof recorded)[number]) => classifyLeft(rightFeatures(grid(f.grid), f.chroma));
+
+  it('never approves the right lens or an unreadable frame, including the hardest ones', () => {
+    const wrong = recorded.filter((f) => f.lens !== 'left');
+    expect(wrong.length).toBeGreaterThan(35);
+    expect(keysOf(wrong.filter(left))).toEqual([]);
+  });
+
+  it('approves 20 of the 22 daylight frames of 28 December (the old filter approved 7)', () => {
+    const day = recorded.filter((f) => f.key.startsWith('20261228') && f.lens === 'left' && f.chroma >= 1);
+    expect(day).toHaveLength(22);
+    // The last two were taken at dusk under floodlight.
+    expect(keysOf(day.filter((f) => !left(f))).map((k) => k.slice(9, 13))).toEqual(['1510', '1520']);
+  });
+
+  it('needs both parts of the picture, daylight and enough light', () => {
+    const good = { near: -0.5, far: -0.5, meanLuma: 100, chroma: 10 };
+    expect(classifyLeft(good)).toBe(true);
+    for (const bad of [{ near: -0.05 }, { far: -0.05 }, { near: NaN }, { chroma: 0 }, { meanLuma: 24 }]) {
+      expect(classifyLeft({ ...good, ...bad })).toBe(false);
+    }
   });
 });
 

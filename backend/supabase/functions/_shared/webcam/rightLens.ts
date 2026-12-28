@@ -1,11 +1,12 @@
-// Positive identification of the RIGHT lens (webcam 7) of webcam.io P4dKmP.
+// Tells the lenses of webcam.io P4dKmP apart: right (webcam 7) and left (webcam 6).
+// It is the only filter for webcam 7. For webcam 6 it comes in addition to leftLens.ts.
 //
 // Both lenses share one stream without any lens id. The filter compares the
 // direction of edges, not brightness, in two separate parts of the picture:
 //   near: chair-lift roof and pillar (left lens) or open sky and slope (right).
 //         A few metres from the camera, so visible in fog too.
 //   far:  lift mast (left lens) or the slope against the sky (right lens).
-// Both parts must point to the right lens. The corners where a snow gun has
+// Both parts must point to the same lens. The corners where a snow gun has
 // stood since 18 Dec 2026 are left out, so moving it does not matter.
 // How it was calibrated and measured: docs/webcam7/KALIBRERING-2026-12-28.md
 
@@ -23,6 +24,9 @@ export const RIGHT_THRESHOLDS = {
   // The hardest of 569 left-lens frames scored -0.01.
   minMargin: 0.15,
 };
+
+/** The hardest of 476 other frames scored 0.03 at night and -0.15 in daylight. */
+export const LEFT_MIN_MARGIN = 0.1;
 
 /** [row from, row to, column from, column to], end not included. */
 type Box = readonly [number, number, number, number];
@@ -84,6 +88,13 @@ export function classifyRight(f: RightFeatures, th = RIGHT_THRESHOLDS): { approv
   if (!(f.chroma >= th.minChroma)) return no('night_mode');
   return { approved: true, reason: 'right_lens' };
 }
+
+/** True for a daylight frame that is clearly from the left lens. */
+export const classifyLeft = (f: RightFeatures): boolean =>
+  f.meanLuma >= RIGHT_THRESHOLDS.minMeanLuma &&
+  f.chroma >= RIGHT_THRESHOLDS.minChroma &&
+  f.near <= -LEFT_MIN_MARGIN &&
+  f.far <= -LEFT_MIN_MARGIN;
 
 /** Mean colour difference between channels; 0 for the camera's black-and-white night mode. */
 export function chroma(rgba: Uint8Array | Uint8ClampedArray): number {
