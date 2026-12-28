@@ -27,7 +27,7 @@ const isProduction =
   (!siteUrl && branch === PRODUCTION_BRANCH);
 
 // Supabase project ref from supabase/config.toml (REST, storage, edge
-// functions incl. webcam6-image, and realtime over wss).
+// functions, and realtime over wss).
 const SUPABASE_HOST = 'bbcondnkfxkylfmlektf.supabase.co';
 // Throws while the project reference is unset, so an unfinished setup cannot be deployed.
 const BACKEND_HOST = backendHost();
@@ -38,9 +38,9 @@ const BACKEND_HOST = backendHost();
  *   - GTM / GA4 (src/lib/analytics.ts), Ahrefs Analytics (index.html)
  *   - Cloudflare Turnstile (src/components/Turnstile.tsx)
  *   - Supabase REST/storage/functions/realtime (src/integrations/supabase)
- *   - Own Supabase project: weather (src/lib/backend/config.ts)
+ *   - Own Supabase project: weather and webcam 6/7 (src/lib/backend/config.ts)
  *   - Fnugg API (src/lib/integrations/fnugg.ts) + blog images/video
- *   - webcam.io widget (WebcamIoEmbed), IPCamLive iframes (WeatherWebcams)
+ *   - webcam.io images for webcam 6/7 and widget (WebcamIoEmbed), IPCamLive iframes (WeatherWebcams)
  *   - Google Maps embed (GettingHere)
  * Fonts are self-hosted. Skiperformance and Outdooractive are plain links.
  */

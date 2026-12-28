@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Camera } from 'lucide-react';
+import { fetchWebcam, type WebcamMeta } from '@/lib/backend/webcams';
 
 /**
  * Webcam 6 (chair-lift top station). Shows only the backend-approved left-lens
- * frame published by the webcam6-refresh job. No analysis happens here.
+ * frame chosen by the refresh-webcams job. No analysis happens here.
  */
-const META_URL = `https://${import.meta.env.VITE_SUPABASE_PROJECT_ID}.supabase.co/functions/v1/webcam6-image`;
 const POLL_MS = 5 * 60_000;
 const STALE_MS = 30 * 60_000;
 
@@ -19,12 +19,6 @@ const staleLabel = (iso?: string | null) => {
   return `Bildet er fra kl. ${time}${date}`;
 };
 
-interface Meta {
-  imageUrl: string | null;
-  capturedAt?: string | null;
-  timeSource?: 'captured' | 'fetched';
-}
-
 interface Webcam6ImageProps {
   title: string;
   unavailableLabel: string;
@@ -32,7 +26,7 @@ interface Webcam6ImageProps {
 }
 
 const Webcam6Image = ({ title, unavailableLabel, onInteract }: Webcam6ImageProps) => {
-  const [meta, setMeta] = useState<Meta | null>(null);
+  const [meta, setMeta] = useState<WebcamMeta | null>(null);
   const [failed, setFailed] = useState(false);
   const interactedRef = useRef(false);
 
@@ -40,9 +34,7 @@ const Webcam6Image = ({ title, unavailableLabel, onInteract }: Webcam6ImageProps
     let active = true;
     const load = async () => {
       try {
-        const res = await fetch(META_URL);
-        if (!res.ok) throw new Error(String(res.status));
-        const next = (await res.json()) as Meta;
+        const next = await fetchWebcam(6);
         if (!active) return;
         // Only swap when the published version changes; time follows the image.
         setMeta((prev) => (prev?.imageUrl === next.imageUrl ? prev : next));

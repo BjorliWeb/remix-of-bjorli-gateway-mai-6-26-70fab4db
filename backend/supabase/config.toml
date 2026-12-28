@@ -2,10 +2,16 @@
 # The project under /supabase in this repository still belongs to Lovable.
 project_id = "wgdfawhrzhqnbbuazzup"
 
-# Both functions check access themselves: get-weather is public and read-only,
-# refresh-weather requires a one-time ticket issued by the database.
+# The functions check access themselves: get-* are public and read-only,
+# refresh-* require a one-time ticket issued by the database.
 [functions.get-weather]
 verify_jwt = false
 
 [functions.refresh-weather]
+verify_jwt = false
+
+[functions.get-webcams]
+verify_jwt = false
+
+[functions.refresh-webcams]
 verify_jwt = false
