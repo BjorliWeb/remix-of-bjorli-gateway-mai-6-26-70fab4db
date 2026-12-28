@@ -1,0 +1,11 @@
+# Own Supabase project for bjorli.no, independent of Lovable Cloud.
+# The project under /supabase in this repository still belongs to Lovable.
+project_id = "wgdfawhrzhqnbbuazzup"
+
+# Both functions check access themselves: get-weather is public and read-only,
+# refresh-weather requires a one-time ticket issued by the database.
+[functions.get-weather]
+verify_jwt = false
+
+[functions.refresh-weather]
+verify_jwt = false
