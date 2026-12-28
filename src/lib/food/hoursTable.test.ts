@@ -51,6 +51,29 @@ describe('opening hours table (Mat og drikke)', () => {
     expect(table.rows.flatMap((r) => r.cells).some((c) => c.state === 'unknown' && c.text === 'Stengt')).toBe(false);
   });
 
+  it('includes Heiskroa Varmestue for overlapping dates without inventing hours or extending the table', () => {
+    const s = snapshot();
+    const h = s.venues.find((v) => v.slug === 'heiskroa')!;
+    h.opening.exceptions = [
+      ex('2026-12-19', '2026-12-20', '10:00', '16:30'),
+      ex('2026-12-21', '2026-12-21', null),
+      ex('2027-01-08', '2027-01-12', '10:00', '16:30'),
+    ];
+    const table = foodHoursTable(s, 'no', '2026-12-18');
+    expect(table.columns.map((c) => c.name)).toEqual(['Bjorli Fjellkafe', 'Loungen', 'Heiskroa Varmestue']);
+    expect(table.rows.map((r) => [r.label, r.cells[2].text])).toEqual([
+      ['18. des', 'Ikke oppgitt'], ['19.–20. des', '10:00–16:30'],
+      ['21. des', 'Stengt'], ['22.–23. des', 'Ikke oppgitt'],
+      ['24. des', 'Ikke oppgitt'], ['4.–5. jan', 'Ikke oppgitt'],
+    ]);
+    expect(foodHoursTable(s, 'en', '2026-12-18').columns[2].name).toBe('Heiskroa Varmestue');
+    h.opening.exceptions = [ex('2027-01-08', '2027-01-12', '10:00', '16:30')];
+    expect(foodHoursTable(s, 'no', '2026-12-18').columns.map((c) => c.slug)).toEqual(['fjellkafe', 'loftet']);
+    h.opening.exceptions = [ex('2026-12-19', '2026-12-20', '10:00', '16:30')];
+    h.visible = false;
+    expect(foodHoursTable(s, 'no', '2026-12-18').columns.map((c) => c.slug)).toEqual(['fjellkafe', 'loftet']);
+  });
+
   it('is empty when no venue has registered hours', () => {
     const s = snapshot();
     for (const v of s.venues) v.opening = { weekly: [], exceptions: [] };

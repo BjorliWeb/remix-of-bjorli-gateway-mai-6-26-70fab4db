@@ -538,13 +538,13 @@ export const FjellkafeSections = () => {
                 {fjellkafeHours.text}
               </p>
             )}
-            {hoursTable.rows.length > 0 && (
-              <>
-                <h3 id="fjellkafe-opening-hours" className="mt-8 font-display text-xl font-bold text-foreground">{OPENING_HOURS_HEADING[locale]}</h3>
-                <FoodHoursTable table={hoursTable} locale={locale} labelledBy="fjellkafe-opening-hours" />
-              </>
-            )}
           </div>
+          {hoursTable.rows.length > 0 && (
+            <div className="min-w-0 lg:col-span-12 lg:row-start-3">
+              <h3 id="fjellkafe-opening-hours" className="font-display text-xl font-bold text-foreground">{OPENING_HOURS_HEADING[locale]}</h3>
+              <FoodHoursTable table={hoursTable} locale={locale} labelledBy="fjellkafe-opening-hours" />
+            </div>
+          )}
         </div>
       </section>
 
