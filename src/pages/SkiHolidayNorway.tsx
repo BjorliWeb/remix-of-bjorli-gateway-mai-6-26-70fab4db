@@ -16,6 +16,7 @@ import { getSeoLanding, useCms } from '@/lib/cms';
 import type { SeoLandingBodySection } from '@/lib/cms';
 import { absoluteUrl, CANONICAL_ORIGIN } from '@/lib/url/normalizeInternalPath';
 import { useLanguage } from '@/i18n/LanguageContext';
+import { FjordLink } from '@/components/PlanningGuides';
 import { SKI_HOLIDAY_PAGES, type SkiHolidayLocale } from '@/lib/seo/skiHolidayNorwaySeo';
 
 /** Page chrome per language. The body copy lives in the CMS fixtures. */
@@ -212,6 +213,8 @@ const SkiHolidayNorway = () => {
           renderSection(s, s.type === 'rich_text' && s.image ? photoIndex++ : 0),
         );
       })()}
+
+      <div className="container mx-auto max-w-3xl px-4"><FjordLink locale={locale} /></div>
 
       {entry.faq && entry.faq.length > 0 && (
         <FaqBlock title={labels.faq} items={entry.faq} />
