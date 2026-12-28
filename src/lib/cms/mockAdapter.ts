@@ -1,4 +1,5 @@
 import { TIP_ARTICLES_NO } from './tipArticles';
+import { FJORD_ARTICLES } from '../content/planningFacts';
 import { buildWinterProgramEvents, buildWinterProgramNews } from './winterProgram2026';
 import { normalizeCategories } from '@/lib/eventCategories';
 import type { CmsAdapter } from './adapter';
@@ -694,7 +695,7 @@ const apply = <T>(items: T[], q: CmsListQuery): T[] => {
 
 const buildTips = (lang: Language): CmsTip[] => {
   const d = dict(lang);
-  return d.tips.items.map((t, i) => {
+  const tips: CmsTip[] = d.tips.items.map((t, i) => {
     // Full editorial copy currently exists in Norwegian only; other locales
     // keep their existing short entries.
     const art = lang === 'no' ? TIP_ARTICLES_NO[i] : undefined;
@@ -712,6 +713,12 @@ const buildTips = (lang: Language): CmsTip[] => {
       seoDescription: art?.seoDescription ?? t.intro,
     };
   });
+  const fjord = FJORD_ARTICLES[lang];
+  tips.push({ id: `tip-${lang}-4`, slug: slugify(fjord.title), language: lang, title: fjord.title,
+    intro: fjord.intro, body: fjord.body, category: fjord.category, season: 'winter',
+    heroImage: {url: TIP_IMAGES[1], alt: fjord.title}, seoTitle: fjord.title + ' | Bjorli', seoDescription: fjord.intro,
+    updatedAt: '2026-12-28', availableTranslations: ['no','en','de','nl','da','sv'] });
+  return tips;
 };
 
 /**

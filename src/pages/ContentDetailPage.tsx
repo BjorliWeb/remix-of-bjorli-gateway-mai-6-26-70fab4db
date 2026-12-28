@@ -3,6 +3,7 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import ContentDetailTemplate, {
   type DetailKind,
 } from '@/components/listing/ContentDetailTemplate';
+import { PlanningTipExtra } from '@/components/PlanningGuides';
 import EventOrganizerBlock from '@/components/listing/EventOrganizerBlock';
 import { toListingItem } from '@/components/listing/listingHelpers';
 import {
@@ -110,7 +111,7 @@ const ContentDetailPage = ({ kind }: Props) => {
       faq={faq}
       ctaLabel={submissionEvent ? undefined : eventCta?.ctaLabel}
       ctaHref={submissionEvent ? undefined : eventCta?.ctaHref}
-      extraContent={submissionEvent ? <EventOrganizerBlock event={submissionEvent} /> : undefined}
+      extraContent={submissionEvent ? <EventOrganizerBlock event={submissionEvent} /> : kind === 'tips' ? <PlanningTipExtra locale={locale} id={fullEntry?.id} /> : undefined}
       statusLabel={isArchived ? (d.listing.eventEndedLabel ?? 'Avsluttet') : undefined}
       bodyImages={fullEntry?.bodyImages}
     />

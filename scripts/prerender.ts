@@ -30,6 +30,9 @@
  * that snapshot: approved admin events are included (archived ones noindex) and
  * prerendered with the same status rule as the live listing.
  */
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { TrainGuide, SeasonHistory, FamilyBudget, FjordLink, PlanningTipExtra } from '../src/components/PlanningGuides';
 import { getGuide, GUIDE_HOME_CARD_CLASS, GUIDE_HOME_POSTER_CLASS, isGuideVisible } from '../src/lib/seasonPassGuide';
 import { PRACTICAL_SHORTCUTS, PRACTICAL_SHORTCUTS_LABEL } from '../src/lib/practicalShortcuts';
 import { TRAILS, TRAIL_COPY, trailId, trailSummary } from '../src/lib/trails/trails';
@@ -507,6 +510,7 @@ const homeBodySkeleton = (locale: Locale): string => {
     <nav aria-label="${escapeHtml(PRACTICAL_SHORTCUTS_LABEL[locale] ?? PRACTICAL_SHORTCUTS_LABEL.no)}" class="bg-muted"><ul class="mx-auto grid max-w-[1280px] grid-cols-2 md:grid-cols-4 gap-2 md:gap-3 px-5 sm:px-6 md:px-10 py-4 md:py-5">${shortcuts}</ul></nav>
     ${christmasHtml}
     <div style="max-width:960px;margin:0 auto;padding:0 1.25rem">
+    ${renderToStaticMarkup(createElement(FjordLink, { locale }))}
     <section style="margin:2.5rem 0">
       <h2 style="font-size:1.5rem;margin:0 0 0.25rem">${escapeHtml(data.intro.title)}</h2>
       <p style="font-size:1.05rem;line-height:1.6;max-width:65ch;color:#223;margin:0 0 1rem">${escapeHtml(data.intro.body)}</p>
@@ -542,6 +546,7 @@ const skiCenterBodySkeleton = (locale: Locale): string => {
     <p style="font-size:1.125rem;line-height:1.55;max-width:65ch;margin:0 0 1.5rem;color:#334">${escapeHtml(data.subtitle)}</p>
     <p style="line-height:1.6;max-width:65ch;color:#223;margin:0 0 1.5rem">${escapeHtml(data.description)}</p>
     ${alpineFactsHtml(locale)}
+    ${renderToStaticMarkup(createElement(SeasonHistory, { locale }))}
     <section style="margin:0 0 2rem">
       <h2 style="font-size:1.25rem;margin:0 0 0.5rem">${escapeHtml(data.liftPass.heading)}</h2>
       <p style="line-height:1.6;max-width:65ch;color:#334;margin:0 0 1rem">${escapeHtml(data.liftPass.support)}</p>
@@ -698,7 +703,9 @@ const bodySkeleton = (opts: {
 }): string => {
   const { locale, title, description, canonical, lead } = opts;
   if (canonical === 'home') return homeBodySkeleton(locale);
-  if (canonical === 'vinter') return skeletonShell({ locale, canonical, main: fallbackBodySkeleton({ locale, title, description, canonical, lead }) + guideLinkHtml(locale) });
+  if (canonical === 'vinter') return skeletonShell({ locale, canonical, main: fallbackBodySkeleton({ locale, title, description, canonical, lead }) + guideLinkHtml(locale) + renderToStaticMarkup(createElement(FjordLink, { locale })) });
+  if (canonical === 'reisen-hit') return skeletonShell({ locale, canonical, main: fallbackBodySkeleton({ locale, title, description, canonical, lead }) + renderToStaticMarkup(createElement(TrainGuide, { locale })) + renderToStaticMarkup(createElement(FjordLink, { locale })) });
+  if (canonical === 'familie') return skeletonShell({ locale, canonical, main: fallbackBodySkeleton({ locale, title, description, canonical, lead }) + renderToStaticMarkup(createElement(FamilyBudget, { locale })) + renderToStaticMarkup(createElement(FjordLink, { locale })) });
   if (canonical === 'skisenter') return skiCenterBodySkeleton(locale);
   if (canonical === 'heiskort') return subPageBodySkeleton('heiskort', locale);
   if (canonical === 'apningstider') return openingHoursBodySkeleton(locale);
@@ -1124,6 +1131,7 @@ const detailBodySkeleton = (opts: {
     <nav aria-label="Breadcrumb" style="font-size:0.9rem;color:#567;margin:0 0 1rem"><a href="${escapeHtml(homeHref)}">Bjorli</a> › <a href="${escapeHtml(hubHref)}">${escapeHtml(hubLabel)}</a></nav>
     <article>
       <h1 style="font-size:clamp(1.6rem,3.5vw,2.4rem);line-height:1.15;margin:0 0 0.75rem">${escapeHtml(entry.title)}</h1>${metaHtml}${introHtml}${bodyHtml}${ctaHtml}${actionsHtml}${imageHtml}
+    ${kind === 'tips' ? renderToStaticMarkup(createElement(PlanningTipExtra, { locale, id: entry.id })) : ''}
     </article>${siblingsHtml}
     <p style="margin:1.5rem 0 0"><a href="${escapeHtml(hubHref)}">${escapeHtml(hubLabel)}</a></p>
   </main>
