@@ -1,5 +1,5 @@
 /** Public planning facts, shared across every locale and both rendering paths.
- * Sources checked 2026-12-28; historical records are aggregated (no personal data). */
+ * Sources checked 2026-12-28. */
 import type { Locale } from '../../i18n/locales/types';
 import { localizeHref } from '../../i18n/localizeHref';
 import { slugify } from '../slug';
@@ -13,10 +13,6 @@ export const SOURCES = {
   dovre: 'https://www.sj.no/wp-content/uploads/2026/10/dovre-line-1.pdf',
   station: 'https://www.banenor.no/reise-og-trafikk/stasjoner/-B-/Bjorli/',
   walking: 'https://www.google.com/maps/dir/?api=1&origin=62.25842%2C8.20153&destination=Bjorlivegen%2084%2C%202669%20Bjorli&travelmode=walking',
-  ntb2023: 'https://radioh.no/bjorli-skisenter-forste-i-landet-som-apner/',
-  association: 'https://kommunikasjon.ntb.no/pressemelding/19156998/stor-apningshelg-i-alpinanleggene-16-anlegg-starter-sesongen?lang=no&publisherId=17855155',
-  snow: 'https://www.visitnorway.com/things-to-do/outdoor-activities/skiing/alpine-skiing/snow/',
-  season2024: 'https://nett.no/nyheter/elendig-vinter-for-skisentra',
   passes: 'https://fnugg.no/bjorli/',
   shop: 'https://bjorli.skiperformance.com/',
   rental: 'https://www.intersportbjorli.no/skiutleie',
@@ -32,16 +28,6 @@ export const TRAIN_EXAMPLES = [
   { origin:'Åndalsnes', departure:'09:24', connection:null, arrival:'10:09', day:'weekend' },
 ] as const;
 export const WEEKEND_FJORD_TRAIN = { out:'12:44–13:27', back:'16:29–17:14' } as const;
-
-export const SEASON_HISTORY = [
-  { season:'2020/21', first:'2020-11-25', last:'2021-04-26', days:147, basis:'archive' },
-  { season:'2021/22', first:'2021-12-03', last:'2022-04-30', days:147, basis:'records' },
-  { season:'2022/23', first:'2022-12-02', last:'2023-04-30', days:135, basis:'excluded' },
-  { season:'2023/24', first:'2023-11-02', last:'2024-04-14', days:164, basis:'ntb2023' },
-  { season:'2024/25', first:'2024-11-25', last:'2025-04-21', days:134, basis:'season2024' },
-  { season:'2025/26', first:'2025-11-27', last:'2026-04-19', days:134, basis:'records' },
-  { season:'2026/27', first:'2026-11-21', last:'2026-12-27', days:35, basis:'ongoing' },
-] as const;
 
 export const FAMILY_EXAMPLE = {
   stayStart:'2027-01-15', stayEnd:'2027-01-17', nights:2, skiDays:2,

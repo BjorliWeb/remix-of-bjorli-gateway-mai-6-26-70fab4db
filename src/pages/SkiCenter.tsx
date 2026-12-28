@@ -16,7 +16,7 @@ import { getSkiCenterData } from '@/lib/cms/skiCenterData';
 import { SalesTermsBody } from './salesTermsContent';
 import SeasonPassGuideLink from '@/components/SeasonPassGuide';
 import { AlpineFacts } from '@/components/ResortFactsSections';
-import { SeasonHistory } from '@/components/PlanningGuides';
+import { LongSkiSeason } from '@/components/PlanningGuides';
 
 const SkiCenter = () => {
   const { locale } = useLanguage();
@@ -36,7 +36,7 @@ const SkiCenter = () => {
             {data.description}
           </motion.p>
           <AlpineFacts locale={locale} />
-          <SeasonHistory locale={locale} />
+          <LongSkiSeason locale={locale} />
           <div className="bg-secondary text-secondary-foreground rounded-2xl p-8 md:p-10 shadow-lg border border-border text-center">
             <h3 className="font-display text-2xl md:text-3xl font-bold mb-3">
               {data.liftPass.heading}

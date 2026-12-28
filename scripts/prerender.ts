@@ -32,7 +32,7 @@
  */
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { TrainGuide, SeasonHistory, FamilyBudget, FjordLink, PlanningTipExtra } from '../src/components/PlanningGuides';
+import { TrainGuide, LongSkiSeason, FamilyBudget, FjordLink, PlanningTipExtra } from '../src/components/PlanningGuides';
 import { getGuide, GUIDE_HOME_CARD_CLASS, GUIDE_HOME_POSTER_CLASS, isGuideVisible } from '../src/lib/seasonPassGuide';
 import { PRACTICAL_SHORTCUTS, PRACTICAL_SHORTCUTS_LABEL } from '../src/lib/practicalShortcuts';
 import { TRAILS, TRAIL_COPY, trailId, trailSummary } from '../src/lib/trails/trails';
@@ -546,7 +546,7 @@ const skiCenterBodySkeleton = (locale: Locale): string => {
     <p style="font-size:1.125rem;line-height:1.55;max-width:65ch;margin:0 0 1.5rem;color:#334">${escapeHtml(data.subtitle)}</p>
     <p style="line-height:1.6;max-width:65ch;color:#223;margin:0 0 1.5rem">${escapeHtml(data.description)}</p>
     ${alpineFactsHtml(locale)}
-    ${renderToStaticMarkup(createElement(SeasonHistory, { locale }))}
+    ${renderToStaticMarkup(createElement(LongSkiSeason, { locale }))}
     <section style="margin:0 0 2rem">
       <h2 style="font-size:1.25rem;margin:0 0 0.5rem">${escapeHtml(data.liftPass.heading)}</h2>
       <p style="line-height:1.6;max-width:65ch;color:#334;margin:0 0 1rem">${escapeHtml(data.liftPass.support)}</p>
