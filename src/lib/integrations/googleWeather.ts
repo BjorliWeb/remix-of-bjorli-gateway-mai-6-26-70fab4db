@@ -2,14 +2,15 @@
  * Google Weather forecast for the Bjorli base point.
  *
  * The browser never talks to Google directly — the API key lives only in the
- * `get-weather` Edge Function, which is hard-locked to the owner-confirmed
- * base coordinates (62.2654301, 8.2129572).
+ * `refresh-weather` function in our own Supabase project (backend/supabase),
+ * which is hard-locked to the owner-confirmed base coordinates
+ * (62.2654301, 8.2129572). The browser reads the result from `get-weather`.
  *
  * All numeric fields are `number | null`. Missing data must render as an
  * em dash, never as 0.
  */
 
-import { loadSupabase } from '@/integrations/supabase/lazy';
+import { functionUrl } from '@/lib/backend/config';
 
 /** Direction the wind comes FROM. 0 degrees is valid (northerly). */
 export interface WindDirection {
@@ -75,13 +76,10 @@ export const OSLO_TZ = 'Europe/Oslo';
 /** Owner-confirmed base point, mirrored from the Edge Function for display. */
 export const BJORLI_BASE_POINT = { latitude: 62.2654301, longitude: 8.2129572 } as const;
 
-export async function fetchBjorliForecast(): Promise<BjorliForecast> {
-  const supabase = await loadSupabase();
-  const { data, error } = await supabase.functions.invoke('get-weather', {
-    method: 'GET',
-  });
-  if (error) throw error;
-  const d = (data ?? {}) as Partial<BjorliForecast>;
+export async function fetchBjorliForecast(url = functionUrl('get-weather')): Promise<BjorliForecast> {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`get-weather failed: ${res.status}`);
+  const d = ((await res.json()) ?? {}) as Partial<BjorliForecast>;
   return {
     source: typeof d.source === 'string' ? d.source : EMPTY_FORECAST.source,
     timeZone: typeof d.timeZone === 'string' ? d.timeZone : OSLO_TZ,
