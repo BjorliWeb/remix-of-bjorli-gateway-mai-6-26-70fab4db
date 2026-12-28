@@ -1,4 +1,4 @@
-# Kamera 7: nytt linsefilter, 28.12.2026
+# Kamera 7 og 6: nytt linsefilter, 28.12.2026
 
 ## Årsak
 
@@ -33,8 +33,18 @@ bli brukt på kamera 7. Svart-hvitt nattbilder avvises.
 
 Grensen for godkjenning er 0,15. Det venstrebildet som kom nærmest, fikk -0,01.
 
+## Kamera 6
+
+Kamera 6 mistet dagbilder av samme årsak. Det gamle filteret er beholdt uendret, og den nye metoden er lagt
+til: et bilde godkjennes når minst ett av filtrene er sikkert på venstre linse. Grensen for den nye metoden er
+0,10. Det bildet fra feil linse som kom nærmest i dagslys, fikk -0,15.
+
+| | Gammelt filter | Begge samlet |
+| --- | --- | --- |
+| Feil linse eller uleselig godkjent (av 476) | 0 | 0 |
+| Dagbilder fra venstre linse | 271 av 382 | 374 av 382 |
+| Dagbilder fra venstre linse 28.12 | 7 av 22 | 20 av 22 |
+
 ## Begrensninger
 
-- Filteret er bare målt på desemberbilder. Kontroller det når snøen går, og hvis kameraet flyttes.
-- Kamera 6 har samme årsak til tapte bilder, men filteret der er ikke endret. Siden 18.12 godkjenner det
-  177 av 261 dagbilder. Samme metode, speilvendt, ville godkjent 237 av 261 uten feil i målingen.
+- Filtrene er bare målt på desemberbilder. Kontroller det når snøen går, og hvis kameraet flyttes.
