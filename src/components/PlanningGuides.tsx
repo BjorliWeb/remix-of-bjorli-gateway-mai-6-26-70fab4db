@@ -3,7 +3,7 @@ import type { Locale } from '../i18n/locales/types';
 import { localizeHref } from '../i18n/localizeHref';
 import { COPY } from '../lib/content/planningCopy';
 import {
-  CHECKED, SOURCES, TRAIN_EXAMPLES, SEASON_HISTORY, FAMILY_EXAMPLE, PASS_TOTAL,
+  CHECKED, SOURCES, TRAIN_EXAMPLES, FAMILY_EXAMPLE, PASS_TOTAL,
   familySubtotal, formatPlanningDate, formatPlanningNok, fjordPath, FJORD_ARTICLES,
   WEEKEND_FJORD_TRAIN,
 } from '../lib/content/planningFacts';
@@ -49,34 +49,12 @@ export function TrainGuide({ locale }: {locale:Locale}) {
   </section>;
 }
 
-export function SeasonHistory({ locale }: {locale:Locale}) {
+export function LongSkiSeason({ locale }: {locale:Locale}) {
   const c = COPY[locale];
-  const evidence = (basis: typeof SEASON_HISTORY[number]['basis']) => {
-    if (basis==='archive') return c.basis[0];
-    if (basis==='excluded') return c.basis[2];
-    if (basis==='ntb2023') return external(SOURCES.ntb2023,c.basis[3]);
-    if (basis==='season2024') return external(SOURCES.season2024,c.basis[4]);
-    if (basis==='ongoing') return external(SOURCES.association,c.basis[5]);
-    return c.basis[1];
-  };
-  return <section className={sectionClass} data-planning-guide="season-history">
+  return <section className={sectionClass} data-planning-guide="long-ski-season">
     <h2 className={titleClass}>{c.seasonTitle}</h2>
     <p className={paragraph}>{c.seasonIntro}</p>
-    <div className="overflow-x-auto -mx-1" tabIndex={0} role="region" aria-label={c.seasonTitle}>
-      <table className="w-full text-sm min-w-[37rem]">
-        <thead className="bg-muted/50"><tr>{c.seasonCols.map(h=><th scope="col" className={cell} key={h}>{h}</th>)}</tr></thead>
-        <tbody>{SEASON_HISTORY.map(r=><tr key={r.season} className={r.basis==='ongoing'?'bg-muted/35':''}>
-          <th scope="row" className={numberCell}>{r.season}</th>
-          <td className={numberCell}>{r.first?formatPlanningDate(r.first,locale):'–'}</td>
-          <td className={numberCell}>{r.last?formatPlanningDate(r.last,locale):'–'}</td>
-          <td className={numberCell}>{r.days??'–'}</td><td className={cell}>{evidence(r.basis)}</td>
-        </tr>)}</tbody>
-      </table>
-    </div>
-    <p className={paragraph}>{c.ongoing}</p>
-    <p className={paragraph}>{c.seasonMethod}</p>
-    <p className={paragraph}>{c.snowNote}</p>
-    <Sources locale={locale} links={[external(SOURCES.association,'Norske alpinanlegg og fjelldestinasjoner'),external(SOURCES.ntb2023,'NTB 2023'),external(SOURCES.season2024,'NETT NO 2024/25'),external(SOURCES.snow,'Visit Norway'),internal(locale,'/apningstider',OPENING[locale])]} />
+    {internal(locale,'/apningstider',OPENING[locale],true)}
   </section>;
 }
 
