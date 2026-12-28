@@ -3,6 +3,7 @@ import { Camera } from 'lucide-react';
 import { usePageCopy } from '@/i18n/usePageCopy';
 import type { Locale } from '@/i18n/locales/types';
 import { formatWebcam7Time } from '@/lib/webcam7/gate';
+import { fetchWebcam, type WebcamMeta } from '@/lib/backend/webcams';
 
 /**
  * Webcam 7 (chair-lift top station, RIGHT lens). Same card as webcam 6, but its
@@ -11,7 +12,6 @@ import { formatWebcam7Time } from '@/lib/webcam7/gate';
  * approved right-lens frame from the backend, or the waiting text until one
  * exists. "?webcam7=venter" forces the waiting state for testing.
  */
-const META_URL = `https://${import.meta.env.VITE_SUPABASE_PROJECT_ID}.supabase.co/functions/v1/webcam6-image?cam=7`;
 const POLL_MS = 5 * 60_000;
 
 const COPY: Record<Locale, { title: string; alt: string; waiting: string; captured: string; fetched: string; large: string; dateLocale: string }> = {
@@ -23,12 +23,6 @@ const COPY: Record<Locale, { title: string; alt: string; waiting: string; captur
   sv: { title: 'Webbkamera 7 Stolliftens toppstation', alt: 'Webbkamera 7, höger lins vid stolliftens toppstation: utsikt över dalen', waiting: 'Väntar på bild från höger lins', captured: 'Bilden är från kl.', fetched: 'Hämtad kl.', large: 'Visa stor version', dateLocale: 'sv-SE' },
 };
 
-interface Meta {
-  imageUrl: string | null;
-  capturedAt?: string | null;
-  timeSource?: 'captured' | 'fetched';
-}
-
 type Mode = 'waiting' | 'live';
 
 const modeFromUrl = (): Mode =>
@@ -36,7 +30,7 @@ const modeFromUrl = (): Mode =>
 
 const Webcam7Image = ({ onInteract }: { onInteract?: () => void }) => {
   const c = usePageCopy(COPY);
-  const [meta, setMeta] = useState<Meta | null>(null);
+  const [meta, setMeta] = useState<WebcamMeta | null>(null);
   const [failed, setFailed] = useState(false);
   const interactedRef = useRef(false);
 
@@ -48,9 +42,7 @@ const Webcam7Image = ({ onInteract }: { onInteract?: () => void }) => {
     let active = true;
     const load = async () => {
       try {
-        const res = await fetch(META_URL);
-        if (!res.ok) throw new Error(String(res.status));
-        const next = (await res.json()) as Meta;
+        const next = await fetchWebcam(7);
         if (!active) return;
         setMeta((prev) => (prev?.imageUrl === next.imageUrl ? prev : next));
         setFailed(false);
