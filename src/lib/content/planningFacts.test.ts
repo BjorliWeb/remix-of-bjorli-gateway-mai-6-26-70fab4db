@@ -12,7 +12,7 @@ describe('public planning content — shared across hydrated and HTML renderers'
     expect(WEEKEND_INDIVIDUAL_PRICES).toEqual({adult:[1290,1350],juniorSenior:[1090,1140]});
     expect(FAMILY_EXAMPLE).toMatchObject({keycard:80,maxCards:6,juniorsMax:4,earlyEnd:'2027-02-11',lateStart:'2027-02-12'});
     for(const option of Object.keys(FAMILY_PASS_PRICES) as (keyof typeof FAMILY_PASS_PRICES)[]) {
-      expect(familySubtotal(option,0,0,0,0)).toBe(FAMILY_PASS_PRICES[option]);
+      expect(familySubtotal(option,0,0,0,0,0)).toBe(FAMILY_PASS_PRICES[option]);
     }
     expect(familySubtotal('twoDayEarly',4,0,0,0,0)).toBe(3220);
     expect(familySubtotal('weekendLate',6,0,0,0,0)).toBe(3620);
