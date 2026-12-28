@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import type { Locale } from '../i18n/locales/types';
 import { localizeHref } from '../i18n/localizeHref';
 import { COPY } from '../lib/content/planningCopy';
 import {
-  CHECKED, SOURCES, TRAIN_EXAMPLES, FAMILY_EXAMPLE, PASS_TOTAL,
+  CHECKED, SOURCES, TRAIN_EXAMPLES, FAMILY_EXAMPLE, FAMILY_PASS_PRICES, WEEKEND_INDIVIDUAL_PRICES, type FamilyPassOption,
   familySubtotal, formatPlanningDate, formatPlanningNok, fjordPath, FJORD_ARTICLES,
   WEEKEND_FJORD_TRAIN,
 } from '../lib/content/planningFacts';
@@ -62,32 +62,39 @@ const money = (s:string) => s.trim()===''?0:Number(s);
 export function FamilyBudget({ locale }: {locale:Locale}) {
   const c = COPY[locale];
   const [values,setValues] = useState(['0','','','','']);
+  const [option,setOption] = useState<FamilyPassOption>('twoDayEarly');
+  const group = useId();
   const vals = values.map(money);
-  const total = familySubtotal(vals[0],vals[1],vals[2],vals[3],vals[4]);
+  const total = familySubtotal(option,vals[0],vals[1],vals[2],vals[3],vals[4]);
   const fmt=(n:number)=>formatPlanningNok(n,locale);
-  const rows = [
-    [c.familyRows[0],fmt(FAMILY_EXAMPLE.adultPass),fmt(FAMILY_EXAMPLE.adultPass*FAMILY_EXAMPLE.adults)],
-    [c.familyRows[1],fmt(FAMILY_EXAMPLE.juniorPass),fmt(FAMILY_EXAMPLE.juniorPass*FAMILY_EXAMPLE.juniors)],
+  const periods = [
+    c.familyPeriods[0]+' '+formatPlanningDate(FAMILY_EXAMPLE.earlyEnd,locale),
+    c.familyPeriods[1]+' '+formatPlanningDate(FAMILY_EXAMPLE.lateStart,locale),
   ];
+  const options = Object.keys(FAMILY_PASS_PRICES) as FamilyPassOption[];
   return <section className={sectionClass} data-planning-guide="family-budget">
     <h2 className={titleClass}>{c.familyTitle}</h2>
     <p className={paragraph}>{c.familyIntro}</p>
-    <dl className="border border-border rounded-xl divide-y divide-border">
-      {rows.map(([label,unit,sum])=><div key={label} className="grid grid-cols-[1fr_auto] gap-3 p-3">
-        <dt>{label}<br/><span className="text-muted-foreground text-sm">{unit} / 1</span></dt>
-        <dd className="font-semibold tabular-nums self-center">{sum}</dd>
-      </div>)}
-      <div className="grid grid-cols-[1fr_auto] gap-3 p-3 bg-muted/35">
-        <dt className="font-semibold">{c.familyRows[2]}</dt><dd className="font-bold text-lg tabular-nums">{fmt(PASS_TOTAL)}</dd>
-      </div>
-    </dl>
+    <fieldset className="grid gap-2 sm:grid-cols-2">
+      <legend className="font-display font-bold text-xl mb-2">{c.familyChoose}</legend>
+      {options.map((key,i)=><label key={key} className={'flex items-start gap-3 p-3 cursor-pointer rounded-xl border '+(option===key?'border-primary bg-primary/5':'border-border bg-card')}>
+        <input type="radio" name={group} value={key} checked={option===key} onChange={()=>setOption(key)} className="mt-1 accent-primary"/>
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold">{c.familyProducts[i<2?0:1]}</span>
+          <span className="block text-sm text-muted-foreground">{periods[i%2]}</span>
+          <span className="block font-display font-bold text-xl tabular-nums" data-family-pass-price={FAMILY_PASS_PRICES[key]}>{fmt(FAMILY_PASS_PRICES[key])}</span>
+        </span>
+      </label>)}
+    </fieldset>
+    <p className={paragraph}>{c.familyWeekend} {internal(locale,'/apningstider',OPENING[locale])}</p>
+    <p className="text-sm text-muted-foreground">{c.familyIndividual[0]}: {c.familyIndividual[1]} {fmt(WEEKEND_INDIVIDUAL_PRICES.adult[0])} / {fmt(WEEKEND_INDIVIDUAL_PRICES.adult[1])}; {c.familyIndividual[2]} {fmt(WEEKEND_INDIVIDUAL_PRICES.juniorSenior[0])} / {fmt(WEEKEND_INDIVIDUAL_PRICES.juniorSenior[1])} ({periods.join(' / ')}).</p>
     <p className={paragraph}>{c.familyConditions}</p>
     <a href={localizeHref('/overnatting',locale)} className={buttonClass}>{c.familyLinks[2]}</a>
     <fieldset className="grid gap-3 sm:grid-cols-2 border-t border-border pt-3">
       <legend className="text-lg font-semibold pr-3">{c.optional}</legend>
       {c.fields.map((label,i)=><label key={label} className="flex flex-col gap-1 text-sm font-medium">
         <span>{label}{i===0?' · '+fmt(FAMILY_EXAMPLE.keycard)+' / 1':''}</span>
-        <input type="number" inputMode={i===0?'numeric':'decimal'} min={0} max={i===0?4:undefined} step={i===0?1:0.01}
+        <input type="number" inputMode={i===0?'numeric':'decimal'} min={0} max={i===0?FAMILY_EXAMPLE.maxCards:undefined} step={i===0?1:0.01}
           className="w-full rounded-lg border border-border bg-background px-3 py-2 text-base" value={values[i]} placeholder="–" onChange={e=>setValues(prev=>prev.map((v,j)=>j===i?e.target.value:v))}/>
       </label>)}
     </fieldset>

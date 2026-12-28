@@ -13,7 +13,7 @@ export const SOURCES = {
   dovre: 'https://www.sj.no/wp-content/uploads/2026/10/dovre-line-1.pdf',
   station: 'https://www.banenor.no/reise-og-trafikk/stasjoner/-B-/Bjorli/',
   walking: 'https://www.google.com/maps/dir/?api=1&origin=62.25842%2C8.20153&destination=Bjorlivegen%2084%2C%202669%20Bjorli&travelmode=walking',
-  passes: 'https://fnugg.no/bjorli/',
+  passes: 'https://bjorli.skiperformance.com/no/shopp#/no/support/prices',
   shop: 'https://bjorli.skiperformance.com/',
   rental: 'https://www.intersportbjorli.no/skiutleie',
   fjord: 'https://www.visitnorway.com/places-to-go/fjord-norway/northwest/andalsnes/',
@@ -29,14 +29,18 @@ export const TRAIN_EXAMPLES = [
 ] as const;
 export const WEEKEND_FJORD_TRAIN = { out:'12:44–13:27', back:'16:29–17:14' } as const;
 
+// Official season 2026/27 price list and day-by-day price category calendar.
 export const FAMILY_EXAMPLE = {
-  stayStart:'2027-01-15', stayEnd:'2027-01-17', nights:2, skiDays:2,
-  adults:2, juniors:2, juniorMin:7, juniorMax:17, adultPass:1190, juniorPass:890,
-  keycard:80,
+  adults:2, juniorsMax:4, juniorMin:7, juniorMax:17, keycard:80, maxCards:6,
+  earlyEnd:'2027-02-11', lateStart:'2027-02-12',
 } as const;
-export const PASS_TOTAL = FAMILY_EXAMPLE.adults * FAMILY_EXAMPLE.adultPass + FAMILY_EXAMPLE.juniors * FAMILY_EXAMPLE.juniorPass;
-export const familySubtotal = (newCards: number, rental: number, meals: number, travel: number, other: number) =>
-  PASS_TOTAL + Math.min(4, Math.max(0, Math.floor(Number.isFinite(newCards) ? newCards : 0))) * FAMILY_EXAMPLE.keycard + [rental, meals, travel, other].reduce((a,n) => a + (Number.isFinite(n) ? Math.max(0,n) : 0),0);
+export const FAMILY_PASS_PRICES = {
+  twoDayEarly:2900, twoDayLate:3050, weekendEarly:2990, weekendLate:3140,
+} as const;
+export const WEEKEND_INDIVIDUAL_PRICES = { adult:[1290,1350], juniorSenior:[1090,1140] } as const;
+export type FamilyPassOption = keyof typeof FAMILY_PASS_PRICES;
+export const familySubtotal = (option: FamilyPassOption, newCards: number, rental: number, meals: number, travel: number, other: number) =>
+  FAMILY_PASS_PRICES[option] + Math.min(FAMILY_EXAMPLE.maxCards, Math.max(0, Math.floor(Number.isFinite(newCards) ? newCards : 0))) * FAMILY_EXAMPLE.keycard + [rental, meals, travel, other].reduce((a,n) => a + (Number.isFinite(n) ? Math.max(0,n) : 0),0);
 
 export const FJORD_ARTICLES = {
   no: {
