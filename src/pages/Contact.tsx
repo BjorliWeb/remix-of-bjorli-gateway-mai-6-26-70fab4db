@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { supabase } from '@/integrations/supabase/client';
+import { sendContactForm } from '@/lib/backend/contact';
 import { z } from 'zod';
 import Turnstile, { type TurnstileHandle } from '@/components/Turnstile';
 import { trackContactSubmit, trackPhoneClick, trackEmailClick } from '@/lib/analytics';
@@ -99,24 +99,17 @@ const Contact = () => {
     }
 
     setLoading(true);
-    const { data: fnData, error: fnError } = await supabase.functions.invoke(
-      'submit-contact',
-      {
-        body: {
-          name: result.data.name,
-          email: result.data.email,
-          phone: result.data.phone || null,
-          message: result.data.message,
-          turnstileToken,
-        },
-      },
-    );
+    const outcome = await sendContactForm({
+      name: result.data.name,
+      email: result.data.email,
+      phone: result.data.phone || null,
+      message: result.data.message,
+      turnstileToken,
+    });
     setLoading(false);
 
-    const ok = !fnError && (fnData as { ok?: boolean } | null)?.ok === true;
-    if (!ok) {
-      const code = (fnData as { error?: string } | null)?.error;
-      if (code === 'turnstile-failed') {
+    if (outcome !== 'sent') {
+      if (outcome === 'robot-check') {
         toast({ title: TURNSTILE_ERRORS.invalid, variant: 'destructive' });
       } else {
         toast({ title: s.errorTitle, description: s.errorDesc, variant: 'destructive' });
