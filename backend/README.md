@@ -38,10 +38,10 @@ opp om natten. Måling av filtrene: `docs/webcam7/KALIBRERING-2026-12-28.md`.
 | `functions/submit-contact` | Offentlig. Sjekker Cloudflare Turnstile, lagrer meldingen og sender den på e-post. |
 | `functions/retry-contact-alerts` | Sender e-poster som feilet første gang. Trenger ingen billett, se kommentaren i filen. |
 | `functions/_shared/contact.ts` | Grensene for feltene, rekkefølgen og innholdet i e-posten. |
-| `migrations/*_contact.sql` | Tabellen `contact_messages` og tidsplanene. |
+| `migrations/*_contact*.sql` | Tabellen `contact_messages` og tidsplanene. |
 
-Meldingen lagres før e-posten sendes, så den går ikke tapt om e-posttjenesten er nede. Nytt forsøk skjer hvert
-10. minutt til e-posten er sendt. E-posten går fra `varsling@bjorli.no` til `skisenter@bjorli.no` via Resend, og
+Meldingen lagres før e-posten sendes, så den går ikke tapt om e-posttjenesten er nede. Nytt forsøk skjer
+10 til 13 minutter senere, til e-posten er sendt. E-posten går fra `varsling@bjorli.no` til `skisenter@bjorli.no` via Resend, og
 et svar går rett til avsenderen. Meldinger slettes 12 måneder etter at e-posten er sendt.
 
 ## Oppsett
