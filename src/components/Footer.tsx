@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { MapPin, Phone, Mail, Facebook, Instagram } from 'lucide-react';
+import { MapPin, Phone, Mail, Send, Facebook, Instagram } from 'lucide-react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useLocalizedPath } from '@/i18n/useLocalizedPath';
 import { getFooter, useCms } from '@/lib/cms';
@@ -11,7 +11,7 @@ import { SALES_TERMS_COPY } from '@/pages/salesTermsContent';
 
 const Footer = () => {
   const salesTerms = usePageCopy(SALES_TERMS_COPY);
-  const { d, locale } = useLanguage();
+  const { d, t, locale } = useLanguage();
   const lp = useLocalizedPath();
   const footer = useCms(() => getFooter({ language: locale }), [locale]);
   const columns = footer?.columns ?? [];
@@ -109,6 +109,17 @@ const Footer = () => {
                 >
                   skisenter@bjorli.no
                 </a>
+              </li>
+              <li className="flex items-center gap-3">
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-season/20 ring-1 ring-season/40 text-season shrink-0">
+                  <Send className="h-4 w-4" />
+                </span>
+                <Link
+                  to={lp('/kontakt')}
+                  className="underline underline-offset-4 decoration-nav-foreground/40 hover:decoration-nav-foreground hover:text-nav-foreground transition-colors"
+                >
+                  {t.contactPage.submitBtn}
+                </Link>
               </li>
             </ul>
           </div>
