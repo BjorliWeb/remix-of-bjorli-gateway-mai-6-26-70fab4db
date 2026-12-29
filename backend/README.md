@@ -31,6 +31,19 @@ Kamera 7 er høyre linse og bruker nyeste godkjente bilde. Er linsen usikker, be
 Bildene vises direkte fra webcam.io, så de bruker ikke av datatrafikken i Supabase. webcam.io laster ikke
 opp om natten. Måling av filtrene: `docs/webcam7/KALIBRERING-2026-12-28.md`.
 
+## Kontaktskjema
+
+| Del | Oppgave |
+| --- | --- |
+| `functions/submit-contact` | Offentlig. Sjekker Cloudflare Turnstile, lagrer meldingen og sender den på e-post. |
+| `functions/retry-contact-alerts` | Sender e-poster som feilet første gang. Trenger ingen billett, se kommentaren i filen. |
+| `functions/_shared/contact.ts` | Grensene for feltene, rekkefølgen og innholdet i e-posten. |
+| `migrations/*_contact.sql` | Tabellen `contact_messages` og tidsplanene. |
+
+Meldingen lagres før e-posten sendes, så den går ikke tapt om e-posttjenesten er nede. Nytt forsøk skjer hvert
+10. minutt til e-posten er sendt. E-posten går fra `varsling@bjorli.no` til `skisenter@bjorli.no` via Resend, og
+et svar går rett til avsenderen. Meldinger slettes 12 måneder etter at e-posten er sendt.
+
 ## Oppsett
 
 Trinn 1, 2, 4 og 5 er gjort for «Bjorli website» 28.12.2026. Listen gjelder også et nytt prosjekt.
@@ -40,6 +53,8 @@ Trinn 1, 2, 4 og 5 er gjort for «Bjorli website» 28.12.2026. Listen gjelder og
    `select vault.create_secret('https://<prosjektref>.supabase.co', 'project_url');`
 3. Legg inn `GOOGLE_WEATHER_API_KEY` under Edge Functions → Secrets. Begrens nøkkelen til Weather API i
    Google Cloud. Den skal aldri ligge i dette repoet, som er offentlig.
+   Legg også inn `TURNSTILE_SECRET_KEY` (Cloudflare → Turnstile, samme widget som `VITE_TURNSTILE_SITE_KEY` i
+   bygget) og `RESEND_API_KEY` (Resend → API keys, tilgangen «Sending access»).
 4. Legg ut alle funksjonene med `verify_jwt = false` (se `supabase/config.toml`).
 5. Sett `BACKEND_PROJECT_REF` i `src/lib/backend/config.ts`. Bygget stopper til dette er gjort.
 
@@ -51,10 +66,13 @@ select kind, fetched_at, expires_at, error_count, last_error from weather_snapsh
 select private.request_webcam_refresh();   -- sjekk webkamera nå
 select cam, captured_at, image_url from webcam_image;
 select checked_at, last_error, last_checks from webcam_job;  -- hvorfor et bilde ble avvist
+select created_at, alert_attempts, alert_error from contact_messages where alerted_at is null;  -- usendte e-poster
 select status_code, content, created from net._http_response order by created desc limit 5;
 ```
 
 `weather_upstream_403` betyr at Google avviser nøkkelen (feil nøkkel, begrensning eller fakturering).
+Svarer `submit-contact` med `turnstile-unavailable`, er `TURNSTILE_SECRET_KEY` feil. `resend_401` eller `resend_403` i
+`alert_error` betyr at Resend avviser nøkkelen eller at domenet ikke er godkjent der.
 
 ## Når flere funksjoner flyttes hit
 
