@@ -14,7 +14,6 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import { useLocalizedPath, stripLocalePrefix } from '@/i18n/useLocalizedPath';
 import { publicOpeningSections } from '@/lib/openingHours/seasonView';
 import { osloToday } from '@/lib/openingHours/season';
-import { useChristmasCardExpiry } from '@/hooks/useChristmasCardExpiry';
 import type { Dictionary } from '@/i18n/locales/types';
 import { fill } from '@/i18n/fill';
 import type { CmsStatusSection } from '@/lib/cms';
@@ -114,7 +113,6 @@ const LiveStatusCards = ({
   const language = locale;
   const lp = useLocalizedPath();
   const { pathname } = useLocation();
-  useChristmasCardExpiry();
   const christmas = stripLocalePrefix(pathname).path === '/'
     ? publicOpeningSections(locale, osloToday()).find((s) => s.id === 'christmas')
     : undefined;

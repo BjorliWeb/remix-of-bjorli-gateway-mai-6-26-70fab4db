@@ -11,7 +11,6 @@ import { openingHoursCopy, type Section } from '@/lib/openingHours/seasonView';
 import { useFoodPreview } from '@/lib/food/previewContext';
 import { getPublishedFoodSnapshot } from '@/lib/food/published';
 import { osloToday } from '@/lib/openingHours/season';
-import { useChristmasCardExpiry } from '@/hooks/useChristmasCardExpiry';
 
 const SectionLinks = ({ section }: { section: Section }) => {
   const lp = useLocalizedPath();
@@ -71,7 +70,6 @@ const SeasonSection = ({ s, i, pastLabel }: { s: Section; i: number; pastLabel: 
 );
 
 const OpeningHours = () => {
-  useChristmasCardExpiry();
   const language = useLanguage();
   const preview = useFoodPreview();
   const locale = preview?.locale ?? language.locale;
