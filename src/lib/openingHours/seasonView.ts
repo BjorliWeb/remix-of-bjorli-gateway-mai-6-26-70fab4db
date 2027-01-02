@@ -462,7 +462,7 @@ export const buildSections = (locale: Locale, today: string): Section[] => {
 export const publicOpeningSections = (locale: Locale, today: string): Section[] =>
   buildSections(locale, today).filter((section) => {
     if (section.id === 'early') return !section.past;
-    if (section.id === 'christmas') return false;
+    if (section.id === 'christmas') return today < '2027-01-02';
     return true;
   });
 
